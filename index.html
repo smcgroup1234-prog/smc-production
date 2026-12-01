@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.0 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.1 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -48,6 +48,45 @@ window.__chartReady = new Promise(function (resolve) {
     s.src = srcs[i++]; document.head.appendChild(s);
   })();
 });
+</script>
+<script>
+/* v4.1 ตั้งค่าหน้าตา: ใช้ก่อนหน้าเว็บแสดง (กันจอกระพริบ) · เก็บในเบราว์เซอร์นี้เท่านั้น (localStorage) */
+(function () {
+  var KEY = 'smc_ui';
+  function hex(c) { c = String(c || '').trim(); if (/^#[0-9a-f]{3}$/i.test(c)) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; return /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : null; }
+  function rgb(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function toHex(a) { return '#' + a.map(function (v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? '0' : '') + v.toString(16); }).join(''); }
+  function mix(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function lum(a) { var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(a[0]) + 0.7152 * f(a[1]) + 0.0722 * f(a[2]); }
+  /** ความเข้ม 0–100: 50 = สีที่เลือก · ต่ำกว่า = จางลง (ผสมขาว สูงสุด 88%) · สูงกว่า = เข้มขึ้น (ผสมดำ สูงสุด 50%) */
+  function shade(h, t) {
+    var c = rgb(h); t = Math.max(0, Math.min(100, Number(t)));
+    return t <= 50 ? mix(c, [255, 255, 255], (50 - t) / 50 * 0.88) : mix(c, [0, 0, 0], (t - 50) / 50 * 0.5);
+  }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function save(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function apply(o) {
+    o = o || {};
+    var de = document.documentElement, st = de.style, dark = o.theme === 'dark';
+    de.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var names = ['bg', 'ink', 'ink2', 'ink3', 'hover', 'active', 'line', 'line2', 'accent', 'link'];
+    names.forEach(function (n) { st.removeProperty('--sb-' + n); });
+    var h = hex(o.side), bg = null;
+    if (h) {
+      var c = shade(h, o.tone == null ? 50 : o.tone), light = lum(c) > 0.42;
+      bg = toHex(c);
+      var v = light
+        ? { ink: '#0b0b0b', ink2: '#2f2e2b', ink3: 'rgba(11,11,11,.55)', hover: 'rgba(0,0,0,.06)', active: 'rgba(0,0,0,.11)', line: 'rgba(0,0,0,.08)', line2: 'rgba(0,0,0,.10)', accent: lum(rgb(h)) > 0.42 ? '#e30613' : toHex(mix(rgb(h), [0, 0, 0], 0.15)), link: '#1f5fae' }
+        : { ink: '#ffffff', ink2: 'rgba(255,255,255,.86)', ink3: 'rgba(255,255,255,.6)', hover: 'rgba(255,255,255,.10)', active: 'rgba(255,255,255,.18)', line: 'rgba(255,255,255,.14)', line2: 'rgba(0,0,0,.25)', accent: '#ffffff', link: '#ffffff' };
+      st.setProperty('--sb-bg', bg);
+      for (var n in v) st.setProperty('--sb-' + n, v[n]);
+    }
+    var m = document.querySelector('meta[name=theme-color]');
+    if (m) m.setAttribute('content', bg || (dark ? '#1b1c1e' : '#ffffff'));
+  }
+  window.SMC_UI = { KEY: KEY, load: load, save: save, apply: apply, hex: hex, shade: function (h, t) { return toHex(shade(h, t)); } };
+  apply(load());
+})();
 </script>
 <style>
 :root{
@@ -661,6 +700,88 @@ h4.subh{margin:0 0 6px;font-size:12px;color:var(--ink-2);font-weight:600}
 .lgbox h1{margin:0;font-size:19px}
 .lgbox p.sub{margin:4px 0 18px;color:var(--ink-3);font-size:12.5px}
 .lgbox .btn{width:100%;justify-content:center;height:42px;font-size:14px;margin-top:4px}
+
+/* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
+:root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
+/* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
+.sidebar{background:var(--sb-bg,var(--surface));border-right-color:var(--sb-line2,var(--border))}
+.sb-brand,.sb-foot{border-color:var(--sb-line,var(--border-2))}
+.sb-brand b{color:var(--sb-ink,var(--ink))}
+.sb-brand small,.sb-label,.sb-foot{color:var(--sb-ink3,var(--ink-3))}
+.sb-user{color:var(--sb-ink2,var(--ink-2))}
+.sb-user .linkbtn{color:var(--sb-link,var(--actual))}
+.nav-item{color:var(--sb-ink2,var(--ink-2))}
+.nav-item:hover{background:var(--sb-hover,var(--hover));color:var(--sb-ink,var(--ink))}
+.nav-item.active{background:var(--sb-active,var(--hover-2));color:var(--sb-ink,var(--ink))}
+.nav-item.active::before{background:var(--sb-accent,var(--brand-red))}
+.nav-badge{background:var(--sb-active,var(--hover-2));color:var(--sb-ink2,var(--ink-2))}
+.sb-brand{position:relative}
+.sb-gear{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--sb-ink2,var(--ink-2));cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:.15s}
+.sb-gear:hover{background:var(--sb-hover,var(--hover));color:var(--sb-ink,var(--ink))}
+.sb-gear svg{width:19px;height:19px;transition:transform .4s}
+.sb-gear:hover svg{transform:rotate(60deg)}
+/* หน้าต่างตั้งค่า */
+.set-sec{padding:12px 0;border-bottom:1px solid var(--border-2)}
+.set-sec:last-child{border-bottom:0}
+.set-sec h4{margin:0 0 10px;font-size:13px;font-weight:600}
+.set-sec p.hint{margin:6px 0 0;font-size:11.5px;color:var(--ink-3)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--c);cursor:pointer;position:relative;padding:0;transition:transform .12s}
+.swatch:hover{transform:scale(1.08)}
+.swatch.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.swatch.def{background:linear-gradient(135deg,#fff 0 50%,#1b1c1e 50% 100%)}
+.swatch.custom{overflow:hidden;background:conic-gradient(#e30613,#ffe500,#2e8b3a,#2a78d6,#6250d6,#e30613)}
+.swatch.custom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
+.tone{display:flex;align-items:center;gap:10px}
+.tone input[type=range]{flex:1;accent-color:var(--ink)}
+.tone small{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.tone b{min-width:38px;text-align:right;font-size:12.5px}
+.set-sec.dis .tone{opacity:.4;pointer-events:none}
+.themeopt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.themeopt button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;font-weight:600;font-size:13px}
+.themeopt button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.themeopt i{width:34px;height:24px;border-radius:6px;border:1px solid var(--border);flex:none}
+.themeopt .lt i{background:linear-gradient(90deg,#fff 0 30%,#f4f5f2 30%)}
+.themeopt .dk i{background:linear-gradient(90deg,#1b1c1e 0 30%,#121314 30%)}
+
+/* ---------- ธีมมืด ---------- */
+html[data-theme=dark]{color-scheme:dark;
+  --page:#121314; --surface:#1b1c1e; --surface-2:#202124; --border:#303236; --border-2:#28292c;
+  --ink:#ececea; --ink-2:#b5b4ae; --ink-3:#86857f; --grid:#2e3033; --axis:#4b4d51; --plan:#5d5e61;
+  --grid2:#2a2b2e; --hover:#25272a; --hover-2:#2b2d31;
+  --good-bg:rgba(12,163,12,.20); --warning-bg:rgba(250,178,25,.20); --serious-bg:rgba(236,131,90,.22); --critical-bg:rgba(208,59,59,.24);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 4px 16px rgba(0,0,0,.25)}
+html[data-theme=dark] header{background:rgba(27,28,30,.94)}
+html[data-theme=dark] :is(.btn,.ctrl,.chip,.chip.on,.tab,.errbox,.burger,.info,.icard,.ic-view,.seg,.cal .day,.tl-date,.inp,.mbox,.crumbs,.lgbox,.themeopt button){background:var(--surface)}
+html[data-theme=dark] :is(.btn:hover,.ic-view:hover,tbody tr:hover td,.tl-row:hover,.icon-btn:hover){background:var(--hover)}
+html[data-theme=dark] :is(.btn.primary,.tab.on,.seg button.on){background:var(--ink);color:#111;border-color:var(--ink)}
+html[data-theme=dark] .btn.danger{background:var(--critical);color:#fff}
+html[data-theme=dark] :is(.s-na,.s-off,.ic-id,.inp.ro,.ltag){background:var(--hover-2)}
+html[data-theme=dark] tr.off td{background:repeating-linear-gradient(135deg,#1e1f22 0 6px,#232427 6px 12px)}
+html[data-theme=dark] .pd-item.plan{background:repeating-linear-gradient(135deg,#1e1f22 0 6px,#232427 6px 12px)}
+html[data-theme=dark] .cal .day.out{background:#18191b}
+html[data-theme=dark] .ph{background:linear-gradient(100deg,#25272a 30%,#2e3034 50%,#25272a 70%) 0 0/300% 100%}
+html[data-theme=dark] :is(.ph.loaded,.ph.broken){background:#25272a}
+html[data-theme=dark] .ic-block{background:#202328;border-color:#2b2f36}
+html[data-theme=dark] .ic-block.fix{background:#1c261d;border-color:#28392a}
+html[data-theme=dark] .ic-block.cause{background:#2a2419;border-color:#3d3322}
+html[data-theme=dark] .pd-fix{background:#1c261d;border-color:#28392a;color:#8fd18f}
+html[data-theme=dark] .ptag.long{background:#2a2542;color:#b9adf5}
+html[data-theme=dark] .ptag.test{background:#3a2f15;color:#f0c56b}
+html[data-theme=dark] .btn.danger-o:hover{background:#3a1f1f}
+html[data-theme=dark] .etbl tbody tr:focus-within td{background:#1d2633}
+html[data-theme=dark] .warnbox{background:#2d2613;border-color:#6b5520}
+html[data-theme=dark] tr.click:hover td{background:#1f2836!important}
+html[data-theme=dark] .owntbl tr.sel td{background:#1f2836!important}
+html[data-theme=dark] .icard.pending{background:#1b2230;border-color:#3d5a85}
+html[data-theme=dark] .clegend .pd::after{background:var(--surface)}
+html[data-theme=dark] .ic-nophoto{background:#1e1f22}
+html[data-theme=dark] .ptag.short{background:#1d2a3d;color:#8dbbf0}
+html[data-theme=dark] .s-pend{background:#232a36}
+html[data-theme=dark] .toast.act .btn{background:#fff}
+html[data-theme=dark] .toast{background:#2f3135}
+html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
+@media print{html[data-theme=dark]{color-scheme:light}}
 </style>
 </head>
 <body>
@@ -670,6 +791,7 @@ h4.subh{margin:0 0 6px;font-size:12px;color:var(--ink-2);font-weight:600}
   <div class="sb-brand">
     <img id="logo" class="logo" alt="SMC" src="https://raw.githubusercontent.com/chakkawan01702-commits/Logo-smc/main/SMC_favicon_128.png">
     <div><b>SMC</b><small>Production Web App</small></div>
+    <button class="sb-gear" id="btnSettings" title="ตั้งค่า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <nav class="sb-nav">
     <div class="sb-label">บันทึกข้อมูล</div>
@@ -2315,7 +2437,7 @@ function lossTypeChart(id, i, k0, k1) {
   mkChart(A.charts, id, { type: 'bar', data: { labels: items.map(x => x.name), datasets: [{ data: items.map(x => x.p), backgroundColor: '#d03b3b', borderRadius: 4, maxBarThickness: 22 }] },
     options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, barValue: { enabled: true, values: items.map(x => x.p), format: v => fmtPct(v, 2) },
       tooltip: { ...tooltipBase, callbacks: { label: c => { const x = items[c.dataIndex]; return [` % Defect: ${fmtPct(x.p, 2)}`, ` จำนวน: ${fmtN(x.raw)} ${x.unit}`]; } } } },
-      scales: { x: { beginAtZero: true, suggestedMax: Math.max(...items.map(x => x.p)) * 1.3, grid: { color: '#efeee9' }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } } });
+      scales: { x: { beginAtZero: true, suggestedMax: Math.max(...items.map(x => x.p)) * 1.3, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } } });
   return items.length;
 }
 
@@ -2518,7 +2640,7 @@ function renderDayView(k, R) {
     options: clickable({ indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, targetLine: { value: cfg().target, axis: 'x', label: `เป้า ${cfg().target}%` },
       barValue: { enabled: true, values: L.map(o => o.s.A[k] / o.s.P[k] * 100), format: v => fmtPct(v) },
       tooltip: { ...tooltipBase, callbacks: { label: c => { const o = L[c.dataIndex]; return [` Achievement ${fmtPct(o.s.A[k] / o.s.P[k] * 100)}`, ` Plan ${fmtN(o.s.P[k])} · Actual ${fmtN(o.s.A[k])} ${lineUnit(o.i)}`]; } } } },
-      scales: { x: { min: 0, suggestedMax: 120, grid: { color: '#efeee9' }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'cell', i: L[n].i, k })) });
+      scales: { x: { min: 0, suggestedMax: 120, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'cell', i: L[n].i, k })) });
 }
 
 /* ---------- เจาะลึก: ไลน์ × วัน (ระดับสินค้า) ---------- */
@@ -2602,9 +2724,9 @@ const targetLinePlugin = {
   afterDatasetsDraw(chart, _a, o) {
     if (!o || o.value == null) return;
     const { ctx, chartArea: ca } = chart, ax = o.axis || 'y', sc = chart.scales[ax], px = sc.getPixelForValue(o.value);
-    ctx.save(); ctx.strokeStyle = '#52514e'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath();
+    ctx.save(); ctx.strokeStyle = cssv('--ink-2'); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); ctx.beginPath();
     if (ax === 'y') { ctx.moveTo(ca.left, px); ctx.lineTo(ca.right, px); } else { ctx.moveTo(px, ca.top); ctx.lineTo(px, ca.bottom); }
-    ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#52514e'; ctx.font = '600 11px ' + Chart.defaults.font.family;
+    ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = cssv('--ink-2'); ctx.font = '600 11px ' + Chart.defaults.font.family;
     if (ax === 'y') { ctx.textAlign = 'right'; ctx.fillText(o.label, ca.right - 4, px - 5); } else { ctx.textAlign = 'left'; ctx.fillText(o.label, px + 4, ca.bottom - 6); }
     ctx.restore();
   }
@@ -2613,16 +2735,89 @@ const barValuePlugin = {
   id: 'barValue',
   afterDatasetsDraw(chart, _a, o) {
     if (!o || !o.enabled) return;
-    const { ctx } = chart; ctx.save(); ctx.font = '600 11.5px ' + Chart.defaults.font.family; ctx.fillStyle = '#0b0b0b'; ctx.textBaseline = 'middle';
+    const { ctx } = chart; ctx.save(); ctx.font = '600 11.5px ' + Chart.defaults.font.family; ctx.fillStyle = cssv('--ink'); ctx.textBaseline = 'middle';
     chart.getDatasetMeta(0).data.forEach((el, i) => { const v = o.values[i]; if (v == null) return; ctx.textAlign = 'left'; ctx.fillText(o.format(v), Math.min(el.x + 6, chart.chartArea.right - 44), el.y); });
     ctx.restore();
   }
 };
 function setupCharts() {
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.font.size = 11.5; Chart.defaults.color = '#52514e'; Chart.defaults.borderColor = '#e1e0d9';
+  Chart.defaults.font.size = 11.5;
+  chartTheme();
   Chart.register(targetLinePlugin, barValuePlugin);
   CHART_OK = true;
+}
+/* สีกราฟตามธีม (อ่านจากตัวแปร CSS → สลับมืด/สว่างได้โดยไม่ต้องโหลดข้อมูลใหม่) */
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const gridC = () => cssv('--grid2') || '#efeee9';
+function chartTheme() {
+  if (!window.Chart) return;
+  Chart.defaults.color = cssv('--ink-2') || '#52514e';
+  Chart.defaults.borderColor = cssv('--grid') || '#e1e0d9';
+}
+function refreshChartsTheme() {
+  if (!CHART_OK || !window.Chart) return;
+  chartTheme();
+  Object.values(Chart.instances || {}).forEach(c => {
+    try {   // ค่าที่ตั้งตรงใน options (ไม่ได้ใช้ default) ต้องอัปเดตเอง
+      Object.values(c.options.scales || {}).forEach(sc => { if (sc.ticks) sc.ticks.color = Chart.defaults.color; if (sc.title) sc.title.color = Chart.defaults.color; });
+      if (c.options.plugins && c.options.plugins.legend && c.options.plugins.legend.labels) c.options.plugins.legend.labels.color = Chart.defaults.color;
+      c.update('none');
+    } catch (e) { console.warn(e); }
+  });
+}
+
+/* ---------------- ตั้งค่าหน้าตา (ปุ่มเฟือง) ----------------
+   เก็บใน localStorage ของเบราว์เซอร์นี้ (ไม่ลง Supabase) — แต่ละเครื่อง/เบราว์เซอร์ตั้งได้ไม่เหมือนกัน */
+const SIDE_PRESETS = [
+  { c: '#e30613', n: 'แดง SMC' }, { c: '#c2541f', n: 'ส้มอิฐ' }, { c: '#2e8b3a', n: 'เขียว SMC' }, { c: '#0f766e', n: 'เขียวหัวเป็ด' },
+  { c: '#2a78d6', n: 'น้ำเงิน' }, { c: '#1e3a5f', n: 'กรมท่า' }, { c: '#6250d6', n: 'ม่วง' }, { c: '#2b2d31', n: 'เทาเข้ม' }
+];
+function openSettings() {
+  const ui = SMC_UI.load(), orig = JSON.stringify(ui);
+  const cur = { theme: ui.theme === 'dark' ? 'dark' : 'light', side: SMC_UI.hex(ui.side), tone: ui.tone == null ? 50 : Math.max(0, Math.min(100, Number(ui.tone) || 0)) };
+  const body = `
+    <div class="set-sec"><h4>ธีม</h4>
+      <div class="themeopt" id="stTheme"><button class="lt" data-t="light"><i></i>สว่าง</button><button class="dk" data-t="dark"><i></i>มืด</button></div></div>
+    <div class="set-sec"><h4>สีแถบด้านข้าง</h4>
+      <div class="swatches" id="stSw">
+        <button class="swatch def" data-c="" title="ค่าเริ่มต้น (ตามธีม)"></button>
+        ${SIDE_PRESETS.map(x => `<button class="swatch" data-c="${x.c}" style="--c:${x.c}" title="${esc(x.n)}"></button>`).join('')}
+        <label class="swatch custom" title="เลือกสีเอง"><input type="color" id="stPick"></label>
+      </div>
+      <p class="hint" id="stName"></p></div>
+    <div class="set-sec" id="stToneSec"><h4>ความเข้ม–อ่อน ของแถบด้านข้าง</h4>
+      <div class="tone"><small>อ่อน</small><input type="range" id="stTone" min="0" max="100" step="5"><small>เข้ม</small><b id="stToneV"></b></div>
+      <p class="hint">50 = สีที่เลือกตรง ๆ · ตัวอักษรในแถบจะเปลี่ยนเป็นขาว/ดำให้อ่านง่ายอัตโนมัติ</p></div>
+    <p class="hint" style="margin:6px 0 0;font-size:11.5px;color:var(--ink-3)">การตั้งค่าเก็บไว้ในเบราว์เซอร์เครื่องนี้ (ไม่กระทบข้อมูลในระบบ)</p>`;
+  openModal('ตั้งค่า', body, `<button class="btn" id="stReset">คืนค่าเริ่มต้น</button><span style="flex:1"></span><button class="btn" id="stCancel">ยกเลิก</button><button class="btn primary" id="stSave">บันทึก</button>`);
+  const paint = () => {
+    SMC_UI.apply(cur); refreshChartsTheme();
+    $('stTheme').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === cur.theme));
+    let found = false;
+    $('stSw').querySelectorAll('button.swatch').forEach(b => { const on = (b.dataset.c || null) === cur.side; if (on) found = true; b.classList.toggle('on', on); });
+    const cu = $('stSw').querySelector('.custom'); cu.classList.toggle('on', !!cur.side && !found);
+    if (cur.side && !found) cu.style.background = cur.side; else cu.style.background = '';
+    $('stPick').value = cur.side || '#2a78d6';
+    const pre = SIDE_PRESETS.find(x => x.c === cur.side);
+    $('stName').textContent = !cur.side ? 'ค่าเริ่มต้น — แถบสีเดียวกับพื้นการ์ดตามธีม' : (pre ? pre.n : 'สีที่เลือกเอง') + ' · ' + SMC_UI.shade(cur.side, cur.tone).toUpperCase();
+    $('stTone').value = cur.tone; $('stToneV').textContent = cur.tone;
+    $('stToneSec').classList.toggle('dis', !cur.side);
+  };
+  $('stTheme').onclick = e => { const b = e.target.closest('button'); if (b) { cur.theme = b.dataset.t; paint(); } };
+  $('stSw').onclick = e => { const b = e.target.closest('button.swatch'); if (!b) return; cur.side = b.dataset.c || null; if (!cur.side) cur.tone = 50; paint(); };
+  $('stPick').oninput = e => { cur.side = SMC_UI.hex(e.target.value); paint(); };
+  $('stTone').oninput = e => { cur.tone = Number(e.target.value); paint(); };
+  $('stReset').onclick = () => { cur.theme = 'light'; cur.side = null; cur.tone = 50; paint(); };
+  let saved = false;
+  MODAL_ON_CLOSE = () => { if (!saved) { SMC_UI.apply(JSON.parse(orig)); refreshChartsTheme(); } };   // ปิดโดยไม่บันทึก → กลับเป็นค่าเดิม
+  $('stCancel').onclick = closeModal;
+  $('stSave').onclick = () => {
+    const ok = SMC_UI.save({ theme: cur.theme, side: cur.side, tone: cur.tone });
+    saved = true; closeModal();
+    toast(ok ? 'บันทึกการตั้งค่าแล้ว' : 'ใช้การตั้งค่าแล้ว แต่เบราว์เซอร์นี้ไม่อนุญาตให้จำค่า (โหมดไม่ระบุตัวตน?)', ok ? '' : 'err');
+  };
+  paint();
 }
 function noChart(boxId) {
   const el = $(boxId); if (!el || el.querySelector('.nochart')) return;
@@ -2668,7 +2863,7 @@ function renderAchCharts(R) {
     options: clickable({ indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, targetLine: { value: C.target, axis: 'x', label: `เป้า ${C.target}%` },
       barValue: { enabled: true, values: L.map(x => x.ach), format: v => fmtPct(v) },
       tooltip: { ...tooltipBase, callbacks: { label: c => { const x = L[c.dataIndex]; return x.merged ? [` Achievement: ${fmtPct(x.ach)} (เฉลี่ยรายรายการ)`].concat(x.merged.map(y => ` ${y.unit}: Plan ${fmtN(y.P)} · Actual ${fmtN(y.A)}`)).concat([' คลิกเพื่อดูรายละเอียดไลน์']) : [` Achievement: ${fmtPct(x.ach)}`, ` Plan ${fmtN(x.P)} · Actual ${fmtN(x.A)} ${x.unit}`].concat(x.pendP ? [` รอ Actual ${fmtN(x.pendP)}`] : []).concat([' คลิกเพื่อดูรายละเอียดไลน์']); } } } },
-      scales: { x: { min: 0, max: Math.min(400, Math.ceil(maxL / 10) * 10 + 15), grid: { color: '#efeee9' }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: L[n].i })) });
+      scales: { x: { min: 0, max: Math.min(400, Math.ceil(maxL / 10) * 10 + 15), grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: L[n].i })) });
 
   // 3) % Achievement รายวัน (แยกเส้นตามหน่วย)
   const allPct = [];
@@ -2716,7 +2911,7 @@ function renderAchCharts(R) {
   mkChart(CH, 'cLoss', { type: 'bar', data: { labels: LL.map(x => x.name), datasets: [{ data: LL.map(x => x.lossPct), backgroundColor: LL.map(x => x.color), borderRadius: 4, maxBarThickness: 22 }] },
     options: clickable({ indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, barValue: { enabled: true, values: LL.map(x => x.lossPct), format: v => fmtPct(v, 2) },
       tooltip: { ...tooltipBase, callbacks: { label: c => { const x = LL[c.dataIndex], lu = x.unit === 'Kg' ? 'kg' : 'ซอง'; return [` % Loss: ${fmtPct(x.lossPct, 2)}`, ` Loss ${fmtN(x.lossEq)} ${lu} จาก ${fmtN(x.base)} ${lu}`]; } } } },
-      scales: { x: { beginAtZero: true, suggestedMax: Math.max(1, ...LL.map(x => x.lossPct)) * 1.25, grid: { color: '#efeee9' }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: LL[n].i })) });
+      scales: { x: { beginAtZero: true, suggestedMax: Math.max(1, ...LL.map(x => x.lossPct)) * 1.25, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: LL[n].i })) });
   if (!LL.length && $('bLoss')) $('bLoss').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูล Loss</div>';
 
   // 6) Manpower รายวัน (คน — รวมข้ามหน่วยได้)
@@ -3110,7 +3305,7 @@ function renderStackChart(key, items, groupFn, canvasKey, onPick) {
   mkChart(L.chart, ck + 'Chart', { type: 'bar', data: { labels: names, datasets: sets },
     options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, mode: 'index', intersect: false, filter: c => c.parsed.x > 0, callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.x} รายการ`, footer: items => onPick ? `รวม ${names.length ? (n => by[n].open + by[n].progress + by[n].closed + by[n].rest)(names[items[0].dataIndex]) : 0} เคส · คลิกเพื่อดูเคส` : '' } } },
       ...(onPick ? { onClick: (e, els) => { if (els && els.length) { const nm = names[els[0].index]; setTimeout(() => onPick(nm), 0); } }, onHover: (e, els) => { if (e.native) e.native.target.style.cursor = els && els.length ? 'pointer' : 'default'; } } : {}),
-      scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#efeee9' }, border: { display: false } }, y: { stacked: true, grid: { display: false }, ticks: { font: { weight: '600' } } } } } });
+      scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, grid: { color: gridC }, border: { display: false } }, y: { stacked: true, grid: { display: false }, ticks: { font: { weight: '600' } } } } } });
 }
 
 /* =====================================================================
@@ -3516,6 +3711,10 @@ $('lbThumbs').onclick = e => { const b = e.target.closest('button'); if (b) { LB
 $('lb').onclick = e => { if (e.target.id === 'lb') closeLB(); };
 // หน้าต่างกรอกข้อมูล: ปิดได้เฉพาะปุ่ม ✕ / ยกเลิก / บันทึก — คลิกพื้นหลังหรือกด Esc จะไม่ปิด (กันลากคลุมข้อความแล้วหน้าต่างปิดเอง)
 $('mClose').onclick = closeModal;
+$('btnSettings').onclick = () => { closeDrawer(); openSettings(); };
+/* พิมพ์ = ธีมสว่างเสมอ (ประหยัดหมึก/อ่านง่าย) แล้วกลับเป็นธีมเดิมหลังพิมพ์ */
+window.addEventListener('beforeprint', () => { if (document.documentElement.dataset.theme === 'dark') { document.documentElement.dataset.theme = 'light'; document.documentElement.dataset.printDark = '1'; refreshChartsTheme(); } });
+window.addEventListener('afterprint', () => { if (document.documentElement.dataset.printDark) { delete document.documentElement.dataset.printDark; SMC_UI.apply(SMC_UI.load()); refreshChartsTheme(); } });
 document.addEventListener('keydown', e => {
   if (!$('dlg').hidden) { if (e.key === 'Escape') $('dCancel').click(); return; }
   if (!$('lb').hidden) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') stepLB(-1); else if (e.key === 'ArrowRight') stepLB(1); return; }
