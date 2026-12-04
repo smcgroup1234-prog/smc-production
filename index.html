@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.1 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.2 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -701,6 +701,10 @@ h4.subh{margin:0 0 6px;font-size:12px;color:var(--ink-2);font-weight:600}
 .lgbox p.sub{margin:4px 0 18px;color:var(--ink-3);font-size:12.5px}
 .lgbox .btn{width:100%;justify-content:center;height:42px;font-size:14px;margin-top:4px}
 
+/* v4.2: รูปสูงสุด 20 รูป → แถบรูปย่อใน Lightbox เลื่อนซ้าย-ขวาได้ */
+.lb-thumbs{max-width:min(92vw,1100px);overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.lb-thumbs button{flex:none}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -897,7 +901,7 @@ window.SMC_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_SaDkGDvXN0nydHXe2drKLQ_GP8EdXMj',     // publishable key (เปิดเผยได้ · RLS คุมสิทธิ์)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyVlD1sEzHtB3b5UpPrVSpJ8zpcyvwns1uviCRekbm9pHAjWZYj808Ys5v4QWRtCNNPVA/exec',  // Drive Gateway
   EMAIL_DOMAIN: 'smc.com',                                             // username "production" → production@smc.com
-  PHOTO_SLOTS: { machine: 4, improve: 4, patrol: 4, brc: 4 }           // จำนวนรูปสูงสุดต่อรายการ
+  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20 }           // จำนวนรูปสูงสุดต่อรายการ
 };
 
 </script>
@@ -930,7 +934,7 @@ window.SMC_CONFIG = {
       { key: 'CT', label: 'Packing', units: ['CT', 'Sachet'] }
     ]
   };
-  const SLOTS = Object.assign({ machine: 4, improve: 4, patrol: 4, brc: 4 }, C.PHOTO_SLOTS || {});
+  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20 }, C.PHOTO_SLOTS || {});
 
   /** เมนูติดตามงาน — ชื่อฟิลด์ (k) เหมือน รหัส.gs เดิม · col = คอลัมน์ในตาราง track_items */
   const MODULES = {
@@ -3427,7 +3431,7 @@ function patrolDetail() {
     return `<div class="pd-item"><div style="min-width:0;flex:1"><div class="pd-top">${sBadge(it, 'patrol')}${it.val.reporter ? `<span class="muted">${SVG.user}${esc(it.val.reporter)}</span>` : ''}</div>
         <p class="clamp" style="margin:6px 0 0;font-size:13px;line-height:1.55;white-space:pre-wrap">${esc(it.val.evidence || '(ไม่มีคำอธิบาย)')}</p>
         ${it.val.solution ? `<div class="pd-fix">${SVG.wrench}${esc(it.val.solution)}</div>` : ''}
-        ${it.photos.length ? `<div class="pgal">${it.photos.map((id, k) => `<div class="ph" data-src="patrol" data-open="${i}" data-k="${k}"><img data-id="${esc(id)}" alt="รูปที่ ${k + 1}" loading="lazy"></div>`).join('')}</div>` : ''}</div>
+        ${it.photos.length ? `<div class="pgal">${it.photos.slice(0, 6).map((id, k) => `<div class="ph" data-src="patrol" data-open="${i}" data-k="${k}"><img data-id="${esc(id)}" alt="รูปที่ ${k + 1}" loading="lazy">${k === 5 && it.photos.length > 6 ? `<span class="more">+${it.photos.length - 6}</span>` : ''}</div>`).join('')}</div>` : ''}</div>
       <button class="ic-view" data-edit="${i}">${SVG.edit}แก้ไข</button></div>`;
   }).join('');
 }
@@ -3544,7 +3548,7 @@ function logForm(key, it, preset, draft) {
   document.querySelectorAll('#mBody [data-pick]').forEach(inp => inp.onchange = e => {
     const files = [...e.target.files]; e.target.value = '';
     const room = d.pictureSlots - F.photos.length;
-    if (files.length > room) toast(`เพิ่มรูปได้อีก ${room} รูป (ชีตมี ${d.pictureSlots} ช่อง)`, 'err');
+    if (files.length > room) toast(`เพิ่มรูปได้อีก ${room} รูป (สูงสุด ${d.pictureSlots} รูปต่อรายการ)`, 'err');
     files.slice(0, Math.max(0, room)).forEach(f => F.photos.push({ file: f, url: URL.createObjectURL(f) }));
     renderPics();
   });
@@ -3684,6 +3688,8 @@ function showLB() {
   $('lbCap').innerHTML = `<b>${esc(LB.title)}</b>${LB.sub ? ' — ' + esc(LB.sub) : ''}<small>รูปที่ ${LB.i + 1} / ${n}</small>`;
   $('lbPrev').style.display = $('lbNext').style.display = n > 1 ? '' : 'none';
   $('lbThumbs').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.k) === LB.i));
+  const on = $('lbThumbs').querySelector('button.on');   // รูปเยอะ (สูงสุด 20) → เลื่อนแถบรูปย่อให้เห็นรูปที่เปิดอยู่
+  if (on) { const box = $('lbThumbs'); box.scrollLeft = Math.max(0, on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2); }
 }
 function stepLB(d) { const n = LB.item.photos.length; LB.i = (LB.i + d + n) % n; showLB(); }
 function closeLB() { $('lb').hidden = true; document.body.style.overflow = ''; }
