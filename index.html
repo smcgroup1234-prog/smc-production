@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.2 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.3 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -705,6 +705,39 @@ h4.subh{margin:0 0 6px;font-size:12px;color:var(--ink-2);font-weight:600}
 .lb-thumbs{max-width:min(92vw,1100px);overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
 .lb-thumbs button{flex:none}
 
+
+/* =================== v4.3: Machine Testing =================== */
+.tsec{border:1px solid var(--border-2);border-radius:12px;padding:12px 14px 4px;margin-bottom:12px}
+.tsec>h4{margin:0 0 10px;font-size:13.5px;font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tsec>h4 .muted{font-weight:500;font-size:12px}
+.ttbl{width:100%;border-collapse:collapse;min-width:640px}
+.ttbl th{font-size:11.5px;font-weight:600;color:var(--ink-3);text-align:center;padding:4px 4px 6px;border-bottom:1px solid var(--border-2)}
+.ttbl th.l{text-align:left}
+.ttbl td{padding:3px 3px;vertical-align:middle}
+.ttbl .inp{height:34px;font-size:13px;padding:0 8px}
+.ttbl .icon-btn{width:30px;height:30px}
+.ttbl .icon-btn[disabled]{opacity:.3;pointer-events:none}
+.inp.tres{font-weight:600}
+.inp.tres.ok{background:var(--good-bg);border-color:rgba(12,163,12,.45);color:#1c5f1c}
+.inp.tres.ng{background:var(--critical-bg);border-color:rgba(208,59,59,.5);color:#a12424}
+.inp.tres.na{color:var(--ink-3)}
+html[data-theme=dark] .inp.tres.ok{color:#8fd18f} html[data-theme=dark] .inp.tres.ng{color:#f09a9a}
+.tbar{display:flex;height:7px;border-radius:5px;overflow:hidden;background:var(--hover-2);margin:4px 0 5px}
+.tbar i{display:block;height:100%}
+.tsum{margin-top:6px;max-width:360px}
+.tsum-t{font-size:12px;color:var(--ink-2)}
+.tfail{margin:6px 0 0;padding-left:18px;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.tplwrap{display:grid;grid-template-columns:220px 1fr;gap:14px;min-height:320px}
+@media (max-width:760px){.tplwrap{grid-template-columns:1fr}}
+.tpllist{display:flex;flex-direction:column;gap:6px}
+.tpllist button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;font-size:13px}
+.tpllist button small{color:var(--ink-3);font-size:11.5px}
+.tpllist button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tpllist button.add{flex-direction:row;align-items:center;gap:6px;border-style:dashed;color:var(--ink-2);font-weight:600}
+.tpllist button.add svg{width:15px;height:15px}
+.tpled{min-width:0}
+.tplact{display:flex;gap:8px;align-items:center;margin-top:10px}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -817,6 +850,10 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
       Machine Problem <span class="nav-badge" id="nav_machine"></span>
     </button>
+    <button class="nav-item" data-page="test">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+      Machine Testing <span class="nav-badge" id="nav_test"></span>
+    </button>
     <button class="nav-item" data-page="improve">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2z"/></svg>
       Improvement <span class="nav-badge" id="nav_improve"></span>
@@ -901,9 +938,8 @@ window.SMC_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_SaDkGDvXN0nydHXe2drKLQ_GP8EdXMj',     // publishable key (เปิดเผยได้ · RLS คุมสิทธิ์)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyVlD1sEzHtB3b5UpPrVSpJ8zpcyvwns1uviCRekbm9pHAjWZYj808Ys5v4QWRtCNNPVA/exec',  // Drive Gateway
   EMAIL_DOMAIN: 'smc.com',                                             // username "production" → production@smc.com
-  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20 }           // จำนวนรูปสูงสุดต่อรายการ
+  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20 }           // จำนวนรูปสูงสุดต่อรายการ
 };
-
 </script>
 <script>
 /* ======================= API — Supabase + Drive Gateway ======================= */
@@ -934,7 +970,7 @@ window.SMC_CONFIG = {
       { key: 'CT', label: 'Packing', units: ['CT', 'Sachet'] }
     ]
   };
-  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20 }, C.PHOTO_SLOTS || {});
+  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20 }, C.PHOTO_SLOTS || {});
 
   /** เมนูติดตามงาน — ชื่อฟิลด์ (k) เหมือน รหัส.gs เดิม · col = คอลัมน์ในตาราง track_items */
   const MODULES = {
@@ -984,8 +1020,24 @@ window.SMC_CONFIG = {
         { k: 'solution', col: 'solution', label: 'การแก้ไข', type: 'textarea' },
         { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
       ]
+    },
+    test: {   // v4.3 Machine Testing — ข้อมูลละเอียดอยู่ใน details (jsonb)
+      title: 'Machine Testing', prefix: 'MT', titleKey: 'machine', subKey: 'line', groupKey: 'type', groupLabel: 'ประเภทเครื่อง', monthly: true,
+      statuses: ['วางแผน', 'กำลังทดสอบ', 'เสร็จสิ้น'],
+      fields: [
+        { k: 'date', col: 'item_date', label: 'วันที่ทดสอบ', type: 'date', req: true },
+        { k: 'machine', col: 'machine', label: 'เครื่องจักร / รุ่น', type: 'text', list: true },
+        { k: 'line', col: 'line_area', label: 'ไลน์ / พื้นที่', type: 'text', list: true },
+        { k: 'reporter', col: 'reporter', label: 'ผู้ทดสอบ', type: 'text', list: true },
+        { k: 'owner', col: 'owner', label: 'ผู้รับผิดชอบ', type: 'text', list: true },
+        { k: 'purpose', col: 'title', label: 'วัตถุประสงค์', type: 'textarea' },
+        { k: 'cause', col: 'cause', label: 'ปัญหาที่พบ', type: 'textarea' },
+        { k: 'solution', col: 'solution', label: 'ข้อเสนอแนะ / การตัดสินใจ', type: 'textarea' },
+        { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
+      ]
     }
   };
+  const TEST_DET_KEYS = ['type', 'kind', 'supplier', 'end', 'product', 'setting', 'samples', 'result'];
 
   /* ---------------- ตัวช่วย ---------------- */
   const norm_ = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -1364,6 +1416,12 @@ window.SMC_CONFIG = {
     ]);
     const ph = {};
     photos.forEach(p => { (ph[p.item_id] = ph[p.item_id] || []).push(p.drive_file_id); });
+    // Machine Testing: details แยก query — ถ้ายังไม่ได้รัน SQL 06 เมนูเดิมยังใช้ได้ตามปกติ
+    let det = null, detErr = '';
+    if (keys.indexOf('test') >= 0) {
+      try { det = {}; (await selectAll('track_items', 'id, details', q => q.eq('module', 'test').order('id'))).forEach(r => { det[r.id] = r.details || {}; }); }
+      catch (e) { det = null; detErr = 'ยังไม่ได้รัน SQL 06_machine_testing.sql ใน Supabase (' + (e && e.message || e) + ')'; }
+    }
     const now = stamp(), out = {};
     keys.forEach(key => {
       const m = MODULES[key];
@@ -1378,6 +1436,12 @@ window.SMC_CONFIG = {
         const photosOf = ph[r.id] || [];
         const it = { row: Number(r.id), sig: Number(r.version), no: String(r.item_no || ''), val, status, statusKey: statusKey_(status), iso: val.date || '', photos: photosOf };
         if (key === 'patrol') it.plan = !val.evidence && !val.solution && !photosOf.length;
+        if (key === 'test') {
+          const dt = (det && det[r.id]) || {};
+          it.det = { rows: Array.isArray(dt.rows) ? dt.rows : [] };
+          TEST_DET_KEYS.forEach(k => { it.det[k] = norm_(dt[k]); });
+          val.type = it.det.type; val.result = it.det.result; val.kind = it.det.kind; val.supplier = it.det.supplier;   // ใช้กับตัวกรอง/ค้นหา
+        }
         return it;
       });
       out[key] = {
@@ -1387,6 +1451,7 @@ window.SMC_CONFIG = {
         fields: m.fields.map(f => ({ k: f.k, label: f.label, type: f.type, req: !!f.req, list: !!f.list })),
         missing: [], pictureSlots: SLOTS[key] || 0, items: list, warnings: [], generatedAt: now
       };
+      if (key === 'test' && detErr) out[key] = { error: detErr };
     });
     return out;
   }
@@ -1419,6 +1484,17 @@ window.SMC_CONFIG = {
       const plan = cur.filter(x => x.plan && x.iso === body.item_date && (!x.val.reporter || keyOf_(x.val.reporter) === keyOf_(body.reporter)))[0];
       if (plan) { id = plan.row; version = plan.sig; }
     }
+    if (key === 'test') {
+      const di = p.details || {}, dt = {};
+      TEST_DET_KEYS.forEach(k => { dt[k] = String(di[k] == null ? '' : di[k]).replace(/\r\n?/g, '\n').trim().slice(0, k === 'setting' ? 3000 : 300); });
+      if (dt.end && !/^\d{4}-\d{2}-\d{2}$/.test(dt.end)) throw new Error('วันที่สิ้นสุดไม่ถูกต้อง');
+      if (!dt.type) throw new Error('กรุณาระบุประเภทเครื่อง');
+      dt.rows = (Array.isArray(di.rows) ? di.rows : []).map(r => ({
+        p: norm_(r && r.p).slice(0, 300), spec: norm_(r && r.spec).slice(0, 200), val: norm_(r && r.val).slice(0, 200),
+        unit: norm_(r && r.unit).slice(0, 40), res: ['ผ่าน', 'ไม่ผ่าน', 'N/A'].indexOf(r && r.res) >= 0 ? r.res : ''
+      })).filter(r => r.p || r.val || r.spec).slice(0, 80);
+      body.details = dt;
+    }
     if (id) { body.id = id; body.version = version; }
     await rpc('save_track_item', { p: body, p_photos: photos });
     return { ok: true, data: await getLogData(key) };
@@ -1428,6 +1504,34 @@ window.SMC_CONFIG = {
     const dates = (Array.isArray(p.dates) ? p.dates : []).map(String).filter((d, i, a) => /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i);
     const r = await rpc('save_patrol_plan', { p_dates: dates, p_reporter: norm_(p.reporter) });
     return { ok: true, added: r.added, skipped: r.skipped, data: r.added ? await getLogData('patrol') : null };
+  }
+  async function saveTestPlan(p) {
+    p = p || {};
+    const dates = (Array.isArray(p.dates) ? p.dates : []).map(String).filter((d, i, a) => /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i);
+    const v = p.values || {};
+    const r = await rpc('save_test_plan', { p_dates: dates, p: { type: norm_(v.type), kind: norm_(v.kind), machine: norm_(v.machine), line_area: norm_(v.line), reporter: norm_(v.reporter), owner: norm_(v.owner), title: String(v.purpose || '').trim() } });
+    return { ok: true, added: r.added, skipped: r.skipped, data: r.added ? await getLogData('test') : null };
+  }
+  /* แม่แบบการทดสอบ (หัวข้อทดสอบตามประเภทเครื่อง) */
+  const cleanTplRows_ = rows => (Array.isArray(rows) ? rows : []).map(r => ({ p: norm_(r && r.p).slice(0, 300), spec: norm_(r && r.spec).slice(0, 200), unit: norm_(r && r.unit).slice(0, 40) })).filter(r => r.p).slice(0, 80);
+  async function getTestTemplates() {
+    const list = await selectAll('test_templates', 'id, name, rows, sort_order', q => q.order('sort_order').order('name'));
+    return list.map(t => ({ id: Number(t.id), name: t.name, rows: cleanTplRows_(t.rows), order: t.sort_order }));
+  }
+  async function saveTestTemplate(p) {
+    p = p || {};
+    const name = norm_(p.name).slice(0, 100);
+    if (!name) throw new Error('กรุณาระบุชื่อประเภทเครื่อง');
+    const row = { name, rows: cleanTplRows_(p.rows) };
+    const q = Number(p.id) ? sb.from('test_templates').update(row).eq('id', Number(p.id)) : sb.from('test_templates').insert({ ...row, sort_order: 100 });
+    const { error } = await q;
+    if (error) throw (error.code === '23505' ? new Error('มีประเภทเครื่องชื่อ "' + name + '" อยู่แล้ว') : thrown(error));
+    return { ok: true, templates: await getTestTemplates() };
+  }
+  async function deleteTestTemplate(p) {
+    const { error } = await sb.from('test_templates').delete().eq('id', Number(p && p.id));
+    if (error) throw thrown(error);
+    return { ok: true, templates: await getTestTemplates() };
   }
   async function deleteLog(p) {
     p = p || {};
@@ -1460,7 +1564,8 @@ window.SMC_CONFIG = {
   async function uploadPhoto(p) {
     p = p || {};
     if (!MODULES[p.module]) throw new Error('ไม่รู้จักเมนู ' + p.module);
-    const r = await gas({ action: 'upload', module: p.module, name: p.name || '', mime: p.mime, data: p.data });
+    // Machine Testing อัปโหลดผ่านช่อง machine ของ Gateway (ไม่ต้อง Deploy Gateway ใหม่) — save_track_item ย้าย module ให้ตอนผูกรูป
+    const r = await gas({ action: 'upload', module: p.module === 'test' ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
     return { id: r.id };
   }
   async function getDriveImage(id) {
@@ -1473,12 +1578,12 @@ window.SMC_CONFIG = {
     getBoot, getEntry, saveEntry, getDayStatus, getDashboard,
     getMasterData, saveProduct,
     getAllLogs, getLogData, saveLog, savePatrolPlan, deleteLog,
+    saveTestPlan, getTestTemplates, saveTestTemplate, deleteTestTemplate,
     uploadPhoto, getDriveImage,
     verifyPin: () => true,
     _test: { summarize_, rowsOf_, isoRange_, splitUnits_ }
   };
 })();
-
 </script>
 <script>
 /* ======================= APP — UI ======================= */
@@ -1695,7 +1800,7 @@ const btnPrint = `<button class="btn hide-sm" data-print title="พิมพ์ 
 const loaderHtml = msg => `<div class="empty"><div class="loader"><div class="ring"></div><div>${esc(msg)}</div></div></div>`;
 const errHtml = (title, e, retry) => `<div class="errbox"><h3>${esc(title)}</h3><div style="color:var(--ink-2);white-space:pre-wrap">${esc(errMsg(e))}</div>${retry ? `<button class="btn primary" style="margin-top:12px" onclick="${retry}">ลองใหม่</button>` : ''}</div>`;
 
-const PAGES = ['entry', 'achieve', 'master', 'machine', 'improve', 'patrol', 'brc'];
+const PAGES = ['entry', 'achieve', 'master', 'machine', 'test', 'improve', 'patrol', 'brc'];
 async function go(page) {
   if (PAGES.indexOf(page) < 0) page = 'entry';
   if (APP.page === 'entry' && page !== 'entry' && APP.dirty) {
@@ -2983,7 +3088,8 @@ const LOGS = {
   machine: { title: 'Machine Problem', sub: 'ปัญหาเครื่องจักร · รูปภาพ · การแก้ไข · สถานะ', icon: 'wrench' },
   improve: { title: 'Improvement Project', sub: 'โครงการปรับปรุง · แผน · รูปภาพ · สถานะ', icon: 'plan' },
   patrol: { title: 'Safety Patrol', sub: 'ปฏิทินเดิน Patrol · สิ่งที่พบ · ผู้รายงาน', icon: 'target' },
-  brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' }
+  brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' },
+  test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' }
 };
 Object.keys(LOGS).forEach(k => Object.assign(LOGS[k], { data: null, loading: false, q: '', status: 'all', group: '', owner: '', month: '', layout: store.get('smc_layout_' + k) === 'list' ? 'list' : 'grid', chart: {}, view: [], dirty: false }));
 let LOGS_ALL = null;   // Promise ของการโหลดทั้ง 4 เมนูพร้อมกัน
@@ -3006,21 +3112,24 @@ function buildLogShell(key) {
   const L = LOGS[key];
   const sec = document.createElement('section');
   sec.className = 'page'; sec.id = 'page-' + key; sec.hidden = true;
-  const isPat = key === 'patrol';
+  const isPat = key === 'patrol', isTest = key === 'test';
   const actions = isPat
     ? `<button class="btn" data-plan>${SVG.cal}<span class="hide-sm">วางแผน Patrol</span></button><button class="btn primary" data-add>${SVG.plus}<span>บันทึกสิ่งที่พบ</span></button>`
+    : isTest
+    ? `<button class="btn" data-tpl>${SVG.list}<span class="hide-sm">แม่แบบการทดสอบ</span></button><button class="btn" data-plan>${SVG.cal}<span class="hide-sm">วางแผนทดสอบ</span></button><button class="btn primary" data-add>${SVG.plus}<span>บันทึกผลทดสอบ</span></button>`
     : `<button class="btn primary" data-add>${SVG.plus}<span>เพิ่มรายการ</span></button>`;
   const monthF = key !== 'improve'
     ? `<div class="fgroup"><label>เดือน</label><div class="datenav"><button class="btn sq" data-mstep="-1" title="เดือนก่อน">${SVG.left}</button><select data-m class="ctrl"></select><button class="btn sq" data-mstep="1" title="เดือนถัดไป">${SVG.right}</button></div></div>` : '';
   sec.innerHTML = headerHtml(key, L.title, L.sub, actions + btnPrint + btnRefresh(key + 'Refresh'),
     `${monthF}<div class="fgroup search"><label>ค้นหา</label>${SVG.search.replace('<svg', '<svg style="top:27px"')}<input data-q class="ctrl" type="search" placeholder="ค้นหา…"></div>
      <div class="fgroup" data-gwrap hidden><label data-glabel></label><select data-g class="ctrl"></select></div>
-     ${isPat ? '' : '<div class="fgroup" style="flex:1;min-width:260px"><label>สถานะ</label><div class="chips" data-st></div></div>'}`) +
+     ${isPat ? '' : `<div class="fgroup" style="flex:1;min-width:260px${isTest ? ';flex-basis:100%' : ''}"><label>สถานะ</label><div class="chips" data-st></div></div>`}`) +
     `<main id="${key}App">${loaderHtml('กำลังโหลด ' + L.title + '…')}</main>`;
   $('content').insertBefore(sec, $('appFooter'));
   L.month = key === 'improve' ? '' : APP.boot.today.slice(0, 7);
-  sec.querySelector('[data-add]').onclick = () => isPat ? logForm(key, null, { date: L.sel || APP.boot.today }) : logForm(key, null);
+  sec.querySelector('[data-add]').onclick = () => isPat || isTest ? logForm(key, null, { date: L.sel || APP.boot.today }) : logForm(key, null);
   if (isPat) sec.querySelector('[data-plan]').onclick = () => patrolPlanForm(L.sel || APP.boot.today);
+  if (isTest) { sec.querySelector('[data-plan]').onclick = () => testPlanForm(L.sel || APP.boot.today); sec.querySelector('[data-tpl]').onclick = () => testTemplatesDialog(); }
   $(key + 'Refresh').onclick = () => loadLog(key, true);
   let t; sec.querySelector('[data-q]').oninput = e => { clearTimeout(t); t = setTimeout(() => { L.q = e.target.value; rerender(key); }, 200); };
   sec.querySelector('[data-g]').onchange = e => { L.group = e.target.value; rerender(key); };
@@ -3040,14 +3149,16 @@ function buildLogShell(key) {
     if (e.target.closest('[data-own-clear]')) { L.owner = ''; rerender(key); return; }
     const ow = e.target.closest('[data-own]'); if (ow) { L.owner = L.owner === ow.dataset.own ? '' : ow.dataset.own; rerender(key); if (L.owner) scrollToList(key); return; }
     if (isPat) onPatrolClick(e);
+    if (isTest) onTestClick(e);
   });
 }
-const rerender = key => key === 'patrol' ? renderPatrol() : renderLog(key);
+const rerender = key => key === 'patrol' ? renderPatrol() : key === 'test' ? renderTest() : renderLog(key);
+const hasCal = key => key === 'patrol' || key === 'test';   // เมนูที่มีปฏิทิน (ต้องเลือกเดือนเสมอ)
 function setMonth(key, m) {
   const L = LOGS[key];
-  if (key === 'patrol' && !m) m = APP.boot.today.slice(0, 7);   // ปฏิทินต้องมีเดือนเสมอ
+  if (hasCal(key) && !m) m = APP.boot.today.slice(0, 7);   // ปฏิทินต้องมีเดือนเสมอ
   L.month = m;
-  if (key === 'patrol' && L.sel && L.sel.slice(0, 7) !== m) L.sel = m === APP.boot.today.slice(0, 7) ? APP.boot.today : m + '-01';
+  if (hasCal(key) && L.sel && L.sel.slice(0, 7) !== m) L.sel = m === APP.boot.today.slice(0, 7) ? APP.boot.today : m + '-01';
   rerender(key);
 }
 function monthSelect(key) {
@@ -3058,7 +3169,7 @@ function monthSelect(key) {
   if (L.month) set.add(L.month);
   const list = [...set].sort().reverse();
   const cnt = m => d.items.filter(it => it.iso && it.iso.slice(0, 7) === m).length;
-  sel.innerHTML = (key === 'patrol' ? '' : `<option value="">ทุกเดือน (${d.items.length})</option>`) +
+  sel.innerHTML = (hasCal(key) ? '' : `<option value="">ทุกเดือน (${d.items.length})</option>`) +
     list.map(m => `<option value="${m}" ${m === L.month ? 'selected' : ''}>${esc(thMonthFull(m))} (${cnt(m)})</option>`).join('');
   sel.value = L.month;
 }
@@ -3102,6 +3213,11 @@ function onLog(key) {
     const pend = finds.filter(x => x.statusKey === 'open' || x.statusKey === 'progress').length;
     nb.textContent = pend + overdue || ''; nb.classList.toggle('alert', overdue > 0 || finds.some(x => x.statusKey === 'open'));
     if (!L.sel) L.sel = t;
+  } else if (key === 'test') {
+    const st = d.items.map(testState);
+    const overdue = st.filter(x => x === 'overdue').length, testing = st.filter(x => x === 'testing' || x === 'today').length;
+    nb.textContent = overdue + testing || ''; nb.classList.toggle('alert', overdue > 0);
+    if (!L.sel) L.sel = APP.boot.today;
   } else {
     const pending = d.items.filter(x => x.statusKey === 'open' || x.statusKey === 'progress').length;
     nb.textContent = pending || ''; nb.classList.toggle('alert', d.items.some(x => x.statusKey === 'open') && key !== 'improve');
@@ -3512,12 +3628,461 @@ function patrolPlanForm(iso) {
   };
 }
 
+/* =====================================================================
+   MACHINE TESTING — ปฏิทินแผนทดสอบ + ผลทดสอบตามแม่แบบ (v4.3)
+   ข้อมูลหลักใช้คอลัมน์เดิมของ track_items · ข้อมูลละเอียดอยู่ใน it.det (details jsonb)
+   ===================================================================== */
+const TST = {
+  plan:    { label: 'วางแผน (ยังไม่ถึง)',     cls: 'info',     icon: '○', color: '#2a78d6', bg: 'rgba(42,120,214,.14)' },
+  today:   { label: 'ทดสอบวันนี้',            cls: 'warning',  icon: '!', color: '#fab219', bg: 'var(--warning-bg)' },
+  overdue: { label: 'เลยกำหนด ยังไม่ทดสอบ',   cls: 'critical', icon: '✕', color: '#d03b3b', bg: 'var(--critical-bg)' },
+  testing: { label: 'กำลังทดสอบ',             cls: 'warning',  icon: '…', color: '#fab219', bg: 'var(--warning-bg)' },
+  pass:    { label: 'ผ่าน',                   cls: 'good',     icon: '✓', color: '#0ca30c', bg: 'var(--good-bg)' },
+  cond:    { label: 'ผ่านแบบมีเงื่อนไข',       cls: 'serious',  icon: '!', color: '#ec835a', bg: 'var(--serious-bg)' },
+  more:    { label: 'รอทดสอบเพิ่ม',           cls: 'serious',  icon: '↻', color: '#ec835a', bg: 'var(--serious-bg)' },
+  fail:    { label: 'ไม่ผ่าน',                 cls: 'critical', icon: '✕', color: '#d03b3b', bg: 'var(--critical-bg)' },
+  done:    { label: 'เสร็จ (ยังไม่ระบุผล)',    cls: 'na',       icon: '–', color: '#a3a29b', bg: 'var(--hover-2)' }
+};
+const T_RESULTS = ['ผ่าน', 'ผ่านแบบมีเงื่อนไข', 'ไม่ผ่าน', 'รอทดสอบเพิ่ม'];
+const T_KINDS = ['เครื่องใหม่ (ทดลองก่อนซื้อ)', 'ตรวจประจำรอบ (Verification)', 'หลังซ่อม', 'หลังปรับปรุง', 'เปลี่ยนอะไหล่', 'Validation', 'อื่น ๆ'];
+const T_ORDER = ['overdue', 'today', 'testing', 'plan', 'fail', 'more', 'cond', 'done', 'pass'];
+let TESTTPL = null;   // แม่แบบ (โหลดเมื่อใช้ครั้งแรก)
+const TF = { rows: [] };
+
+/** สถานะที่แสดง: เสร็จ → ตามผล · ยังไม่เสร็จ → ตามวันที่ (เลยกำหนด = แดง) */
+function testState(it) {
+  if (it.statusKey === 'closed') return { 'ผ่าน': 'pass', 'ผ่านแบบมีเงื่อนไข': 'cond', 'ไม่ผ่าน': 'fail', 'รอทดสอบเพิ่ม': 'more' }[(it.det || {}).result] || 'done';
+  if (it.statusKey === 'progress') return 'testing';
+  const t = APP.boot.today;
+  return !it.iso ? 'plan' : it.iso < t ? 'overdue' : it.iso === t ? 'today' : 'plan';
+}
+const tBadge = (st, text) => `<span class="badge s-${TST[st].cls}"><i>${TST[st].icon}</i>${esc(text || TST[st].label)}</span>`;
+const rowStat = rows => { const r = rows || []; return { n: r.length, pass: r.filter(x => x.res === 'ผ่าน').length, fail: r.filter(x => x.res === 'ไม่ผ่าน').length, na: r.filter(x => x.res === 'N/A').length, todo: r.filter(x => !x.res).length }; };
+
+async function loadTemplates(force) {
+  if (TESTTPL && !force) return TESTTPL;
+  TESTTPL = await call('getTestTemplates');
+  return TESTTPL;
+}
+
+function renderTest() {
+  const L = LOGS.test, d = L.data; if (!d) return;
+  L.dirty = false;
+  if (!L.month) L.month = APP.boot.today.slice(0, 7);
+  if (!L.sel || L.sel.slice(0, 7) !== L.month) L.sel = L.month === APP.boot.today.slice(0, 7) ? APP.boot.today : L.month + '-01';
+  monthSelect('test');
+  const sec = $('page-test'), q = keyOf(L.q), t = APP.boot.today;
+  const monthAll = d.items.filter(it => it.iso && it.iso.slice(0, 7) === L.month);
+  // ตัวกรองประเภทเครื่อง
+  const types = [...new Set(d.items.map(it => it.det.type).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+  if (L.group && types.indexOf(L.group) < 0) types.push(L.group);
+  sec.querySelector('[data-gwrap]').hidden = !types.length;
+  sec.querySelector('[data-glabel]').textContent = 'ประเภทเครื่อง';
+  sec.querySelector('[data-g]').innerHTML = `<option value="">ทุกประเภท (${monthAll.length})</option>` + types.map(x => `<option value="${esc(x)}" ${x === L.group ? 'selected' : ''}>${esc(x)} (${monthAll.filter(it => it.det.type === x).length})</option>`).join('');
+  const base = monthAll.filter(it => (!L.group || it.det.type === L.group) && matchQ(it, q));
+  const stOf = new Map(base.map(it => [it, testState(it)]));
+  const cnt = k => base.filter(it => stOf.get(it) === k).length;
+  const chipKeys = ['all'].concat(T_ORDER.filter(k => cnt(k) > 0));
+  if (L.status !== 'all' && chipKeys.indexOf(L.status) < 0) L.status = 'all';
+  sec.querySelector('[data-st]').innerHTML = chipKeys.map(k => `<span class="chip ${L.status === k ? 'on' : ''}" data-st="${k}" style="--c:${k === 'all' ? '#52514e' : TST[k].color}"><i class="dot"></i>${k === 'all' ? 'ทั้งหมด' : esc(TST[k].label)}<b class="num" style="margin-left:2px">${k === 'all' ? base.length : cnt(k)}</b></span>`).join('');
+  L.view = base.filter(it => L.status === 'all' || stOf.get(it) === L.status)
+    .sort((a, b) => T_ORDER.indexOf(stOf.get(a)) - T_ORDER.indexOf(stOf.get(b)) || (a.iso || '').localeCompare(b.iso || '') || a.row - b.row);
+
+  const doneN = base.filter(it => it.statusKey === 'closed').length;
+  const withRes = base.filter(it => it.statusKey === 'closed' && it.det.result);
+  const passN = withRes.filter(it => it.det.result === 'ผ่าน').length;
+  const overdueAll = d.items.filter(it => (!L.group || it.det.type === L.group) && testState(it) === 'overdue');
+  const next = d.items.filter(it => (!L.group || it.det.type === L.group) && it.iso && it.iso >= t && it.statusKey !== 'closed').sort((a, b) => a.iso.localeCompare(b.iso))[0];
+  const period = thMonthFull(L.month);
+  $('testApp').innerHTML = `
+    ${overdueAll.some(it => it.iso.slice(0, 7) < L.month) ? `<div class="info mt warnbox">${SVG.info}<div><b>มีแผนทดสอบจากเดือนก่อนที่ยังไม่ได้ทดสอบ ${overdueAll.filter(it => it.iso.slice(0, 7) < L.month).length} รายการ</b> — ${overdueAll.filter(it => it.iso.slice(0, 7) < L.month).slice(0, 4).map(it => esc(thDate(it.iso) + ' ' + it.det.type)).join(', ')}</div></div>` : ''}
+    <section class="grid mkpis mt">
+      <div class="card kpi"><div class="lbl">${SVG.cal}รายการทดสอบ · ${esc(period)}</div><div class="val num">${base.length}<small>รายการ</small></div><div class="sub">${new Set(base.map(it => it.det.type)).size} ประเภทเครื่อง · ${base.reduce((s, x) => s + x.photos.length, 0)} รูป</div></div>
+      <div class="card kpi"><div class="lbl">ทดสอบเสร็จ</div><div class="val num">${doneN}<small>/ ${base.length}</small></div><div class="bar"><i style="width:${base.length ? doneN / base.length * 100 : 0}%;background:var(--good)"></i></div><div class="sub">${base.length ? (doneN / base.length * 100).toFixed(0) : 0}% ของแผนเดือนนี้</div></div>
+      <div class="card kpi"><div class="lbl">ผลการทดสอบ</div><div class="val num">${withRes.length ? fmtPct(passN / withRes.length * 100, 0) : '–'}<small>${withRes.length ? 'ผ่าน' : ''}</small></div><div class="sub">${tBadge('pass', 'ผ่าน ' + passN)} ${tBadge('fail', 'ไม่ผ่าน ' + cnt('fail'))}${cnt('cond') + cnt('more') ? ' ' + tBadge('cond', 'เงื่อนไข/รอเพิ่ม ' + (cnt('cond') + cnt('more'))) : ''}</div></div>
+      <div class="card kpi"><div class="lbl">เลยกำหนด ยังไม่ทดสอบ</div><div class="val num ${overdueAll.length ? 'neg' : ''}">${overdueAll.length}</div><div class="sub">${overdueAll.length ? 'ทุกเดือน · เก่าสุด ' + esc(thDate(overdueAll.map(x => x.iso).sort()[0])) : 'ไม่มีแผนค้าง'}</div></div>
+      <div class="card kpi"><div class="lbl">${SVG.clock}ทดสอบครั้งถัดไป</div>${next ? `<div class="val num" style="font-size:20px">${esc(thDate(next.iso))}</div><div class="sub">${next.iso === t ? '<b class="neg">วันนี้</b>' : 'อีก ' + daysBetween(t, next.iso) + ' วัน'} · ${esc(next.det.type)}${next.val.machine ? ' · ' + esc(next.val.machine) : ''}</div>` : '<div class="val">–</div><div class="sub">ยังไม่มีแผน — กด “วางแผนทดสอบ”</div>'}</div>
+    </section>
+    <section class="grid g-2-1 mt">
+      <div class="card" id="tCalCard">${testCalendar(base)}</div>
+      <div class="card"><div class="card-h"><div><h2>รายละเอียดวันที่เลือก</h2><p>คลิกวันในปฏิทินเพื่อดู / วางแผน / บันทึกผล</p></div></div><div class="card-b" id="tDetail">${testDetail()}</div></div>
+    </section>
+    <section class="card mt"><div class="card-h"><div><h2>สรุปตามประเภทเครื่อง · ${esc(period)}</h2><p>คลิกแถวเพื่อกรองเฉพาะประเภทนั้น (คลิกซ้ำเพื่อดูทั้งหมด)</p></div></div>
+      <div class="card-b tbl-wrap">${testTypeTable(monthAll.filter(it => matchQ(it, q)))}</div></section>
+    <div class="card-h" style="padding:24px 2px 12px;align-items:center"><div><h2>รายการทดสอบ · ${esc(period)}${L.group ? ' · ' + esc(L.group) : ''}</h2><p>${L.view.length} รายการ · เรียง: เลยกำหนด → วันนี้ → กำลังทดสอบ → แผน → ผลทดสอบ · คลิกรูปเพื่อดูขนาดเต็ม</p></div>${layoutSeg(L)}</div>
+    <section class="igrid ${L.layout === 'list' ? 'list' : ''}">${pendingCards('test')}${L.view.length ? L.view.map((it, i) => testCard(it, i)).join('') :
+      `<div class="card empty" style="padding:40px 20px">${d.items.length ? 'ไม่พบรายการในเดือน ' + esc(period) + (L.group || L.q || L.status !== 'all' ? ' ตามเงื่อนไขที่เลือก' : '') : '<div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px">ยังไม่มีรายการทดสอบ</div>กด <b>วางแผนทดสอบ</b> เพื่อลงแผนในปฏิทิน หรือ <b>บันทึกผลทดสอบ</b> เพื่อบันทึกผลเลย'}</div>`}</section>`;
+  loadImgsIn('testApp');
+  requestAnimationFrame(markClamped);
+}
+
+function testCalendar(items) {
+  const L = LOGS.test, t = APP.boot.today;
+  const [y, m] = L.month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1)), start = new Date(Date.UTC(y, m - 1, 1 - first.getUTCDay()));
+  const by = {}; items.forEach(it => { (by[it.iso] = by[it.iso] || []).push(it); });
+  let cells = '';
+  for (let k = 0; k < 42; k++) {
+    const dt = new Date(start.getTime() + k * 864e5), iso = isoOf(dt);
+    if (k === 35 && dt.getUTCMonth() !== m - 1) break;
+    const list = (by[iso] || []).slice().sort((a, b) => T_ORDER.indexOf(testState(a)) - T_ORDER.indexOf(testState(b)));
+    const evs = list.slice(0, 3).map(it => { const st = testState(it); return `<span class="ev" style="background:${TST[st].bg}" title="${esc(TST[st].label + ' · ' + it.det.type + (it.val.machine ? ' · ' + it.val.machine : ''))}"><i style="color:${TST[st].color}">${TST[st].icon}</i><span>${esc(it.det.type)}${it.val.line ? ' · ' + esc(it.val.line) : ''}</span></span>`; }).join('') +
+      (list.length > 3 ? `<span class="ev rep"><span>+ อีก ${list.length - 3}</span></span>` : '');
+    cells += `<div class="day ${dt.getUTCMonth() !== m - 1 ? 'out' : ''} ${iso === t ? 'today' : ''} has ${iso === L.sel ? 'sel' : ''}" data-iso="${iso}"><span class="dn">${dt.getUTCDate()}</span>${evs}</div>`;
+  }
+  return `<div class="cal-head"><div><h2>Test Plan · ${TH_MONTH[m - 1]} ${beYear(y)}</h2><p style="margin:2px 0 0;font-size:12px;color:var(--ink-3)">${items.length} รายการ · คลิกวันเพื่อดู วางแผน หรือบันทึกผล</p></div>
+      <div class="cal-nav"><button class="btn" data-cal="-1" title="เดือนก่อน">‹</button><button class="btn" data-cal="0">เดือนนี้</button><button class="btn" data-cal="1" title="เดือนถัดไป">›</button></div></div>
+    <div class="clegend" style="padding:0 18px 8px">${['plan', 'today', 'testing', 'pass', 'cond', 'fail', 'overdue'].map(k => `<span>${tBadge(k)}</span>`).join('')}</div>
+    <div class="cal">${['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'].map((x, i) => `<div class="dow ${i === 0 ? 'sun' : ''}">${x}</div>`).join('')}${cells}</div>`;
+}
+
+function testDetail() {
+  const L = LOGS.test, t = APP.boot.today, iso = L.sel;
+  const rows = L.view.filter(it => it.iso === iso);
+  const diff = daysBetween(t, iso);
+  const head = `<div class="pd-date">${esc(thDate(iso, true))}</div>
+    <div class="pd-sub">${rows.length ? rows.length + ' รายการ' : '<span class="badge s-na"><i>–</i>ไม่มีแผน</span>'} &nbsp;${diff > 0 ? 'อีก ' + diff + ' วัน' : diff === 0 ? 'วันนี้' : 'ผ่านมาแล้ว ' + (-diff) + ' วัน'}</div>
+    <div class="pd-acts"><button class="btn primary" data-tadd="${iso}">${SVG.plus}บันทึกผลทดสอบ</button><button class="btn" data-tplan="${iso}">${SVG.cal}วางแผนวันนี้</button></div>`;
+  if (!rows.length) return head + `<div class="ic-nophoto" style="margin:14px 0 0;height:110px">${SVG.cal}ยังไม่มีแผนหรือผลทดสอบของวันนี้${L.group || L.q || L.status !== 'all' ? ' (ตามตัวกรองที่เลือก)' : ''}</div>`;
+  return head + rows.map(it => {
+    const i = L.view.indexOf(it), st = testState(it), rs = rowStat(it.det.rows);
+    const isPlan = st === 'plan' || st === 'today' || st === 'overdue';
+    return `<div class="pd-item ${isPlan ? 'plan' : ''}"><div style="min-width:0;flex:1"><div class="pd-top">${tBadge(st)}<b>${esc(it.det.type)}</b></div>
+        <div class="muted" style="font-size:12.5px;margin-top:4px">${[it.val.machine, it.val.line, it.val.reporter && 'ผู้ทดสอบ: ' + it.val.reporter, it.det.kind].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</div>
+        ${rs.n ? `<div class="tsum">${testSumBar(rs)}</div>` : ''}
+        ${it.photos.length ? `<div class="pgal">${it.photos.slice(0, 6).map((id, k) => `<div class="ph" data-src="test" data-open="${i}" data-k="${k}"><img data-id="${esc(id)}" alt="รูปที่ ${k + 1}" loading="lazy">${k === 5 && it.photos.length > 6 ? `<span class="more">+${it.photos.length - 6}</span>` : ''}</div>`).join('')}</div>` : ''}</div>
+      <button class="ic-view" data-edit="${i}">${SVG.edit}${isPlan ? 'บันทึกผล' : 'แก้ไข'}</button></div>`;
+  }).join('');
+}
+function testSumBar(rs) {
+  const w = k => rs.n ? rs[k] / rs.n * 100 : 0;
+  return `<div class="tbar"><i style="width:${w('pass')}%;background:var(--good)"></i><i style="width:${w('fail')}%;background:var(--critical)"></i><i style="width:${w('na')}%;background:#c3c2b7"></i></div>
+    <span class="tsum-t">หัวข้อ ${rs.n} · <b class="pos">ผ่าน ${rs.pass}</b>${rs.fail ? ` · <b class="neg">ไม่ผ่าน ${rs.fail}</b>` : ''}${rs.na ? ' · N/A ' + rs.na : ''}${rs.todo ? ` · <span class="muted">ยังไม่กรอก ${rs.todo}</span>` : ''}</span>`;
+}
+
+function testTypeTable(items) {
+  const L = LOGS.test, by = {};
+  items.forEach(it => {
+    const k = it.det.type || '(ไม่ระบุ)', st = testState(it);
+    const x = by[k] || (by[k] = { k, n: 0, done: 0, pass: 0, cond: 0, fail: 0, overdue: 0, open: 0, next: '' });
+    x.n++;
+    if (it.statusKey === 'closed') x.done++;
+    if (st === 'pass') x.pass++; else if (st === 'cond' || st === 'more') x.cond++; else if (st === 'fail') x.fail++; else if (st === 'overdue') x.overdue++; else if (st !== 'done') x.open++;
+    if (it.statusKey !== 'closed' && it.iso >= APP.boot.today && (!x.next || it.iso < x.next)) x.next = it.iso;
+  });
+  const list = Object.values(by).sort((a, b) => b.n - a.n || a.k.localeCompare(b.k, 'th'));
+  if (!list.length) return '<div class="empty">ยังไม่มีรายการทดสอบในเดือนนี้</div>';
+  return `<table class="owntbl"><thead><tr><th class="l">ประเภทเครื่อง</th><th>รายการ</th><th>ทดสอบเสร็จ</th><th>ผ่าน</th><th>เงื่อนไข / รอเพิ่ม</th><th>ไม่ผ่าน</th><th>เลยกำหนด</th><th>แผนที่ยังไม่ถึง/กำลังทำ</th><th>% ผ่าน</th><th class="l">ครั้งถัดไป</th></tr></thead><tbody>${list.map(x => `
+    <tr class="click${L.group === x.k ? ' sel' : ''}" data-ttype="${esc(x.k)}"><td class="l"><b>${esc(x.k)}</b></td><td class="num"><b>${x.n}</b></td><td class="num">${x.done}</td>
+      <td class="num">${x.pass ? `<span class="pos">${x.pass}</span>` : 0}</td><td class="num">${x.cond}</td><td class="num">${x.fail ? `<span class="neg">${x.fail}</span>` : 0}</td>
+      <td class="num">${x.overdue ? `<span class="neg">${x.overdue}</span>` : 0}</td><td class="num">${x.open}</td>
+      <td class="num">${x.pass + x.cond + x.fail ? fmtPct(x.pass / (x.pass + x.cond + x.fail) * 100, 0) : '–'}</td><td class="l">${x.next ? esc(thDate(x.next)) : '–'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function testCard(it, idx) {
+  const d = LOGS.test.data, v = it.val, det = it.det, st = testState(it), rs = rowStat(det.rows);
+  const fails = (det.rows || []).filter(r => r.res === 'ไม่ผ่าน');
+  const blk = (cls, icon, label, text) => text ? `<div class="ic-block ${cls}"><h4>${icon}${esc(label)}</h4><p class="clamp">${esc(text)}</p></div>` : '';
+  const blocks = [
+    blk('', SVG.target, 'วัตถุประสงค์', v.purpose),
+    rs.n ? `<div class="ic-block"><h4>${SVG.list}ผลทดสอบ</h4>${testSumBar(rs)}${fails.length ? `<ul class="tfail">${fails.slice(0, 4).map(r => `<li><b>${esc(r.p)}</b> — วัดได้ ${esc(r.val || '-')}${r.unit ? ' ' + esc(r.unit) : ''}${r.spec ? ` (เกณฑ์ ${esc(r.spec)})` : ''}</li>`).join('')}${fails.length > 4 ? `<li class="muted">+ อีก ${fails.length - 4} หัวข้อ</li>` : ''}</ul>` : ''}</div>` : '',
+    blk('cause', SVG.search, 'ปัญหาที่พบ', v.cause),
+    blk('fix', SVG.wrench, 'ข้อเสนอแนะ / การตัดสินใจ', v.solution)
+  ].join('');
+  const meta = [
+    it.iso && `<span title="วันที่ทดสอบ">${SVG.cal}${esc(thDate(it.iso))}${det.end && det.end !== it.iso ? ' – ' + esc(thDate(det.end)) : ''}</span>`,
+    v.reporter && `<span title="ผู้ทดสอบ">${SVG.user}${esc(v.reporter)}</span>`,
+    v.owner && `<span title="ผู้รับผิดชอบ">${SVG.user}${esc(v.owner)}</span>`,
+    det.kind && `<span title="ประเภทการทดสอบ">${SVG.target}${esc(det.kind)}</span>`,
+    det.supplier && `<span title="Supplier">${SVG.machine}${esc(det.supplier)}</span>`
+  ].filter(Boolean);
+  const steps = { open: 0, progress: 1, closed: 2 }[it.statusKey];
+  return `<article class="icard st-${it.statusKey === 'closed' ? (st === 'fail' ? 'open' : 'closed') : st === 'overdue' ? 'open' : it.statusKey}">
+    <div class="ic-mwrap">${cardMedia(it, idx, 'test')}</div>
+    <div class="ic-main">
+      <div class="ic-body">
+        <div class="ic-head"><span class="ic-id">${esc(itemId(d, it))}</span>${tBadge(st)}</div>
+        <h3 class="ic-title" title="${esc(det.type)}">${esc(det.type || '(ไม่ระบุประเภท)')}</h3>
+        ${v.machine || v.line ? `<div class="ic-mach">${SVG.machine}${esc([v.machine, v.line].filter(Boolean).join(' · '))}</div>` : ''}
+        <div class="ic-blocks">${blocks || '<p class="muted" style="margin:8px 0 0;font-size:12.5px">ยังไม่ได้บันทึกผล — กด “บันทึกผล” เพื่อกรอกผลทดสอบ</p>'}</div>
+      </div>
+      <div class="ic-foot"><div class="ic-meta">${meta.join('')}</div>
+        <div style="display:flex;gap:6px"><button class="ic-view" data-edit="${idx}">${SVG.edit}${it.statusKey === 'closed' || it.statusKey === 'progress' ? 'แก้ไข' : 'บันทึกผล'}</button></div></div>
+    </div>
+    <div class="ic-side"><div class="ic-steps" style="--sc:${TST[st].color}">${['วางแผน', 'กำลังทดสอบ', 'เสร็จสิ้น'].map((s, k) =>
+      `<div class="ic-step ${steps != null && k <= steps ? 'done' : ''} ${k === steps ? 'cur' : ''}"><i></i>${s}</div>`).join('')}</div></div>
+  </article>`;
+}
+
+function onTestClick(e) {
+  const L = LOGS.test;
+  const nav = e.target.closest('[data-cal]');
+  if (nav) { const v = Number(nav.dataset.cal); setMonth('test', v === 0 ? APP.boot.today.slice(0, 7) : addMonths(L.month, v)); return; }
+  const ta = e.target.closest('[data-tadd]'); if (ta) { logForm('test', null, { date: ta.dataset.tadd, type: L.group || '' }); return; }
+  const tp = e.target.closest('[data-tplan]'); if (tp) { testPlanForm(tp.dataset.tplan); return; }
+  const ty = e.target.closest('[data-ttype]'); if (ty) { L.group = L.group === ty.dataset.ttype ? '' : ty.dataset.ttype; rerender('test'); return; }
+  const day = e.target.closest('#tCalCard .day[data-iso]');
+  if (day) {
+    L.sel = day.dataset.iso;
+    if (L.sel.slice(0, 7) !== L.month) { setMonth('test', L.sel.slice(0, 7)); return; }
+    document.querySelectorAll('#tCalCard .day.sel').forEach(x => x.classList.remove('sel')); day.classList.add('sel');
+    $('tDetail').innerHTML = testDetail(); loadImgsIn('tDetail');
+    if (window.innerWidth < 1200) $('tDetail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+/* ---------- ฟอร์มบันทึกผลทดสอบ (ละเอียด) ---------- */
+const dlist = (id, arr) => `<datalist id="${id}">${arr.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+const uniq = arr => [...new Set(arr.map(x => String(x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
+async function testForm(it, preset, draft) {
+  const L = LOGS.test, d = L.data;
+  let tpls = TESTTPL;
+  if (!tpls) { try { tpls = await loadTemplates(); } catch (e) { tpls = []; toast('โหลดแม่แบบไม่สำเร็จ: ' + errMsg(e), 'err'); } }
+  F.key = 'test'; F.item = it; F.photos = draft ? draft.photos : it ? it.photos.map(id => ({ id })) : [];
+  const v = draft ? draft.values : it ? it.val : (preset || {});
+  const det = draft ? draft.details : it ? it.det : { type: (preset && preset.type) || '', rows: [] };
+  TF.rows = (det.rows || []).map(r => ({ p: r.p || '', spec: r.spec || '', val: r.val || '', unit: r.unit || '', res: r.res || '' }));
+  const tplNames = uniq(tpls.map(x => x.name).concat(d.items.map(x => x.det.type)));
+  const lines = uniq(d.items.map(x => x.val.line).concat(APP.boot.sheets.map(s => s.name)));
+  const people = uniq(d.items.flatMap(x => [x.val.reporter, x.val.owner]));
+  const kinds = T_KINDS.indexOf(det.kind) < 0 && det.kind ? [det.kind].concat(T_KINDS) : T_KINDS;
+  const status = v.status || (it ? '' : 'กำลังทดสอบ');
+  const isPlan = it && it.statusKey === 'open';
+  const ta = (k, label, val, rows) => `<div class="fld"><label for="lf_${k}">${label}</label><textarea id="lf_${k}" class="inp" rows="${rows || 2}" maxlength="3000">${esc(val || '')}</textarea></div>`;
+  const body = `
+    <div class="tsec"><h4>1 · ข้อมูลทั่วไป</h4><div class="fgrid">
+      <div class="fld half"><label for="tf_type">ประเภทเครื่อง *</label><input id="tf_type" class="inp" list="dl_ttype" maxlength="100" value="${esc(det.type || '')}" autocomplete="off" placeholder="เลือกหรือพิมพ์ เช่น Metal Detector">${dlist('dl_ttype', tplNames)}</div>
+      <div class="fld half"><label for="tf_kind">ประเภทการทดสอบ</label><select id="tf_kind" class="inp"><option value="">— เลือก —</option>${kinds.map(k => `<option ${k === det.kind ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div>
+      <div class="fld half"><label for="lf_date">วันที่ทดสอบ *</label><input id="lf_date" class="inp" type="date" value="${esc(v.date || APP.boot.today)}"></div>
+      <div class="fld half"><label for="tf_end">วันที่สิ้นสุด <span class="muted">(ถ้าทดสอบหลายวัน)</span></label><input id="tf_end" class="inp" type="date" value="${esc(det.end || '')}"></div>
+      <div class="fld half"><label for="lf_machine">เครื่องจักร / รุ่น</label><input id="lf_machine" class="inp" list="dl_tmach" maxlength="300" value="${esc(v.machine || '')}" autocomplete="off">${dlist('dl_tmach', uniq(d.items.map(x => x.val.machine)))}</div>
+      <div class="fld half"><label for="tf_supplier">Supplier / ผู้ขาย</label><input id="tf_supplier" class="inp" list="dl_tsup" maxlength="300" value="${esc(det.supplier || '')}" autocomplete="off">${dlist('dl_tsup', uniq(d.items.map(x => x.det.supplier)))}</div>
+      <div class="fld half"><label for="lf_line">ไลน์ / พื้นที่</label><input id="lf_line" class="inp" list="dl_tline" maxlength="300" value="${esc(v.line || '')}" autocomplete="off">${dlist('dl_tline', lines)}</div>
+      <div class="fld half"><label for="lf_reporter">ผู้ทดสอบ</label><input id="lf_reporter" class="inp" list="dl_tppl" maxlength="300" value="${esc(v.reporter || '')}" autocomplete="off">${dlist('dl_tppl', people)}</div>
+      <div class="fld half"><label for="lf_owner">ผู้รับผิดชอบ</label><input id="lf_owner" class="inp" list="dl_tppl" maxlength="300" value="${esc(v.owner || '')}" autocomplete="off"></div>
+      ${ta('purpose', 'วัตถุประสงค์', v.purpose)}
+    </div></div>
+    <div class="tsec"><h4>2 · เงื่อนไขการทดสอบ</h4><div class="fgrid">
+      <div class="fld half"><label for="tf_product">สินค้าที่ใช้ทดสอบ</label><input id="tf_product" class="inp" list="dl_tprod" maxlength="300" value="${esc(det.product || '')}" autocomplete="off">${dlist('dl_tprod', uniq(APP.boot.products.map(p => p.name)))}</div>
+      <div class="fld half"><label for="tf_samples">จำนวนตัวอย่าง</label><input id="tf_samples" class="inp" maxlength="300" value="${esc(det.samples || '')}" placeholder="เช่น 30 ซอง × 3 รอบ"></div>
+      <div class="fld"><label for="tf_setting">Setting / เงื่อนไข</label><textarea id="tf_setting" class="inp" rows="2" maxlength="3000" placeholder="เช่น ความเร็วสายพาน, Sensitivity, อุณหภูมิซีล">${esc(det.setting || '')}</textarea></div>
+    </div></div>
+    <div class="tsec"><h4>3 · ตารางผลทดสอบ <span class="muted" id="tfSum"></span></h4>
+      <div class="tbl-wrap"><table class="ttbl"><thead><tr><th style="width:30px">#</th><th class="l">หัวข้อ / Parameter</th><th class="l">เกณฑ์ (Spec)</th><th class="l">ค่าที่วัดได้</th><th class="l" style="width:90px">หน่วย</th><th style="width:118px">ผล</th><th style="width:34px"></th></tr></thead><tbody id="tfRows"></tbody></table></div>
+      <div class="picbtns"><button type="button" class="btn" id="tfAdd">${SVG.plus}เพิ่มหัวข้อ</button><button type="button" class="btn" id="tfTpl">${SVG.list}ใส่หัวข้อตามแม่แบบ</button><button type="button" class="btn" id="tfAllPass">✓ ผ่านทุกหัวข้อที่ยังว่าง</button></div>
+      <p class="hint" id="tfTplHint"></p></div>
+    <div class="tsec"><h4>4 · สรุปผล</h4><div class="fgrid">
+      <div class="fld half"><label for="tf_result">ผลการทดสอบ</label><select id="tf_result" class="inp"><option value="">— ยังไม่สรุป —</option>${T_RESULTS.map(r => `<option ${r === det.result ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></div>
+      <div class="fld half"><label for="lf_status">สถานะ</label><select id="lf_status" class="inp">${d.statuses.concat(status && d.statuses.indexOf(status) < 0 ? [status] : []).map(o => `<option ${o === status ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+      ${ta('cause', 'ปัญหาที่พบ', v.cause)}
+      ${ta('solution', 'ข้อเสนอแนะ / การตัดสินใจ <span class="muted">(เช่น ซื้อ / ไม่ซื้อ / ใช้งานต่อ / ปรับตั้งใหม่)</span>', v.solution)}
+    </div><p class="hint" id="tfResHint"></p></div>
+    <div class="tsec"><h4>5 · รูปภาพ <span class="muted" id="lfPicN"></span></h4><div class="pgrid" id="lfPics"></div>
+      <div class="picbtns"><label class="btn">${SVG.camera}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick></label>
+      <label class="btn">${SVG.image}เลือกรูป<input type="file" accept="image/*" multiple hidden data-pick></label></div>
+      <p class="hint">ย่อรูปอัตโนมัติก่อนอัปโหลด · สูงสุด ${d.pictureSlots} รูป · เก็บใน Google Drive ของแอป</p></div>`;
+  const title = isPlan ? 'บันทึกผลทดสอบ · ' + (det.type || '') : (it ? 'แก้ไขผลทดสอบ · ' + itemId(d, it) : 'บันทึกผลทดสอบ · Machine Testing');
+  openModal(title, body + `<div class="ferr" id="lfErr"></div>`,
+    `${it ? `<button class="btn danger-o" id="lfDel">${SVG.trash}ลบ</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="lfSave">${SVG.save}บันทึก</button>`, true);
+  if (isPlan && !draft) $('lf_status').value = 'กำลังทดสอบ';   // เปิดแผนมาบันทึกผล → เริ่มทดสอบ
+  const tplOf = name => (TESTTPL || []).find(x => keyOf(x.name) === keyOf(name));
+  const fillTpl = (ask) => {
+    const tp = tplOf($('tf_type').value);
+    if (!tp || !tp.rows.length) { toast('ยังไม่มีแม่แบบของประเภทนี้ — เพิ่มได้ที่ปุ่ม “แม่แบบการทดสอบ”', 'err'); return; }
+    const filled = TF.rows.some(r => r.val || r.res);
+    const go = () => { const have = new Set(TF.rows.map(r => keyOf(r.p))); tp.rows.forEach(r => { if (!have.has(keyOf(r.p))) TF.rows.push({ p: r.p, spec: r.spec, val: '', unit: r.unit, res: '' }); }); renderTRows(); };
+    if (ask && filled) askConfirm('ใส่หัวข้อตามแม่แบบ', `เพิ่มหัวข้อจากแม่แบบ “${esc(tp.name)}” ที่ยังไม่มีในตาราง<br><small class="muted">หัวข้อและค่าที่กรอกไว้แล้วจะไม่ถูกลบ</small>`, 'เพิ่มหัวข้อ').then(ok => ok && go());
+    else go();
+  };
+  const tplHint = () => { const tp = tplOf($('tf_type').value); $('tfTplHint').textContent = $('tf_type').value ? (tp ? `แม่แบบ “${tp.name}” มี ${tp.rows.length} หัวข้อ` : 'ยังไม่มีแม่แบบของประเภทนี้ — กรอกหัวข้อเองได้ หรือสร้างแม่แบบที่ปุ่ม “แม่แบบการทดสอบ”') : ''; };
+  $('tf_type').addEventListener('change', () => { tplHint(); if (!TF.rows.length && tplOf($('tf_type').value)) fillTpl(false); });
+  $('tf_type').addEventListener('input', tplHint);
+  $('tfAdd').onclick = () => { TF.rows.push({ p: '', spec: '', val: '', unit: '', res: '' }); renderTRows(); const ins = $('tfRows').querySelectorAll('input[data-f="p"]'); ins[ins.length - 1].focus(); };
+  $('tfTpl').onclick = () => fillTpl(true);
+  $('tfAllPass').onclick = () => { let n = 0; TF.rows.forEach(r => { if (!r.res && r.p) { r.res = 'ผ่าน'; n++; } }); renderTRows(); if (!n) toast('ไม่มีหัวข้อที่ยังว่าง'); };
+  $('tfRows').addEventListener('input', e => { const x = e.target.closest('[data-i]'); if (x) { TF.rows[Number(x.dataset.i)][x.dataset.f] = x.value; if (x.dataset.f === 'res') { x.className = 'inp tres ' + resCls(x.value); tSummary(); } } });
+  $('tfRows').addEventListener('change', e => { const x = e.target.closest('select[data-i]'); if (x) { TF.rows[Number(x.dataset.i)].res = x.value; x.className = 'inp tres ' + resCls(x.value); tSummary(); } });
+  $('tfRows').addEventListener('click', e => { const b = e.target.closest('[data-rmr]'); if (b) { TF.rows.splice(Number(b.dataset.rmr), 1); renderTRows(); } });
+  $('tf_result').onchange = () => { if ($('tf_result').value && $('lf_status').value !== 'เสร็จสิ้น') $('lf_status').value = 'เสร็จสิ้น'; tSummary(); };
+  renderTRows(); tplHint();
+  if (!draft && !TF.rows.length && tplOf(det.type)) fillTpl(false);   // รายการใหม่ หรือเปิดแผนมาบันทึกผล → ใส่หัวข้อตามแม่แบบให้เลย
+  // รูป (ใช้ตัวเดียวกับเมนูอื่น)
+  renderPics();
+  document.querySelectorAll('#mBody [data-pick]').forEach(inp => inp.onchange = e => {
+    const files = [...e.target.files]; e.target.value = '';
+    const room = d.pictureSlots - F.photos.length;
+    if (files.length > room) toast(`เพิ่มรูปได้อีก ${room} รูป (สูงสุด ${d.pictureSlots} รูปต่อรายการ)`, 'err');
+    files.slice(0, Math.max(0, room)).forEach(f => F.photos.push({ file: f, url: URL.createObjectURL(f) }));
+    renderPics();
+  });
+  $('lfPics').onclick = e => { const x = e.target.closest('[data-rm]'); if (x) { const p = F.photos.splice(Number(x.dataset.rm), 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); renderPics(); } };
+  $('lfSave').onclick = () => saveLogForm();
+  if (it) $('lfDel').onclick = () => deleteLogItem();
+  MODAL_ON_CLOSE = () => F.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
+}
+const resCls = r => r === 'ผ่าน' ? 'ok' : r === 'ไม่ผ่าน' ? 'ng' : r === 'N/A' ? 'na' : '';
+function renderTRows() {
+  const box = $('tfRows'); if (!box) return;
+  box.innerHTML = TF.rows.map((r, i) => `<tr>
+    <td class="num muted">${i + 1}</td>
+    <td><input class="inp" data-i="${i}" data-f="p" maxlength="300" value="${esc(r.p)}" placeholder="หัวข้อ"></td>
+    <td><input class="inp" data-i="${i}" data-f="spec" maxlength="200" value="${esc(r.spec)}" placeholder="เช่น ≤ 1.5"></td>
+    <td><input class="inp" data-i="${i}" data-f="val" maxlength="200" value="${esc(r.val)}" placeholder="ค่าที่วัดได้"></td>
+    <td><input class="inp" data-i="${i}" data-f="unit" maxlength="40" value="${esc(r.unit)}"></td>
+    <td><select class="inp tres ${resCls(r.res)}" data-i="${i}" data-f="res"><option value="">—</option>${['ผ่าน', 'ไม่ผ่าน', 'N/A'].map(o => `<option ${o === r.res ? 'selected' : ''}>${o}</option>`).join('')}</select></td>
+    <td><button type="button" class="icon-btn" data-rmr="${i}" title="ลบหัวข้อนี้">${SVG.x}</button></td></tr>`).join('') ||
+    `<tr><td colspan="7" class="empty" style="padding:18px">ยังไม่มีหัวข้อ — เลือกประเภทเครื่องที่มีแม่แบบ หรือกด “เพิ่มหัวข้อ”</td></tr>`;
+  tSummary();
+}
+function tSummary() {
+  const rs = rowStat(TF.rows.filter(r => r.p || r.val));
+  if ($('tfSum')) $('tfSum').innerHTML = rs.n ? `(${rs.n} หัวข้อ · ผ่าน ${rs.pass}${rs.fail ? ` · <b class="neg">ไม่ผ่าน ${rs.fail}</b>` : ''}${rs.todo ? ' · ยังไม่ระบุ ' + rs.todo : ''})` : '';
+  const res = $('tf_result') ? $('tf_result').value : '';
+  if ($('tfResHint')) $('tfResHint').innerHTML = rs.fail && res === 'ผ่าน' ? `<b class="neg">มีหัวข้อไม่ผ่าน ${rs.fail} หัวข้อ แต่สรุปผลเป็น “ผ่าน”</b> — ตรวจสอบอีกครั้ง หรือเลือก “ผ่านแบบมีเงื่อนไข” พร้อมระบุเหตุผล`
+    : rs.n && !rs.todo && !res ? (rs.fail ? 'มีหัวข้อไม่ผ่าน — เลือกผลการทดสอบด้านบน' : 'ทุกหัวข้อผ่าน — เลือกผลการทดสอบด้านบนเพื่อปิดงาน') : '';
+}
+/** อ่านค่าข้อมูลละเอียดจากฟอร์ม (ส่งไปเก็บใน details) */
+function testCollect() {
+  const g = id => ($(id) ? $(id).value.trim() : '');
+  return { type: g('tf_type'), kind: g('tf_kind'), end: g('tf_end'), supplier: g('tf_supplier'), product: g('tf_product'), samples: g('tf_samples'), setting: g('tf_setting'), result: g('tf_result'),
+    rows: TF.rows.map(r => ({ p: r.p.trim(), spec: r.spec.trim(), val: r.val.trim(), unit: r.unit.trim(), res: r.res })).filter(r => r.p || r.val || r.spec) };
+}
+
+/* ---------- วางแผนทดสอบ (ลงปฏิทิน · ตั้งซ้ำได้) ---------- */
+async function testPlanForm(iso) {
+  const d = LOGS.test.data; if (!d) return;
+  let tpls = TESTTPL; if (!tpls) { try { tpls = await loadTemplates(); } catch (e) { tpls = []; } }
+  const L = LOGS.test;
+  const calc = () => {
+    const s = $('tpDate').value; if (!s) return [];
+    const mode = $('tpRepeat').value, until = $('tpUntil').value, out = [s];
+    if (mode === 'none') return out;
+    const end = until && until >= s ? until : s;
+    let x = s;
+    for (let k = 1; k < 400; k++) {
+      x = mode === 'day' ? addDays(s, k) : mode === 'week' ? addDays(s, 7 * k) : mode === '2week' ? addDays(s, 14 * k) : addMonthDay(s, k);
+      if (!x || x > end) break;
+      out.push(x);
+    }
+    return out;
+  };
+  openModal('วางแผนทดสอบเครื่องจักร', `
+    <div class="fgrid">
+      <div class="fld half"><label for="tp_type">ประเภทเครื่อง *</label><input id="tp_type" class="inp" list="dl_tptype" maxlength="100" value="${esc(L.group || '')}" autocomplete="off">${dlist('dl_tptype', uniq(tpls.map(x => x.name).concat(d.items.map(x => x.det.type))))}</div>
+      <div class="fld half"><label for="tp_kind">ประเภทการทดสอบ</label><select id="tp_kind" class="inp"><option value="">— เลือก —</option>${T_KINDS.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
+      <div class="fld half"><label for="tp_machine">เครื่องจักร / รุ่น</label><input id="tp_machine" class="inp" list="dl_tpm" maxlength="300" autocomplete="off">${dlist('dl_tpm', uniq(d.items.map(x => x.val.machine)))}</div>
+      <div class="fld half"><label for="tp_line">ไลน์ / พื้นที่</label><input id="tp_line" class="inp" list="dl_tpl" maxlength="300" autocomplete="off">${dlist('dl_tpl', uniq(d.items.map(x => x.val.line).concat(APP.boot.sheets.map(s => s.name))))}</div>
+      <div class="fld half"><label for="tp_reporter">ผู้ทดสอบ</label><input id="tp_reporter" class="inp" list="dl_tpp" maxlength="300" autocomplete="off">${dlist('dl_tpp', uniq(d.items.flatMap(x => [x.val.reporter, x.val.owner])))}</div>
+      <div class="fld half"><label for="tp_owner">ผู้รับผิดชอบ</label><input id="tp_owner" class="inp" list="dl_tpp" maxlength="300" autocomplete="off"></div>
+      <div class="fld"><label for="tp_purpose">วัตถุประสงค์</label><input id="tp_purpose" class="inp" maxlength="3000" autocomplete="off"></div>
+      <div class="fld half"><label for="tpDate">วันที่ทดสอบ (ครั้งแรก) *</label><input id="tpDate" class="inp" type="date" value="${esc(iso)}"></div>
+      <div class="fld half"><label for="tpRepeat">ทำซ้ำ</label><select id="tpRepeat" class="inp"><option value="none">ครั้งเดียว</option><option value="day">ทุกวัน</option><option value="week">ทุกสัปดาห์</option><option value="2week">ทุก 2 สัปดาห์</option><option value="month">ทุกเดือน (วันที่เดียวกัน)</option></select></div>
+      <div class="fld half" id="tpUntilW" hidden><label for="tpUntil">ทำซ้ำถึงวันที่ *</label><input id="tpUntil" class="inp" type="date"></div>
+    </div>
+    <div class="hint" id="tpPrev"></div>
+    <p class="hint">แผนจะขึ้นในปฏิทิน · ถึงวันทดสอบให้กดรายการในปฏิทินเพื่อบันทึกผล · เลยกำหนดแล้วยังไม่บันทึกผลจะแสดงสีแดง · ถ้ามีแผนของเครื่อง+ประเภทเดียวกันในวันนั้นแล้วจะข้ามให้</p>
+    <div class="ferr" id="tpErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="tpSave">${SVG.save}บันทึกแผน</button>`);
+  const prev = () => {
+    const rep = $('tpRepeat').value !== 'none';
+    $('tpUntilW').hidden = !rep;
+    if (rep && !$('tpUntil').value && $('tpDate').value) $('tpUntil').value = $('tpRepeat').value === 'month' ? addMonths($('tpDate').value.slice(0, 7), 11) + $('tpDate').value.slice(7) : monthEnd($('tpDate').value.slice(0, 7));
+    const ds = calc();
+    $('tpPrev').innerHTML = ds.length ? `จะสร้างแผน <b>${ds.length}</b> ครั้ง: ${ds.slice(0, 12).map(x => esc(thDate(x))).join(', ')}${ds.length > 12 ? ` … ถึง ${esc(thDate(ds[ds.length - 1]))}` : ''}${ds.length > 120 ? ' <b class="neg">(เกิน 120 ครั้ง — ลดช่วงวันที่)</b>' : ''}` : '';
+  };
+  ['tpDate', 'tpRepeat', 'tpUntil'].forEach(id => $(id).onchange = prev); prev();
+  $('tpSave').onclick = async () => {
+    const dates = calc(), values = { type: $('tp_type').value.trim(), kind: $('tp_kind').value, machine: $('tp_machine').value.trim(), line: $('tp_line').value.trim(), reporter: $('tp_reporter').value.trim(), owner: $('tp_owner').value.trim(), purpose: $('tp_purpose').value.trim() };
+    const errs = [];
+    if (!values.type) errs.push('กรุณาระบุประเภทเครื่อง');
+    if (!dates.length) errs.push('กรุณาเลือกวันที่');
+    if (dates.length > 120) errs.push('วางแผนได้ครั้งละไม่เกิน 120 ครั้ง');
+    if ($('tpRepeat').value !== 'none' && !$('tpUntil').value) errs.push('กรุณาระบุวันที่สิ้นสุดการทำซ้ำ');
+    $('tpErr').textContent = errs.join(' · '); if (errs.length) return;
+    if (!await ensureAuth()) return;
+    closeModal();
+    bgSave(`แผนทดสอบ ${values.type} ${dates.length} ครั้ง`, () => writeCall('saveTestPlan', { dates, values }))
+      .then(r => {
+        toast(`เพิ่มแผนทดสอบ ${r.added} ครั้ง${r.skipped ? ' (ข้าม ' + r.skipped + ' วันที่มีแผนอยู่แล้ว)' : ''}`);
+        L.sel = dates[0]; L.month = dates[0].slice(0, 7);
+        if (r.added) applyLogData('test', r); else rerender('test');
+      }, e => toastAction('บันทึกแผนไม่สำเร็จ: ' + errMsg(e), 'ลองอีกครั้ง', () => testPlanForm(dates[0])));
+  };
+}
+/** +k เดือน วันที่เดิม (ถ้าเดือนนั้นไม่มีวันที่นี้ เช่น 31 → ใช้วันสุดท้ายของเดือน) */
+function addMonthDay(iso, k) {
+  const ym = addMonths(iso.slice(0, 7), k), last = monthEnd(ym);
+  const dd = ym + '-' + iso.slice(8, 10);
+  return dd > last ? last : dd;
+}
+
+/* ---------- แม่แบบการทดสอบ (เพิ่ม/แก้หัวข้อของแต่ละประเภทเครื่อง) ---------- */
+const TT = { sel: null, rows: [], name: '' };
+async function testTemplatesDialog(selId) {
+  openModal('แม่แบบการทดสอบ', `<div class="loader" style="padding:30px"><i class="spinner"></i>กำลังโหลดแม่แบบ…</div>`, `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ปิด</button>`, true);
+  let list;
+  try { list = await loadTemplates(true); } catch (e) { $('mBody').innerHTML = `<div class="ferr">โหลดแม่แบบไม่สำเร็จ: ${esc(errMsg(e))}</div>`; return; }
+  const pick = id => {
+    const t = list.find(x => x.id === id);
+    TT.sel = t ? t.id : 0; TT.name = t ? t.name : ''; TT.rows = t ? t.rows.map(r => ({ ...r })) : [];
+    draw();
+  };
+  const draw = () => {
+    $('mBody').innerHTML = `<div class="tplwrap">
+      <div class="tpllist">${list.map(t => `<button class="${t.id === TT.sel ? 'on' : ''}" data-tid="${t.id}"><b>${esc(t.name)}</b><small>${t.rows.length} หัวข้อ</small></button>`).join('')}
+        <button class="add ${TT.sel === 0 ? 'on' : ''}" data-tid="0">${SVG.plus}เพิ่มประเภทเครื่องใหม่</button></div>
+      <div class="tpled">${TT.sel == null ? '<div class="empty" style="padding:40px 10px">เลือกประเภทเครื่องทางซ้ายเพื่อแก้หัวข้อ หรือกด “เพิ่มประเภทเครื่องใหม่”</div>' : `
+        <div class="fld"><label for="ttName">ชื่อประเภทเครื่อง *</label><input id="ttName" class="inp" maxlength="100" value="${esc(TT.name)}" placeholder="เช่น Seal Tester"></div>
+        <div class="tbl-wrap"><table class="ttbl"><thead><tr><th style="width:30px">#</th><th class="l">หัวข้อ / Parameter</th><th class="l">เกณฑ์ (Spec)</th><th class="l" style="width:90px">หน่วย</th><th style="width:96px"></th></tr></thead><tbody>${TT.rows.map((r, i) => `<tr>
+          <td class="num muted">${i + 1}</td><td><input class="inp" data-ti="${i}" data-f="p" maxlength="300" value="${esc(r.p)}"></td>
+          <td><input class="inp" data-ti="${i}" data-f="spec" maxlength="200" value="${esc(r.spec)}" placeholder="เว้นว่างได้"></td>
+          <td><input class="inp" data-ti="${i}" data-f="unit" maxlength="40" value="${esc(r.unit)}"></td>
+          <td style="white-space:nowrap"><button type="button" class="icon-btn" data-tmv="${i}" data-d="-1" title="เลื่อนขึ้น" ${i ? '' : 'disabled'}>↑</button><button type="button" class="icon-btn" data-tmv="${i}" data-d="1" title="เลื่อนลง" ${i < TT.rows.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="icon-btn" data-trm="${i}" title="ลบหัวข้อ">${SVG.x}</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty" style="padding:16px">ยังไม่มีหัวข้อ</td></tr>'}</tbody></table></div>
+        <div class="picbtns"><button type="button" class="btn" id="ttAdd">${SVG.plus}เพิ่มหัวข้อ</button></div>
+        <p class="hint">เกณฑ์ (Spec) ควรยึดตาม HACCP Plan / CCP / คู่มือ Supplier · แก้แม่แบบแล้วมีผลกับการบันทึกครั้งถัดไปเท่านั้น (ผลทดสอบเดิมไม่เปลี่ยน)</p>
+        <div class="ferr" id="ttErr"></div>
+        <div class="tplact">${TT.sel ? `<button class="btn danger-o" id="ttDel">${SVG.trash}ลบประเภทนี้</button>` : ''}<span style="flex:1"></span><button class="btn primary" id="ttSave">${SVG.save}บันทึกแม่แบบ</button></div>`}
+      </div></div>`;
+    const body = $('mBody');
+    body.querySelector('.tpllist').onclick = e => { const b = e.target.closest('[data-tid]'); if (b) pick(Number(b.dataset.tid)); };
+    if (TT.sel == null) return;
+    $('ttName').oninput = e => { TT.name = e.target.value; };
+    body.querySelector('.tpled tbody').addEventListener('input', e => { const x = e.target.closest('[data-ti]'); if (x) TT.rows[Number(x.dataset.ti)][x.dataset.f] = x.value; });
+    body.querySelector('.tpled tbody').addEventListener('click', e => {
+      const rm = e.target.closest('[data-trm]'); if (rm) { TT.rows.splice(Number(rm.dataset.trm), 1); draw(); return; }
+      const mv = e.target.closest('[data-tmv]'); if (mv) { const i = Number(mv.dataset.tmv), j = i + Number(mv.dataset.d); [TT.rows[i], TT.rows[j]] = [TT.rows[j], TT.rows[i]]; draw(); }
+    });
+    $('ttAdd').onclick = () => { TT.rows.push({ p: '', spec: '', unit: '' }); draw(); const ins = body.querySelectorAll('.tpled input[data-f="p"]'); ins[ins.length - 1].focus(); };
+    $('ttSave').onclick = async () => {
+      const rows = TT.rows.map(r => ({ p: r.p.trim(), spec: r.spec.trim(), unit: r.unit.trim() })).filter(r => r.p);
+      if (!TT.name.trim()) { $('ttErr').textContent = 'กรุณาระบุชื่อประเภทเครื่อง'; return; }
+      if (!await ensureAuth()) return;
+      $('ttSave').disabled = true; $('ttErr').textContent = '';
+      try {
+        const r = await writeCall('saveTestTemplate', { id: TT.sel || 0, name: TT.name, rows });
+        list = TESTTPL = r.templates;
+        const cur = list.find(x => keyOf(x.name) === keyOf(TT.name));
+        toast('บันทึกแม่แบบแล้ว'); pick(cur ? cur.id : null);
+      } catch (e) { $('ttErr').textContent = errMsg(e); $('ttSave').disabled = false; }
+    };
+    if (TT.sel) $('ttDel').onclick = async () => {
+      const t = list.find(x => x.id === TT.sel);
+      if (!await askConfirm('ลบแม่แบบ', `ลบแม่แบบ “${esc(t.name)}” ?<br><small class="muted">ผลทดสอบที่บันทึกไว้แล้วไม่ถูกลบ</small>`, 'ลบแม่แบบ', true)) return testTemplatesDialog(t.id);
+      try { const r = await writeCall('deleteTestTemplate', { id: t.id }); list = TESTTPL = r.templates; toast('ลบแม่แบบแล้ว'); testTemplatesDialog(); }
+      catch (e) { toast('ลบไม่สำเร็จ: ' + errMsg(e), 'err'); testTemplatesDialog(t.id); }
+    };
+  };
+  TT.sel = null;
+  if (selId != null && list.some(x => x.id === selId)) pick(selId); else if (list.length) pick(list[0].id); else draw();
+}
+
 /* ---------------- ฟอร์มเพิ่ม/แก้ไขรายการ + รูป ---------------- */
 const F = { key: '', item: null, photos: [] };
 function logForm(key, it, preset, draft) {
   const L = LOGS[key], d = L.data;
   if (!d) return;
   if (it && !draft && (L.pending || []).some(x => x.row === it.row)) { toast('รายการนี้กำลังบันทึกอยู่ รอสักครู่แล้วค่อยแก้ไข', 'err'); return; }
+  if (key === 'test') return testForm(it, preset, draft);
   F.key = key; F.item = it; F.photos = draft ? draft.photos : it ? it.photos.map(id => ({ id })) : [];
   const lists = {};
   d.fields.filter(f => f.list).forEach(f => {
@@ -3588,11 +4153,16 @@ async function saveLogForm() {
     if (f.req && !values[f.k]) errs.push('กรุณาระบุ ' + f.label);
   });
   if (key === 'patrol' && !values.evidence && !F.photos.length) errs.push('กรอกสิ่งที่พบ หรือแนบรูป อย่างน้อย 1 อย่าง');
+  const details = key === 'test' ? testCollect() : null;
+  if (details) {
+    if (!details.type) errs.push('กรุณาระบุประเภทเครื่อง');
+    if (details.end && values.date && details.end < values.date) errs.push('วันที่สิ้นสุดต้องไม่ก่อนวันที่ทดสอบ');
+  }
   $('lfErr').textContent = errs.join(' · ');
   if (errs.length) return;
   if (!await ensureAuth()) return;
   // ปิดหน้าต่างทันที → บันทึกเบื้องหลัง (เก็บร่างไว้ ถ้าไม่สำเร็จเปิดฟอร์มเดิมกลับมาได้ ข้อมูล/รูปไม่หาย)
-  const draft = { key, it, values, photos: F.photos.slice(), row: it ? it.row : 0, title: values[d.titleKey] || (key === 'patrol' ? 'Safety Patrol ' + (values.date ? thDate(values.date) : '') : L.title) };
+  const draft = { key, it, values, details, photos: F.photos.slice(), row: it ? it.row : 0, title: details ? [details.type, values.machine].filter(Boolean).join(' · ') : values[d.titleKey] || (key === 'patrol' ? 'Safety Patrol ' + (values.date ? thDate(values.date) : '') : L.title) };
   MODAL_ON_CLOSE = null; closeModal();
   (L.pending || (L.pending = [])).push(draft); rerender(key);
   bgSave((it ? 'แก้ไข ' : 'เพิ่ม ') + L.title + ': ' + String(draft.title).slice(0, 40), () => runLogSave(draft))
@@ -3600,7 +4170,7 @@ async function saveLogForm() {
       dropPending(draft);
       toast((it ? 'บันทึกการแก้ไขแล้ว' : 'เพิ่มรายการแล้ว') + ' · ' + secs(t0));
       if (values.date && L.month && values.date.slice(0, 7) !== L.month && key !== 'improve') L.month = values.date.slice(0, 7);
-      if (key === 'patrol' && values.date) L.sel = values.date;
+      if (hasCal(key) && values.date) L.sel = values.date;
       draft.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
       applyLogData(key, res);
     }, e => {
@@ -3630,7 +4200,7 @@ async function runLogSave(draft) {
   await Promise.all([worker(), worker(), worker()]);
   const ids = draft.photos.map(p => p.id).filter(Boolean);
   if (!draft.uuid) draft.uuid = API.uuid();   // กันบันทึกซ้ำเมื่อกดลองใหม่
-  const res = await writeCall('saveLog', { uuid: draft.uuid, module: key, row: draft.it ? draft.it.row : 0, sig: draft.it ? draft.it.sig : '', values: draft.values, photos: ids });
+  const res = await writeCall('saveLog', { uuid: draft.uuid, module: key, row: draft.it ? draft.it.row : 0, sig: draft.it ? draft.it.sig : '', values: draft.values, details: draft.details || undefined, photos: ids });
   return { res, t0 };
 }
 function pendingCards(key) {
@@ -3640,7 +4210,7 @@ function pendingCards(key) {
 }
 async function deleteLogItem() {
   const key = F.key, it = F.item, d = LOGS[key].data;
-  if (!await askConfirm('ลบรายการ', `ลบ “${esc(it.val[d.titleKey] || (it.plan ? 'แผน Patrol ' + thDate(it.iso) : ''))}” ?<br><small class="muted">ข้อมูลทั้งรายการจะถูกเก็บไว้ใน Audit log (กู้คืนได้) · รูปใน Google Drive ไม่ถูกลบ</small>`, 'ลบรายการ', true)) return;
+  if (!await askConfirm('ลบรายการ', `ลบ “${esc(key === 'test' ? [it.det.type, it.val.machine, thDate(it.iso)].filter(Boolean).join(' · ') : it.val[d.titleKey] || (it.plan ? 'แผน Patrol ' + thDate(it.iso) : ''))}” ?<br><small class="muted">ข้อมูลทั้งรายการจะถูกเก็บไว้ใน Audit log (กู้คืนได้) · รูปใน Google Drive ไม่ถูกลบ</small>`, 'ลบรายการ', true)) return;
   MODAL_ON_CLOSE = null; closeModal();
   bgSave('ลบ ' + LOGS[key].title + ': ' + String(it.val[d.titleKey] || '').slice(0, 40), async () => { const t0 = Date.now(); return { res: await writeCall('deleteLog', { module: key, row: it.row, sig: it.sig }), t0 }; })
     .then(({ res, t0 }) => { toast('ลบรายการแล้ว · ' + secs(t0)); applyLogData(key, res); },
