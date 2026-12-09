@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.4 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.5 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -776,6 +776,20 @@ html[data-theme=dark] .inp.tres.ok{color:#8fd18f} html[data-theme=dark] .inp.tre
   body.print-modal .tv-tbl tr{break-inside:avoid}
 }
 
+
+/* v4.5 ซูมรูป */
+.lb figure{width:min(1200px,92vw);height:74vh;max-height:none;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none}
+.lb figure.zoomed{cursor:grab}
+.lb figure.zoomed:active{cursor:grabbing}
+.lb figure .ph{width:100%;height:100%}
+.lb img{max-height:74vh;transform-origin:center center;will-change:transform;-webkit-user-drag:none}
+.lb-zoom{display:flex;gap:4px;margin-top:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px}
+.lb-zb{min-width:38px;height:34px;border:0;border-radius:9px;background:transparent;color:#fff;font-size:19px;font-weight:600;cursor:pointer}
+.lb-zb:hover:not(:disabled){background:rgba(255,255,255,.18)}
+.lb-zb:disabled{opacity:.35;cursor:default}
+.lb-zv{font-size:12.5px;min-width:58px;font-variant-numeric:tabular-nums}
+@media (max-width:620px){.lb figure{height:62vh}.lb img{max-height:62vh}.lb-prev,.lb-next{top:auto;bottom:16px;transform:none}}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -958,7 +972,8 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
   <a class="lb-open" id="lbOpen" href="#" target="_blank" rel="noopener">เปิดใน Google Drive ↗</a>
   <button class="lb-btn lb-close" id="lbClose" title="ปิด (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
   <button class="lb-btn lb-prev" id="lbPrev" title="ก่อนหน้า (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
-  <figure><div class="ph" id="lbPh"><img id="lbImg" alt=""></div></figure>
+  <figure id="lbFig"><div class="ph" id="lbPh"><img id="lbImg" alt="" draggable="false"></div></figure>
+  <div class="lb-zoom"><button class="lb-zb" id="lbZout" title="ย่อ (−)">−</button><button class="lb-zb lb-zv" id="lbZv" title="กลับขนาดพอดีจอ (0)">100%</button><button class="lb-zb" id="lbZin" title="ขยาย (+)">+</button></div>
   <div class="lb-cap" id="lbCap"></div>
   <div class="lb-thumbs" id="lbThumbs"></div>
   <button class="lb-btn lb-next" id="lbNext" title="ถัดไป (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 18 6-6-6-6"/></svg></button>
@@ -4337,6 +4352,7 @@ function openLB(item, i, title, sub) {
 }
 function showLB() {
   const it = LB.item, n = it.photos.length, id = it.photos[LB.i];
+  zoomReset();
   loadImg($('lbImg'), id, 1600);
   $('lbOpen').href = `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
   $('lbCap').innerHTML = `<b>${esc(LB.title)}</b>${LB.sub ? ' — ' + esc(LB.sub) : ''}<small>รูปที่ ${LB.i + 1} / ${n}</small>`;
@@ -4346,7 +4362,77 @@ function showLB() {
   if (on) { const box = $('lbThumbs'); box.scrollLeft = Math.max(0, on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2); }
 }
 function stepLB(d) { const n = LB.item.photos.length; LB.i = (LB.i + d + n) % n; showLB(); }
-function closeLB() { $('lb').hidden = true; document.body.style.overflow = ''; }
+function closeLB() { $('lb').hidden = true; document.body.style.overflow = ''; zoomReset(); }
+
+/* ---------- ซูมรูปใน Lightbox: ล้อเมาส์ · ดับเบิลคลิก/แตะสองครั้ง · จีบนิ้ว (Pinch) · ลากเลื่อน · ปุ่ม − / + ---------- */
+const ZM = { s: 1, x: 0, y: 0, MIN: 1, MAX: 6, pts: new Map(), pinch: null, drag: null, lastTap: 0, moved: false };
+function zoomApply(anim) {
+  const img = $('lbImg'), fig = $('lbFig');
+  if (ZM.s <= 1.001) { ZM.s = 1; ZM.x = 0; ZM.y = 0; }
+  else {   // กันรูปหลุดออกนอกกรอบ
+    const mx = Math.max(0, (img.offsetWidth * ZM.s - fig.clientWidth) / 2), my = Math.max(0, (img.offsetHeight * ZM.s - fig.clientHeight) / 2);
+    ZM.x = Math.max(-mx, Math.min(mx, ZM.x)); ZM.y = Math.max(-my, Math.min(my, ZM.y));
+  }
+  img.style.transition = anim ? 'transform .18s ease, opacity .2s' : 'opacity .2s';
+  img.style.transform = `translate(${ZM.x}px, ${ZM.y}px) scale(${ZM.s})`;
+  fig.classList.toggle('zoomed', ZM.s > 1);
+  $('lbZv').textContent = Math.round(ZM.s * 100) + '%';
+  $('lbZout').disabled = ZM.s <= ZM.MIN; $('lbZin').disabled = ZM.s >= ZM.MAX;
+}
+function zoomReset() { ZM.s = 1; ZM.x = 0; ZM.y = 0; ZM.pts.clear(); ZM.pinch = ZM.drag = null; if ($('lbZv')) zoomApply(false); }
+/** ซูมไปที่ระดับ s โดยให้จุด (cx, cy) บนจอค้างอยู่ที่เดิม */
+function zoomTo(s, cx, cy, anim) {
+  const fig = $('lbFig').getBoundingClientRect();
+  s = Math.max(ZM.MIN, Math.min(ZM.MAX, s));
+  if (cx == null) { cx = fig.left + fig.width / 2; cy = fig.top + fig.height / 2; }
+  const px = cx - (fig.left + fig.width / 2), py = cy - (fig.top + fig.height / 2), k = s / ZM.s;
+  ZM.x = px - (px - ZM.x) * k; ZM.y = py - (py - ZM.y) * k; ZM.s = s;
+  zoomApply(anim);
+}
+(function initZoom() {
+  const fig = $('lbFig');
+  fig.addEventListener('wheel', e => { e.preventDefault(); zoomTo(ZM.s * Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY, false); }, { passive: false });
+  fig.addEventListener('dblclick', e => { e.preventDefault(); ZM.s > 1 ? zoomTo(1, null, null, true) : zoomTo(2.5, e.clientX, e.clientY, true); });
+  fig.addEventListener('pointerdown', e => {
+    fig.setPointerCapture(e.pointerId);
+    ZM.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); ZM.moved = false;
+    if (ZM.pts.size === 2) {
+      const [a, b] = [...ZM.pts.values()];
+      ZM.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, s: ZM.s }; ZM.drag = null;
+    } else if (ZM.pts.size === 1) ZM.drag = { x: e.clientX, y: e.clientY, ox: ZM.x, oy: ZM.y };
+  });
+  fig.addEventListener('pointermove', e => {
+    if (!ZM.pts.has(e.pointerId)) return;
+    ZM.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ZM.pinch && ZM.pts.size >= 2) {
+      const [a, b] = [...ZM.pts.values()];
+      zoomTo(ZM.pinch.s * (Math.hypot(a.x - b.x, a.y - b.y) / ZM.pinch.d), (a.x + b.x) / 2, (a.y + b.y) / 2, false); ZM.moved = true;
+    } else if (ZM.drag && ZM.s > 1) {
+      const dx = e.clientX - ZM.drag.x, dy = e.clientY - ZM.drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) ZM.moved = true;
+      ZM.x = ZM.drag.ox + dx; ZM.y = ZM.drag.oy + dy; zoomApply(false);
+    }
+  });
+  const up = e => {
+    if (!ZM.pts.has(e.pointerId)) return;
+    ZM.pts.delete(e.pointerId);
+    if (ZM.pts.size < 2) ZM.pinch = null;
+    if (ZM.pts.size === 1) { const p = [...ZM.pts.values()][0]; ZM.drag = { x: p.x, y: p.y, ox: ZM.x, oy: ZM.y }; }
+    if (!ZM.pts.size) {
+      ZM.drag = null;
+      if (e.pointerType === 'touch' && !ZM.moved) {   // แตะสองครั้ง = ซูม/คืน
+        const now = Date.now();
+        if (now - ZM.lastTap < 300) { ZM.s > 1 ? zoomTo(1, null, null, true) : zoomTo(2.5, e.clientX, e.clientY, true); ZM.lastTap = 0; }
+        else ZM.lastTap = now;
+      }
+    }
+  };
+  fig.addEventListener('pointerup', up); fig.addEventListener('pointercancel', up);
+  $('lbZin').onclick = () => zoomTo(ZM.s * 1.5, null, null, true);
+  $('lbZout').onclick = () => zoomTo(ZM.s / 1.5, null, null, true);
+  $('lbZv').onclick = () => zoomTo(1, null, null, true);
+  window.addEventListener('resize', () => { if (!$('lb').hidden) zoomApply(false); });
+})();
 
 /* =====================================================================
    Events + Boot
@@ -4377,11 +4463,20 @@ window.addEventListener('beforeprint', () => { if (document.documentElement.data
 window.addEventListener('afterprint', () => { if (document.documentElement.dataset.printDark) { delete document.documentElement.dataset.printDark; SMC_UI.apply(SMC_UI.load()); refreshChartsTheme(); } });
 document.addEventListener('keydown', e => {
   if (!$('dlg').hidden) { if (e.key === 'Escape') $('dCancel').click(); return; }
-  if (!$('lb').hidden) { if (e.key === 'Escape') closeLB(); else if (e.key === 'ArrowLeft') stepLB(-1); else if (e.key === 'ArrowRight') stepLB(1); return; }
+  if (!$('lb').hidden) {
+    if (e.key === 'Escape') closeLB();
+    else if (e.key === '+' || e.key === '=') zoomTo(ZM.s * 1.5, null, null, true);
+    else if (e.key === '-' || e.key === '_') zoomTo(ZM.s / 1.5, null, null, true);
+    else if (e.key === '0') zoomTo(1, null, null, true);
+    else if (ZM.s > 1 && /^Arrow/.test(e.key)) { ZM.x += e.key === 'ArrowLeft' ? 60 : e.key === 'ArrowRight' ? -60 : 0; ZM.y += e.key === 'ArrowUp' ? 60 : e.key === 'ArrowDown' ? -60 : 0; zoomApply(true); }
+    else if (e.key === 'ArrowLeft') stepLB(-1); else if (e.key === 'ArrowRight') stepLB(1);
+    return;
+  }
 });
 let tx = null;
-$('lb').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
-$('lb').addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) stepLB(dx < 0 ? 1 : -1); tx = null; });
+$('lb').addEventListener('touchstart', e => { tx = e.touches.length === 1 && ZM.s <= 1 ? e.touches[0].clientX : null; }, { passive: true });   // ปัดเปลี่ยนรูปเฉพาะตอนไม่ได้ซูม
+$('lb').addEventListener('touchmove', e => { if (e.touches.length > 1 || ZM.s > 1) tx = null; }, { passive: true });
+$('lb').addEventListener('touchend', e => { if (tx == null || ZM.s > 1) { tx = null; return; } const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) stepLB(dx < 0 ? 1 : -1); tx = null; });
 window.addEventListener('beforeunload', e => { if (APP.dirty) { e.preventDefault(); e.returnValue = ''; } });
 window.addEventListener('beforeprint', () => { Object.values(A.charts).forEach(c => c && c.resize()); });
 
