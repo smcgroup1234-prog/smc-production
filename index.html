@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.5 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.6 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -790,6 +790,25 @@ html[data-theme=dark] .inp.tres.ok{color:#8fd18f} html[data-theme=dark] .inp.tre
 .lb-zv{font-size:12.5px;min-width:58px;font-variant-numeric:tabular-nums}
 @media (max-width:620px){.lb figure{height:62vh}.lb img{max-height:62vh}.lb-prev,.lb-next{top:auto;bottom:16px;transform:none}}
 
+
+/* v4.6 ตัวกรองสินค้า + Loss Analysis */
+.pbtn{display:inline-flex;align-items:center;gap:8px;min-width:170px;cursor:pointer;font-weight:500;color:var(--ink)}
+.pbtn svg{width:15px;height:15px;color:var(--ink-3)}
+.pbtn b{margin-left:auto;color:var(--ink-3);font-size:11px}
+.pbtn.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:600}
+.chip.pchip{padding-right:4px}
+.chip.pchip button{border:0;background:rgba(127,127,127,.18);color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.chip.pchip button:hover{background:rgba(208,59,59,.25)}
+.pp-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;font-size:12.5px}
+.pp-list{max-height:min(52vh,460px);overflow:auto;border:1px solid var(--border-2);border-radius:12px;padding:4px}
+.pp-item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:9px;cursor:pointer}
+.pp-item:hover{background:var(--hover)}
+.pp-item.on{background:var(--hover-2)}
+.pp-item input{margin-top:3px;width:17px;height:17px;accent-color:var(--ink);flex:none}
+.pp-item span{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pp-item small{color:var(--ink-3);font-size:11.5px}
+html[data-theme=dark] .chip{background:var(--surface)}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -896,6 +915,10 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
     <button class="nav-item" data-page="achieve">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="5" width="3" height="12" rx="1"/></svg>
       Achievement
+    </button>
+    <button class="nav-item" data-page="loss">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 8 4 4 3-3 6 7"/><path d="M20 12v4h-4"/></svg>
+      Loss
     </button>
     <div class="sb-label">ติดตามงาน</div>
     <button class="nav-item" data-page="machine">
@@ -1370,7 +1393,8 @@ window.SMC_CONFIG = {
   }
 
   /* ---------------- DASHBOARD (ยกมาจาก getDashboard เดิม) ---------------- */
-  async function getDashboard(groupKey, from, to, force) {
+  const ENT_CACHE = new Map();   // ข้อมูลดิบต่อ กลุ่ม|ช่วงวัน — เปลี่ยนตัวกรองสินค้าแล้วคำนวณใหม่ได้ทันที ไม่ต้องดึงซ้ำ (กดรีเฟรช = ดึงใหม่)
+  async function getDashboard(groupKey, from, to, force, prodNames) {
     const t0 = Date.now();
     const allSt = await loadStruct(!!force);
     const masterAll = await readMaster_(!!force);
@@ -1383,11 +1407,28 @@ window.SMC_CONFIG = {
     const days = isoRange_(from, to);
     if (days.length > CONFIG.MAX_RANGE_DAYS) throw new Error('ช่วงวันที่ยาวเกิน ' + CONFIG.MAX_RANGE_DAYS + ' วัน');
     const st = allSt.filter(s => groupKeyOf_(s) === g.key);
-    const data = st.length ? await rpc('get_entries', { p_from: from, p_to: to, p_line_ids: st.map(s => s.id) }) : { entries: [], manpower: [] };
+    const ck = g.key + '|' + from + '|' + to;
+    let data = !force && ENT_CACHE.get(ck);
+    if (!data) {
+      data = st.length ? await rpc('get_entries', { p_from: from, p_to: to, p_line_ids: st.map(s => s.id) }) : { entries: [], manpower: [] };
+      ENT_CACHE.set(ck, data);
+      if (ENT_CACHE.size > 12) ENT_CACHE.delete(ENT_CACHE.keys().next().value);
+    }
+    // รายชื่อสินค้าทั้งหมดในช่วงนี้ (ไว้ให้ติ๊กเลือก) — นับจากข้อมูลก่อนกรอง
+    const ap = {};
+    (data.entries || []).forEach(e => {
+      const nm = norm_(e.product); if (!nm) return;
+      const k = keyOf_(nm), ln = st.find(s => s.id === Number(e.line_id));
+      const x = ap[k] || (ap[k] = { name: nm, n: 0, lines: [] });
+      x.n++; if (ln && x.lines.indexOf(ln.name) < 0) x.lines.push(ln.name);
+    });
+    // ตัวกรองสินค้า: ใช้เฉพาะแถวของสินค้าที่เลือก · Manpower บันทึกเป็นรายไลน์-วัน แยกตามสินค้าไม่ได้ → ไม่นำมาคิด
+    const pset = new Set((Array.isArray(prodNames) ? prodNames : []).map(keyOf_).filter(Boolean));
+    const fdata = pset.size ? { entries: (data.entries || []).filter(e => pset.has(keyOf_(norm_(e.product)))), manpower: [] } : data;
     const D = days.length, fill = v => new Array(D).fill(v);
     const warnings = [], products = {}, lines = [], series = [], lossTot = [];
     splitUnits_(st, data).forEach(function (s, li) {
-      const sums = summarize_(s, rowsOf_(s, data), masterAll.map);
+      const sums = summarize_(s, rowsOf_(s, fdata), masterAll.map);
       const S = { P: fill(0), A: fill(0), n: fill(0), actN: fill(0), mpP: fill(null), mpA: fill(null), lossEq: fill(0), lossKg: fill(0), base: fill(0), rem: fill(''), prod: fill(null), lt: fill(null) };
       const LT = s.loss.map(() => 0);
       Object.keys(sums).forEach(m => (sums[m].w || []).forEach(w => { if (warnings.length < 80) warnings.push(w); }));
@@ -1416,6 +1457,8 @@ window.SMC_CONFIG = {
       group: g, from, to, today,
       days: days.map(d => ({ iso: d, dow: thaiDow_(d) })),
       lines, series, lossTot, products: Object.keys(products).map(k => products[k]),
+      allProducts: Object.keys(ap).map(k => ap[k]).sort((a, b) => a.name.localeCompare(b.name, 'th', { numeric: true })),
+      prodFilter: pset.size ? Object.keys(ap).filter(k => pset.has(k)).map(k => ap[k].name) : [],
       warnings, config: publicConfig_(), generatedAt: stamp(), serverMs: Date.now() - t0, fastApi: true
     };
   }
@@ -1853,7 +1896,7 @@ const btnPrint = `<button class="btn hide-sm" data-print title="พิมพ์ 
 const loaderHtml = msg => `<div class="empty"><div class="loader"><div class="ring"></div><div>${esc(msg)}</div></div></div>`;
 const errHtml = (title, e, retry) => `<div class="errbox"><h3>${esc(title)}</h3><div style="color:var(--ink-2);white-space:pre-wrap">${esc(errMsg(e))}</div>${retry ? `<button class="btn primary" style="margin-top:12px" onclick="${retry}">ลองใหม่</button>` : ''}</div>`;
 
-const PAGES = ['entry', 'achieve', 'master', 'machine', 'test', 'improve', 'patrol', 'brc'];
+const PAGES = ['entry', 'achieve', 'loss', 'master', 'machine', 'test', 'improve', 'patrol', 'brc'];
 async function go(page) {
   if (PAGES.indexOf(page) < 0) page = 'entry';
   if (APP.page === 'entry' && page !== 'entry' && APP.dirty) {
@@ -1861,12 +1904,19 @@ async function go(page) {
     APP.dirty = false;
   }
   APP.page = page;
-  document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + page);
+  const sec = page === 'loss' ? 'achieve' : page;   // เมนู Loss ใช้หน้าเดียวกับ Achievement (ตัวกรองชุดเดียวกัน) แต่แสดงคนละมุมมอง
+  document.querySelectorAll('.page').forEach(p => p.hidden = p.id !== 'page-' + sec);
   document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   closeDrawer();
   window.scrollTo(0, 0);
   if (page === 'entry' && !E.data && !E.loading) loadEntry();
-  if (page === 'achieve') { if (!A.data && !A.loading) loadAch(false); else if (A.data) setTimeout(() => Object.values(A.charts).forEach(c => c && c.resize()), 30); }
+  if (page === 'achieve' || page === 'loss') {
+    const modeChanged = A.mode !== page;
+    A.mode = page; setAchMode();
+    if (!A.data && !A.loading) loadAch(false);
+    else if (A.data && modeChanged) { A.drill = []; renderAch(); stickCrumbs(); }
+    else if (A.data) setTimeout(() => Object.values(A.charts).forEach(c => c && c.resize()), 30);
+  }
   if (page === 'master' && !MS.data && !MS.loading) loadMaster(false);
   if (LOGS[page]) { const L = LOGS[page]; if (!L.data && !L.loading && !LOGS_ALL) loadAllLogs(); else if (L.data && (L.dirty || page === 'patrol')) rerender(page); }
 }
@@ -2157,7 +2207,12 @@ function renderDayStatus() {
 /* =====================================================================
    ACHIEVEMENT DASHBOARD
    ===================================================================== */
-const A = { group: store.get('smc_ach_group') || '', uv: store.get('smc_ach_uv') || '', raw: null, from: '', to: '', data: null, sel: new Set(), hideOff: true, loading: false, charts: {}, pq: '', ex: 'all' };
+const A = { group: store.get('smc_ach_group') || '', uv: store.get('smc_ach_uv') || '', raw: null, from: '', to: '', data: null, sel: new Set(), hideOff: true, loading: false, charts: {}, pq: '', ex: 'all', mode: 'achieve', prods: [], prodReset: false };
+function setAchMode() {
+  const h = document.querySelector('#page-achieve h1'); if (!h) return;
+  h.textContent = A.mode === 'loss' ? 'Loss Analysis' : 'Production Achievement';
+  document.title = (A.mode === 'loss' ? 'Loss Analysis' : 'Production Achievement') + ' · SMC';
+}
 
 function buildAchShell() {
   if (!APP.boot.groups.some(g => g.key === A.group)) A.group = (APP.boot.groups.find(g => g.sheets.length) || APP.boot.groups[0]).key;
@@ -2170,10 +2225,17 @@ function buildAchShell() {
      <div class="fgroup"><label for="aMonth">เลือกเดือน</label><select id="aMonth" class="ctrl">${monthOptions(lastMonths(12), '', '— ช่วงวันที่ —')}</select></div>
      <div class="fgroup"><label>ช่วงเร็ว</label><div class="seg" id="aQuick"><button data-q="7">7 วัน</button><button data-q="m">เดือนนี้</button><button data-q="pm">เดือนก่อน</button></div></div>
      <div class="fgroup" id="aUnitBox" style="display:none"><label>แสดงหน่วย</label><div class="seg" id="aUnit"><button data-u="">ตามไลน์</button><button data-u="Sachet">Sachet ทั้งหมด</button><button data-u="CT">CT ทั้งหมด</button></div></div>
+     <div class="fgroup"><label>สินค้า</label><button class="ctrl pbtn" id="aProdBtn" type="button">${SVG.search}<span id="aProdTxt">ทุกสินค้า</span><b>▾</b></button></div>
      <label class="toggle"><input type="checkbox" id="aOff" checked> ซ่อนวันที่ไม่มีการผลิต</label>
+     <div class="fgroup" id="aProdRow" style="flex:1 1 100%;display:none"><label>สินค้าที่เลือก <span class="muted" style="text-transform:none;letter-spacing:0">(ทุกตัวเลขในหน้านี้คิดเฉพาะสินค้าเหล่านี้ · คลิก × เพื่อเอาออก)</span></label><div class="chips" id="aProdChips"></div></div>
      <div class="fgroup" style="flex:1 1 100%"><label>ไลน์ / กระบวนการ <span class="muted" style="text-transform:none;letter-spacing:0">(เริ่มต้นเลือกไลน์ที่มีข้อมูล + ทุกหน่วยของกลุ่ม · ไลน์จาง = ไม่มีข้อมูลในช่วงนี้)</span></label><div class="chips" id="aChips"></div></div>`) +
     `<main id="aApp">${loaderHtml('กำลังโหลด Dashboard…')}</main>`;
-  $('aGroup').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.g === A.group) return; A.group = b.dataset.g; store.set('smc_ach_group', A.group); A.sel = new Set(); $('aGroup').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); loadAch(false); };
+  $('aProdBtn').onclick = () => prodPicker();
+  $('aProdChips').onclick = e => {
+    const x = e.target.closest('[data-prm]'); if (x) { setProds(A.prods.filter(n => n !== x.dataset.prm)); return; }
+    if (e.target.closest('[data-pclear]')) setProds([]);
+  };
+  $('aGroup').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.g === A.group) return; A.group = b.dataset.g; store.set('smc_ach_group', A.group); A.sel = new Set(); A.prods = []; renderProdChips(); $('aGroup').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); loadAch(false); };
   $('aFrom').onchange = e => { A.from = e.target.value; if (A.to && A.from > A.to) { A.to = A.from; $('aTo').value = A.to; } loadAch(false); };
   $('aTo').onchange = e => { A.to = e.target.value; if (A.from && A.to < A.from) { A.from = A.to; $('aFrom').value = A.from; } loadAch(false); };
   $('aQuick').onclick = e => {
@@ -2203,18 +2265,20 @@ function buildAchShell() {
   };
 }
 
+const achKey = () => A.group + '|' + A.from + '|' + A.to + '|' + A.prods.map(keyOf).sort().join('¦');
 async function loadAch(force) {
-  const key = A.group + '|' + A.from + '|' + A.to;
+  const key = achKey();
   if (!force && APP.dashCache.has(key)) return onAch(APP.dashCache.get(key));
   A.loading = true;
   $('aRefresh').classList.add('spin');
   if (!A.data) $('aApp').innerHTML = loaderHtml('กำลังคำนวณ…'); else $('aApp').classList.add('dim');
   const t0 = Date.now();
   try {
-    const d = await call('getDashboard', A.group, A.from, A.to, !!force);
+    if (force) [...APP.dashCache.keys()].forEach(k => { if (k.startsWith(A.group + '|' + A.from + '|' + A.to + '|')) APP.dashCache.delete(k); });
+    const d = await call('getDashboard', A.group, A.from, A.to, !!force, A.prods);
     d.clientMs = Date.now() - t0;
     APP.dashCache.set(key, d);
-    if (key === A.group + '|' + A.from + '|' + A.to) onAch(d);
+    if (key === achKey()) onAch(d);
   } catch (e) {
     $('aApp').innerHTML = errHtml('โหลด Dashboard ไม่สำเร็จ', e, 'loadAch(true)');
   } finally {
@@ -2222,7 +2286,8 @@ async function loadAch(force) {
   }
 }
 function onAch(d) {
-  const changed = !A.data || A.data.group.key !== d.group.key;
+  const changed = !A.data || A.data.group.key !== d.group.key || A.prodReset;
+  A.prodReset = false;
   if (!A.data || changed || A.data.from !== d.from || A.data.to !== d.to) A.drill = [];   // เปลี่ยนกลุ่ม/ช่วงวันที่ → กลับภาพรวม
   A.raw = d; A.data = unitView(d); syncUnitSeg();
   if (changed || !A.sel.size || [...A.sel].some(i => i >= d.lines.length)) {
@@ -2236,7 +2301,47 @@ function onAch(d) {
   const fm = d.from.slice(0, 7);
   $('aMonth').value = d.from.slice(8) === '01' && d.to.slice(0, 7) === fm && (d.to === monthEnd(fm) || d.to === APP.boot.today) && [...$('aMonth').options].some(o => o.value === fm) ? fm : '';
   $('aSub').textContent = `${d.group.label} · ${thDate(d.from)} – ${thDate(d.to)} · อัปเดต ${d.generatedAt}${d.cached ? ' (cache)' : ''}`;
-  renderChips(); renderAch();
+  renderChips(); renderProdChips(); renderAch();
+}
+/* ---------- ตัวกรองสินค้า (ติ๊กได้หลายตัว) ---------- */
+function setProds(list) {
+  A.prods = [...new Set(list)]; A.prodReset = true; A.drill = [];
+  renderProdChips(); loadAch(false);
+}
+function renderProdChips() {
+  const n = A.prods.length;
+  $('aProdTxt').textContent = n ? `สินค้า ${n} รายการ` : 'ทุกสินค้า';
+  $('aProdBtn').classList.toggle('on', n > 0);
+  $('aProdRow').style.display = n ? '' : 'none';
+  $('aProdChips').innerHTML = n ? A.prods.map(x => `<span class="chip on pchip">${esc(x)}<button type="button" data-prm="${esc(x)}" title="เอาออก">×</button></span>`).join('') + `<span class="chip" data-pclear="1">ล้างทั้งหมด</span>` : '';
+}
+function prodPicker() {
+  const all = (A.raw && A.raw.allProducts) || [];
+  const sel = new Set(A.prods.map(keyOf));
+  let q = '';
+  openModal('เลือกสินค้า', `
+    <div class="search" style="position:relative;margin-bottom:10px">${SVG.search}<input id="ppQ" class="ctrl" type="search" placeholder="พิมพ์เพื่อค้นหา เช่น ช็อค, 20g" autocomplete="off" style="width:100%"></div>
+    <div class="pp-bar"><span id="ppN" class="muted"></span><span style="flex:1"></span><button type="button" class="btn" id="ppAll">เลือกที่ค้นเจอทั้งหมด</button><button type="button" class="btn" id="ppNone">ล้างที่เลือก</button></div>
+    <div class="pp-list" id="ppList"></div>
+    <p class="hint">รายชื่อมาจากสินค้าที่บันทึกในกลุ่ม <b>${esc(A.raw ? A.raw.group.label : '')}</b> ช่วง ${A.raw ? esc(thDate(A.raw.from) + ' – ' + thDate(A.raw.to)) : ''} · เมื่อกรองสินค้า: Plan / Actual / % / Loss คิดเฉพาะสินค้าที่เลือก — Manpower ไม่แสดง เพราะบันทึกเป็นรายไลน์-วัน แยกตามสินค้าไม่ได้</p>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="ppOk">ใช้ตัวกรอง</button>`);
+  const shown = () => all.filter(p => !q || keyOf(p.name).indexOf(q) >= 0 || p.lines.some(l => keyOf(l).indexOf(q) >= 0));
+  const draw = () => {
+    const list = shown();
+    $('ppList').innerHTML = list.length ? list.map(p => `<label class="pp-item ${sel.has(keyOf(p.name)) ? 'on' : ''}"><input type="checkbox" data-pk="${esc(keyOf(p.name))}" ${sel.has(keyOf(p.name)) ? 'checked' : ''}><span><b>${esc(p.name)}</b><small>${p.lines.map(esc).join(', ')} · ${p.n} รายการ</small></span></label>`).join('')
+      : `<div class="empty" style="padding:24px">${all.length ? 'ไม่พบสินค้าที่ค้นหา' : 'ยังไม่มีการบันทึกสินค้าในช่วงนี้'}</div>`;
+    $('ppN').textContent = `เลือกแล้ว ${sel.size} · แสดง ${list.length} / ${all.length}`;
+    $('ppOk').textContent = sel.size ? `ใช้ตัวกรอง (${sel.size})` : 'แสดงทุกสินค้า';
+  };
+  $('ppQ').oninput = e => { q = keyOf(e.target.value); draw(); };
+  $('ppList').onchange = e => { const c = e.target.closest('[data-pk]'); if (!c) return; c.checked ? sel.add(c.dataset.pk) : sel.delete(c.dataset.pk); c.closest('.pp-item').classList.toggle('on', c.checked); draw(); };
+  $('ppAll').onclick = () => { shown().forEach(p => sel.add(keyOf(p.name))); draw(); };
+  $('ppNone').onclick = () => { sel.clear(); draw(); };
+  $('ppOk').onclick = () => {
+    const names = all.filter(p => sel.has(keyOf(p.name))).map(p => p.name).concat(A.prods.filter(n => sel.has(keyOf(n)) && !all.some(p => keyOf(p.name) === keyOf(n))));
+    closeModal(); setProds(names);
+  };
+  draw(); setTimeout(() => $('ppQ').focus(), 50);
 }
 function renderChips() {
   const d = A.data, allOn = A.sel.size === d.lines.length, multiU = new Set(A.raw.lines.map(L => L.unit)).size > 1;
@@ -2436,7 +2541,7 @@ function renderAch() {
   resetCharts();
   const R = achCompute();
   const top = A.drill[A.drill.length - 1];
-  if (!top) { renderAchBody(R); renderAchCharts(R); }
+  if (!top) { if (A.mode === 'loss') { renderLossBody(R); renderLossCharts(R); } else { renderAchBody(R); renderAchCharts(R); } }
   else if (top.t === 'line') renderLineView(top.i);
   else if (top.t === 'day') renderDayView(top.k, R);
   else if (top.t === 'cell') renderCellView(top.i, top.k);
@@ -2457,7 +2562,7 @@ function renderAchBody(R) {
 
   const cv = d.conv, convNote = cv ? `<div class="info mt">${SVG.info}<div>แสดงเป็น <b>${esc(cv.tgt)}</b> — ${cv.tgt === 'Sachet' ? 'CT × Sachet/CT ของแต่ละสินค้า' : 'Sachet ÷ Sachet/CT ของแต่ละสินค้า'} (ค่าจากคอลัมน์ Sachet/CT ในแถว หรือ Product Master)` +
     (cv.keep.length ? `<br>คงหน่วยเดิม (ยังนับยอดตามปกติ แยกเป็นอีกหน่วย): ${cv.keep.map(x => `<b>${esc(d.lines[x.i].name)}</b> = ${esc(d.lines[x.i].unit)} <span class="muted">(ไม่มี Sachet/CT: ${x.why.slice(0, 4).map(esc).join(', ')}${x.why.length > 4 ? ' …' : ''})</span>`).join(' · ')}` : '') + `</div></div>` : '';
-  $('aApp').innerHTML = `${warn}${convNote}${multiNote}${pendNote}
+  $('aApp').innerHTML = `${prodNote()}${warn}${convNote}${multiNote}${pendNote}
   <section class="grid kpis mt">${achKpis(R.units, R.TU, { comb: R.comb, lines: R.idx.length, workDays: R.workDays, lossPct, lossLabel, lossEq: T.lossEq, lossUnits: R.lossUnits, isCT: R.isCT, multi: R.multi })}</section>
   <p class="hint clickhint">${SVG.info} คลิกแท่ง/จุดในกราฟ หรือแถวในตาราง เพื่อดูรายละเอียดลึกลงไป (ไลน์ → วัน → สินค้า)</p>
 
@@ -2486,7 +2591,7 @@ function renderAchBody(R) {
     <div class="card"><div class="card-h"><div><h2>% Loss แยกไลน์</h2><p>${R.isCT ? 'Loss ซอง (+ ลัง × Sachet/CT) ÷ ซองที่ผลิตได้ + Loss' : R.lossUnits.length ? 'Loss ÷ (Actual + Loss)' : 'หน่วย ' + esc(u) + ' ไม่คิด % Loss'} · คลิกแท่งเพื่อดูไลน์</p></div></div>
       <div class="card-b"><div class="chartbox sm" id="bLoss" style="height:${Math.max(200, R.lines.length * 30 + 50)}px"><canvas id="cLoss"></canvas></div>${groupTypeLoss(R)}${lossBreakdown(R.lines)}</div></div>
     <div class="card"><div class="card-h"><div><h2>Manpower รายวัน</h2><p>รวมไลน์ที่เลือก · แท่ง = Actual · เส้น = Plan (คน) · คลิกเพื่อดูวันนั้น</p></div></div>
-      <div class="card-b"><div class="chartbox sm" id="bMp"><canvas id="cMp"></canvas></div></div></div>
+      <div class="card-b">${A.prods.length ? '<div class="empty" style="padding:40px 10px">ไม่แสดง Manpower ขณะกรองสินค้า<br><small>Manpower บันทึกเป็นรายไลน์-วัน แยกตามสินค้าไม่ได้</small></div>' : '<div class="chartbox sm" id="bMp"><canvas id="cMp"></canvas></div>'}</div></div>
   </section>
 
   <section class="card mt"><div class="card-h"><div><h2>Loss แยกสินค้า × ประเภท</h2><p>สินค้าที่มีการบันทึก Loss ในช่วงนี้ เรียงจาก % Loss มากไปน้อย</p></div></div>
@@ -2877,6 +2982,150 @@ function onAchClick(e) {
   const dlp = t.closest('[data-dlp]'); if (dlp && A.lossList) { const p = A.lossList[Number(dlp.dataset.dlp)]; if (p) return drillTo({ t: 'prod', i: p.li, name: p.name }); }
   const dp = t.closest('[data-dp]'); if (dp && A.prodList) { const p = A.prodList[Number(dp.dataset.dp)]; if (p) return drillTo({ t: 'prod', i: p.li, name: p.name }); }
   const dpn = t.closest('[data-dpn]'); if (dpn && top && top.t === 'cell') return drillTo({ t: 'prod', i: top.i, name: dpn.dataset.dpn });
+}
+
+/* =====================================================================
+   LOSS ANALYSIS — เมนู Loss (ใช้ข้อมูล/ตัวกรองชุดเดียวกับ Achievement)
+   ฐาน % Loss ตามหน่วยของไลน์: Kg → Loss kg ÷ (Actual + Loss) · CT/Sachet → Loss ซองเทียบเท่า ÷ (ซองที่ผลิต + Loss)
+   ไลน์หน่วยอื่น (Batch) ไม่คิด % · ฐานต่างกัน (kg กับ ซอง) ไม่รวมกัน
+   ===================================================================== */
+function prodNote() {
+  if (!A.prods.length) return '';
+  return `<div class="info mt">${SVG.info}<div><b>กรองเฉพาะสินค้า ${A.prods.length} รายการ:</b> ${A.prods.slice(0, 8).map(esc).join(', ')}${A.prods.length > 8 ? ' …' : ''} — ทุกตัวเลขในหน้านี้คิดเฉพาะสินค้าที่เลือก · Manpower / Productivity ไม่แสดง (บันทึกเป็นรายไลน์-วัน แยกตามสินค้าไม่ได้)</div></div>`;
+}
+const lossBasis = i => { const u = srcUnit(i); return u === 'Kg' ? 'kg' : (u === 'CT' || u === 'Sachet') ? 'ซอง' : null; };
+function lossCompute(R) {
+  const d = A.data, D = d.days.length;
+  const lines = R.lines.filter(x => lossBasis(x.i) && x.lossCols.length);
+  const bases = [...new Set(lines.map(x => lossBasis(x.i)))].sort();   // 'kg' มาก่อน 'ซอง'
+  const B = {};
+  bases.forEach(b => {
+    const L = lines.filter(x => lossBasis(x.i) === b);
+    const le = L.reduce((t, x) => t + x.lossEq, 0), den = L.reduce((t, x) => t + x.base + x.lossEq, 0);
+    const daily = d.days.map((_, k) => {
+      let a = 0, n = 0; L.forEach(x => { const s = d.series[x.i]; a += s.lossEq[k] || 0; n += (s.base[k] || 0) + (s.lossEq[k] || 0); });
+      return n > 0 ? { pct: a / n * 100, le: a, den: n } : null;
+    });
+    // Pareto แยกประเภท (จับคู่ชื่อประเภทข้ามไลน์)
+    const acc = {};
+    const noPct = {};
+    L.forEach(x => {
+      const T = lineTypeLoss(x.i, 0, D - 1);
+      d.lines[x.i].loss.forEach((l, j) => {
+        if (!T.raw[j]) return;
+        const k = keyOf(lossName(l));
+        if (T.eq[j] == null) { const z = noPct[k + '|' + l.unit] || (noPct[k + '|' + l.unit] = { name: lossName(l), unit: l.unit, raw: 0, lines: new Set() }); z.raw += T.raw[j]; z.lines.add(d.lines[x.i].name); return; }
+        const y = acc[k] || (acc[k] = { name: lossName(l), q: 0, raw: {}, lines: new Set() });
+        y.q += T.eq[j]; y.raw[l.unit] = (y.raw[l.unit] || 0) + T.raw[j]; y.lines.add(d.lines[x.i].name);
+      });
+    });
+    const types = Object.values(acc).sort((a, b) => b.q - a.q);
+    let cum = 0;
+    types.forEach(t => { t.pct = den > 0 ? t.q / den * 100 : null; t.share = le > 0 ? t.q / le * 100 : 0; cum += t.share; t.cum = Math.min(100, cum); });
+    B[b] = { b, lines: L, le, den, pct: den > 0 ? le / den * 100 : null, daily, types, noPct: Object.values(noPct).sort((a, b2) => b2.raw - a.raw) };
+  });
+  const kgRaw = R.lines.reduce((t, x) => t + (x.kg || 0), 0);
+  return { bases, B, lines, kgRaw };
+}
+
+function renderLossBody(R) {
+  const d = A.data, LC = lossCompute(R), C = cfg();
+  const bl = b => b === 'kg' ? 'kg' : 'ซอง';
+  const multiB = LC.bases.length > 1;
+  const skip = R.lines.filter(x => !lossBasis(x.i) || !x.lossCols.length);
+  const top = LC.bases.map(b => LC.B[b].types[0] && { ...LC.B[b].types[0], b }).filter(Boolean).sort((a, b) => b.pct - a.pct)[0];
+  const worst = LC.lines.filter(x => x.lossPct != null).sort((a, b) => b.lossPct - a.lossPct)[0];
+  const warn = d.warnings.length ? `<div class="integrity mt">${badge('warning', 'ข้อควรตรวจสอบ ' + d.warnings.length + ' รายการ')}<details><summary>ดูรายละเอียด</summary><ul>${d.warnings.slice(0, 60).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details></div>` : '';
+  const kpiPct = LC.bases.length ? LC.bases.map(b => `<div class="val num${multiB ? ' v2' : ''}">${fmtPct(LC.B[b].pct, 2)}<small>${multiB ? 'ฐาน ' + bl(b) : ''}</small></div>`).join('') : '<div class="val">–</div>';
+  const kpiQty = LC.bases.length ? LC.bases.map(b => `<div class="val num${multiB ? ' v2' : ''}">${fmtN(LC.B[b].le)}<small>${b === 'kg' ? 'kg' : 'ซองเทียบเท่า'}</small></div>`).join('') : '<div class="val">–</div>';
+  $('aApp').innerHTML = `${prodNote()}${warn}
+    ${skip.length ? `<div class="info mt">${SVG.info}<div>ไม่คิด % Loss: ${skip.map(x => `<b>${esc(x.name)}</b> (${esc(lineUnit(x.i))}${x.lossCols.length ? '' : ' · ไม่มีประเภท Loss'})`).join(', ')}</div></div>` : ''}
+    ${multiB ? `<div class="info mt">${SVG.info}<div>ไลน์ที่เลือกมี 2 ฐาน — <b>kg</b> (ไลน์หน่วย Kg) และ <b>ซอง</b> (ไลน์ CT / Sachet) · แสดง % แยกตามฐาน ไม่รวมกัน เพราะหน่วยต่างกัน</div></div>` : ''}
+    <section class="grid kpis mt">
+      <div class="card kpi"><div class="lbl">${SVG.day}% Loss</div>${multiB ? `<div class="ulist">${kpiPct}</div>` : kpiPct}<div class="sub">Loss ÷ (ผลผลิต + Loss) · ${LC.lines.length} ไลน์</div></div>
+      <div class="card kpi"><div class="lbl">Loss ที่ใช้คิด %</div>${multiB ? `<div class="ulist">${kpiQty}</div>` : kpiQty}<div class="sub">${LC.bases.indexOf('ซอง') >= 0 ? 'ซองเทียบเท่า = Loss ซอง + Loss ลัง × Sachet/CT' : 'รวม Loss หน่วย kg'}</div></div>
+      <div class="card kpi"><div class="lbl">Loss ที่ชั่งได้ (kg)</div><div class="val num">${LC.kgRaw ? fmtN(LC.kgRaw) : '–'}<small>${LC.kgRaw ? 'kg' : ''}</small></div><div class="sub">รวมทุกประเภทที่บันทึกเป็น kg (รวมป่น/เศษของไลน์แพ็ค)</div></div>
+      <div class="card kpi"><div class="lbl">ประเภท Loss สูงสุด</div>${top ? `<div class="val" style="font-size:19px">${esc(top.name)}</div><div class="sub"><b class="neg">${fmtPct(top.pct, 2)}</b> · ${fmtPct(top.share, 0)} ของ Loss ทั้งหมด${multiB ? ' (ฐาน ' + bl(top.b) + ')' : ''}</div>` : '<div class="val">–</div><div class="sub">ยังไม่มีข้อมูล</div>'}</div>
+      <div class="card kpi"><div class="lbl">ไลน์ % Loss สูงสุด</div>${worst ? `<div class="val" style="font-size:19px">${esc(worst.name)}</div><div class="sub"><b class="neg">${fmtPct(worst.lossPct, 2)}</b> · Loss ${fmtN(worst.lossEq)} ${bl(lossBasis(worst.i))}</div>` : '<div class="val">–</div><div class="sub">ยังไม่มีข้อมูล</div>'}</div>
+    </section>
+    <p class="hint clickhint">${SVG.info} คลิกจุด/แท่งในกราฟ หรือแถวในตาราง เพื่อดูรายละเอียดลึกลงไป (วัน → ไลน์ → สินค้า)</p>
+    <section class="grid g-1-1 mt">
+      <div class="card"><div class="card-h"><div><h2>% Loss รายวัน</h2><p>รวมไลน์ที่เลือก${multiB ? ' แยกตามฐาน' : ''} · เส้นประ = ค่าเฉลี่ยช่วงนี้ · คลิกจุดเพื่อดูวันนั้น</p></div></div>
+        <div class="card-b"><div class="chartbox sm" id="bLTrend"><canvas id="cLTrend"></canvas></div></div></div>
+      <div class="card"><div class="card-h"><div><h2>Pareto ประเภท Loss</h2><p>แท่ง = % Defect ของแต่ละประเภท${multiB ? '' : ' · เส้น = % สะสมของ Loss ทั้งหมด (หลัก 80/20: แก้ประเภทซ้ายสุดก่อน)'}</p></div></div>
+        <div class="card-b"><div class="chartbox sm" id="bPareto"><canvas id="cPareto"></canvas></div>${paretoNoPct(LC)}</div></div>
+    </section>
+    <section class="grid g-1-1 mt">
+      <div class="card"><div class="card-h"><div><h2>% Loss แยกไลน์</h2><p>คลิกแท่งเพื่อดูรายละเอียดไลน์</p></div></div>
+        <div class="card-b"><div class="chartbox sm" id="bLoss" style="height:${Math.max(200, LC.lines.length * 30 + 50)}px"><canvas id="cLoss"></canvas></div></div></div>
+      <div class="card"><div class="card-h"><div><h2>ไลน์ × ประเภท Loss</h2><p>จำนวน · % Defect ของแต่ละประเภท · คลิกแถวเพื่อดูไลน์</p></div></div>
+        <div class="card-b">${lossBreakdown(LC.lines)}</div></div>
+    </section>
+    <section class="card mt"><div class="card-h"><div><h2>Loss แยกสินค้า × ประเภท</h2><p>เรียงจาก % Loss มากไปน้อย · คลิกแถวเพื่อดูสินค้ารายวัน</p></div></div>
+      <div class="card-b tbl-wrap" style="max-height:520px">${lossProdTable()}</div></section>
+    <section class="card mt"><div class="card-h"><div><h2>ตาราง % Loss รายวัน × ไลน์</h2><p>สียิ่งเข้ม = % Loss ยิ่งสูง (สเกลเดียวกันทั้งตาราง) · คลิกช่องเพื่อดูสินค้าของวันนั้น · คลิกวันที่เพื่อดูทุกไลน์</p></div></div>
+      <div class="card-b tbl-wrap heat">${lossHeat(R, LC)}</div></section>`;
+  $('footR').textContent = `"${d.group.label}" ${d.generatedAt} · Loss Analysis`;
+}
+function paretoNoPct(LC) {
+  const z = LC.bases.flatMap(b => LC.B[b].noPct);
+  if (!z.length) return '';
+  return `<div class="typesum"><span class="muted">บันทึกไว้แต่ไม่คิด % (หน่วยไม่ตรงฐาน):</span> ${z.map(x => `<span class="ltag">${esc(x.name)} <b>${fmtN(x.raw)}</b> ${esc(x.unit)}</span>`).join('')}</div>`;
+}
+function lossHeat(R, LC) {
+  const d = A.data, L = LC.lines;
+  if (!L.length) return '<div class="empty">ไลน์ที่เลือกไม่มีการคิด % Loss</div>';
+  const rows = R.vis.filter(r => L.some(x => { const s = d.series[x.i]; return (s.base[r.k] || 0) + (s.lossEq[r.k] || 0) > 0; }));
+  if (!rows.length) return '<div class="empty">ยังไม่มีข้อมูล Loss ในช่วงนี้</div>';
+  const cell = (x, k) => { const s = d.series[x.i], den = (s.base[k] || 0) + (s.lossEq[k] || 0); return den > 0 ? s.lossEq[k] / den * 100 : null; };
+  const gmx = Math.max(0, ...L.flatMap(x => rows.map(r => cell(x, r.k) || 0)));   // สเกลสีเดียวทั้งตาราง → เทียบข้ามไลน์ได้
+  return `<table><thead><tr><th class="l">วันที่</th>${L.map(x => `<th>${lnTag(x.i)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td class="l"><a class="plink" data-dd="${r.k}">${esc(dm(r.iso))} <small class="muted">${esc(r.dow)}</small></a></td>${L.map((x, n) => {
+    const v = cell(x, r.k), s = d.series[x.i];
+    if (v == null) return '<td class="num muted">·</td>';
+    const a = gmx > 0 ? Math.min(1, v / gmx) : 0;
+    return `<td class="num hc" data-dc="${x.i},${r.k}" style="background:rgba(208,59,59,${(0.06 + a * 0.5).toFixed(2)});cursor:pointer" title="Loss ${fmtN(s.lossEq[r.k])} ${lossBasis(x.i)}">${fmtPct(v, 2)}</td>`;
+  }).join('')}</tr>`).join('')}</tbody><tfoot><tr><td class="l">รวมช่วงนี้</td>${L.map(x => `<td class="num"><b>${fmtPct(x.lossPct, 2)}</b></td>`).join('')}</tr></tfoot></table>`;
+}
+function renderLossCharts(R) {
+  const d = A.data, LC = lossCompute(R), CH = A.charts, rows = R.vis, multiB = LC.bases.length > 1;
+  const BC = { kg: '#d03b3b', 'ซอง': '#ec835a' };
+  // 1) % Loss รายวัน
+  const tr = [];
+  LC.bases.forEach(b => {
+    const X = LC.B[b];
+    tr.push({ label: '% Loss' + (multiB ? ' (ฐาน ' + b + ')' : ''), b, data: rows.map(r => X.daily[r.k] ? X.daily[r.k].pct : null), borderColor: BC[b], backgroundColor: BC[b], borderWidth: 2.5, pointRadius: 3, pointHoverRadius: 6, spanGaps: true, tension: .25 });
+    if (X.pct != null) tr.push({ label: 'เฉลี่ย' + (multiB ? ' ' + b : ''), b, avg: true, data: rows.map(() => X.pct), borderColor: BC[b], borderDash: [5, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0 });
+  });
+  if (tr.length) mkChart(CH, 'cLTrend', { type: 'line', data: { labels: rows.map(r => dm(r.iso)), datasets: tr },
+    options: clickable({ maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: multiB, labels: { boxWidth: 12, filter: it => !tr[it.datasetIndex].avg } }, tooltip: { ...tooltipBase, filter: it => !tr[it.datasetIndex].avg,
+        callbacks: { title: it => { const r = rows[it[0].dataIndex]; return `${thDate(r.iso)} (${r.dow})`; },
+          label: c => { const x = LC.B[tr[c.datasetIndex].b].daily[rows[c.dataIndex].k]; return x ? ` ${c.dataset.label}: ${fmtPct(x.pct, 2)} · Loss ${fmtN(x.le)} ${tr[c.datasetIndex].b}` : ''; } } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } } } }, n => drillTo({ t: 'day', k: rows[n].k })) });
+  else if ($('bLTrend')) $('bLTrend').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ไลน์ที่เลือกไม่มีการคิด % Loss</div>';
+  // 2) Pareto
+  const items = LC.bases.flatMap(b => LC.B[b].types.map(t => ({ ...t, b }))).filter(t => t.pct != null && t.q > 0);
+  if (!multiB) items.sort((a, b) => b.q - a.q); else items.sort((a, b) => b.pct - a.pct);
+  const P = items.slice(0, 15);
+  if (P.length) {
+    const ds = [{ type: 'bar', label: '% Defect', data: P.map(t => t.pct), backgroundColor: P.map(t => BC[t.b]), borderRadius: 4, maxBarThickness: 34, yAxisID: 'y', order: 2 }];
+    if (!multiB) ds.push({ type: 'line', label: '% สะสม', data: P.map(t => t.cum), borderColor: '#0b0b0b', backgroundColor: '#0b0b0b', borderWidth: 2, pointRadius: 3, yAxisID: 'y1', order: 1 });
+    mkChart(CH, 'cPareto', { type: 'bar', data: { labels: P.map(t => t.name + (multiB ? ` (${t.b})` : '')), datasets: ds },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { label: c => {
+        const t = P[c.dataIndex];
+        return c.dataset.yAxisID === 'y1' ? ` % สะสม: ${fmtPct(t.cum, 1)}` : [` % Defect: ${fmtPct(t.pct, 2)} (ฐาน ${t.b})`, ` สัดส่วนของ Loss: ${fmtPct(t.share, 1)}`, ` จำนวน: ${Object.entries(t.raw).map(([u, v]) => fmtN(v) + ' ' + u).join(' + ')}`, ` ไลน์: ${[...t.lines].join(', ')}`];
+      } } } },
+        scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, minRotation: 0, font: { size: 11 } } },
+          y: { beginAtZero: true, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } },
+          y1: { display: !multiB, position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
+  } else if ($('bPareto')) $('bPareto').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีการบันทึก Loss ในช่วงนี้</div>';
+  // 3) % Loss แยกไลน์
+  const LL = LC.lines.filter(x => x.lossPct != null).sort((a, b) => b.lossPct - a.lossPct);
+  if (LL.length) mkChart(CH, 'cLoss', { type: 'bar', data: { labels: LL.map(x => x.name), datasets: [{ data: LL.map(x => x.lossPct), backgroundColor: LL.map(x => x.color), borderRadius: 4, maxBarThickness: 22 }] },
+    options: clickable({ indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, barValue: { enabled: true, values: LL.map(x => x.lossPct), format: v => fmtPct(v, 2) },
+      tooltip: { ...tooltipBase, callbacks: { label: c => { const x = LL[c.dataIndex], lu = lossBasis(x.i); return [` % Loss: ${fmtPct(x.lossPct, 2)}`, ` Loss ${fmtN(x.lossEq)} ${lu} จาก ${fmtN(x.base)} ${lu}`]; } } } },
+      scales: { x: { beginAtZero: true, suggestedMax: Math.max(1, ...LL.map(x => x.lossPct)) * 1.25, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: LL[n].i })) });
+  else if ($('bLoss')) $('bLoss').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูล Loss</div>';
 }
 
 /* ---------------- Charts ---------------- */
