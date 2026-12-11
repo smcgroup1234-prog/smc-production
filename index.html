@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.6 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.7 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -740,6 +740,7 @@ html[data-theme=dark] .inp.tres.ok{color:#8fd18f} html[data-theme=dark] .inp.tre
 
 
 /* v4.4 ดูรายละเอียดผลทดสอบ */
+.tview .ic-block{margin-bottom:8px}
 .lb{z-index:90}
 .ic-title.tlink{cursor:pointer}
 .ic-title.tlink:hover{text-decoration:underline;text-underline-offset:3px}
@@ -3447,6 +3448,8 @@ function buildLogShell(key) {
     if (lb) { L.layout = lb.dataset.layout; store.set('smc_layout_' + key, L.layout); rerender(key); return; }
     const ed = e.target.closest('[data-edit]');
     if (ed) { logForm(key, L.view[Number(ed.dataset.edit)]); return; }
+    const vw = e.target.closest('[data-view]');
+    if (vw && key !== 'test') { logView(key, L.view[Number(vw.dataset.view)]); return; }
     if (e.target.closest('[data-allm]')) { setMonth(key, ''); return; }
     if (e.target.closest('[data-own-clear]')) { L.owner = ''; rerender(key); return; }
     const ow = e.target.closest('[data-own]'); if (ow) { L.owner = L.owner === ow.dataset.own ? '' : ow.dataset.own; rerender(key); if (L.owner) scrollToList(key); return; }
@@ -3662,12 +3665,12 @@ function logCard(key, it, idx) {
     <div class="ic-main">
       <div class="ic-body">
         <div class="ic-head"><span class="ic-id">${esc(itemId(d, it))}</span>${sBadge(it, key)}</div>
-        <h3 class="ic-title" title="${esc(title)}">${esc(title)}</h3>
+        <h3 class="ic-title tlink" data-view="${idx}" title="คลิกเพื่อดูรายละเอียดทั้งหมด">${esc(title)}</h3>
         ${sub ? `<div class="ic-mach">${subIcon}${esc(sub)}</div>` : ''}
         <div class="ic-blocks">${blocks}</div>
       </div>
       <div class="ic-foot"><div class="ic-meta">${meta.join('')}</div>
-        <div style="display:flex;gap:6px"><button class="ic-view" data-edit="${idx}">${SVG.edit}แก้ไข</button></div></div>
+        <div style="display:flex;gap:6px"><button class="ic-view" data-view="${idx}">${SVG.search}ดูรายละเอียด</button><button class="ic-view" data-edit="${idx}">${SVG.edit}แก้ไข</button></div></div>
     </div>
     <div class="ic-side"><div class="ic-steps" style="--sc:${(MST[it.statusKey] || MST.other).color}">${names.map((s, k) =>
       `<div class="ic-step ${steps != null && k <= steps ? 'done' : ''} ${k === steps ? 'cur' : ''}"><i></i>${s}</div>`).join('')}</div></div>
@@ -3850,7 +3853,7 @@ function patrolDetail() {
         <p class="clamp" style="margin:6px 0 0;font-size:13px;line-height:1.55;white-space:pre-wrap">${esc(it.val.evidence || '(ไม่มีคำอธิบาย)')}</p>
         ${it.val.solution ? `<div class="pd-fix">${SVG.wrench}${esc(it.val.solution)}</div>` : ''}
         ${it.photos.length ? `<div class="pgal">${it.photos.slice(0, 6).map((id, k) => `<div class="ph" data-src="patrol" data-open="${i}" data-k="${k}"><img data-id="${esc(id)}" alt="รูปที่ ${k + 1}" loading="lazy">${k === 5 && it.photos.length > 6 ? `<span class="more">+${it.photos.length - 6}</span>` : ''}</div>`).join('')}</div>` : ''}</div>
-      <button class="ic-view" data-edit="${i}">${SVG.edit}แก้ไข</button></div>`;
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="ic-view" data-view="${i}">${SVG.search}ดูรายละเอียด</button><button class="ic-view" data-edit="${i}">${SVG.edit}แก้ไข</button></div></div>`;
   }).join('');
 }
 
@@ -4135,6 +4138,46 @@ function onTestClick(e) {
 }
 
 
+
+/* ---------- ดูรายละเอียดรายการ (อ่านอย่างเดียว · พิมพ์ได้) — Machine Problem / Improvement / Patrol / BRC ---------- */
+function logView(key, it) {
+  if (!it) return;
+  const L = LOGS[key], d = L.data, v = it.val, idx = L.view.indexOf(it);
+  const title = v[d.titleKey] || (it.plan ? 'แผนเดิน Patrol (ยังไม่บันทึกผล)' : '(ไม่ระบุ)');
+  const sub = d.subKey ? v[d.subKey] : '';
+  const age = ageOf(it);
+  const kv = (label, val) => `<div class="tv-kv"><span>${esc(label)}</span><b>${val ? esc(val) : '<span class="muted">–</span>'}</b></div>`;
+  const short = d.fields.filter(f => f.type !== 'textarea' && f.k !== d.titleKey);
+  const long = d.fields.filter(f => f.type === 'textarea' && f.k !== d.titleKey);   // หัวข้อแสดงเป็นชื่อเรื่องด้านบนแล้ว
+  const blk = f => {
+    const cls = f.k === 'cause' ? 'cause' : f.k === 'solution' ? 'fix' : '';
+    const body = key === 'improve' && f.k === 'solution' ? planList(v[f.k]) : `<p style="margin:0;white-space:pre-wrap;line-height:1.6">${v[f.k] ? esc(v[f.k]) : '<span class="muted">–</span>'}</p>`;
+    return `<div class="ic-block ${cls}"><h4>${esc(f.label)}</h4>${body}</div>`;
+  };
+  const body = `<div class="tview">
+    <div class="tv-head"><div style="min-width:0"><div class="ic-head" style="margin:0 0 6px"><span class="ic-id">${esc(itemId(d, it))}</span>${sBadge(it, key)}</div>
+      <h2 style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(title)}</h2>${sub && sub !== title ? `<div class="muted">${esc(sub)}</div>` : ''}</div></div>
+    <h4 class="tv-h">ข้อมูลทั่วไป</h4>
+    <div class="tv-grid">${short.map(f => kv(f.label, f.type === 'date' ? (v[f.k] ? thDate(v[f.k]) : '') : v[f.k])).join('')}${age != null ? kv('เปิดมาแล้ว', age + ' วัน') : ''}</div>
+    <h4 class="tv-h">รายละเอียด</h4>
+    ${long.map(blk).join('')}
+    <h4 class="tv-h">รูปภาพ ${it.photos.length ? `<span class="muted">(${it.photos.length} รูป · คลิกเพื่อดูขนาดเต็ม / ซูม)</span>` : ''}</h4>
+    ${it.photos.length ? `<div class="tv-pics">${it.photos.map((id, k) => `<div class="ph" data-src="${key}" data-open="${idx}" data-k="${k}"><img data-id="${esc(id)}" alt="รูปที่ ${k + 1}" loading="lazy"></div>`).join('')}</div>` : '<div class="empty" style="padding:14px">ไม่มีรูปประกอบ</div>'}
+    <p class="tv-foot muted">${esc(L.title + ' · ' + itemId(d, it))} · พิมพ์จาก SMC Production Web App</p>
+  </div>`;
+  openModal(`รายละเอียด · ${L.title} · ${itemId(d, it)}`, body,
+    `<button class="btn" id="tvPrint">${SVG.print}พิมพ์</button><span style="flex:1"></span><button class="btn" onclick="closeModal()">ปิด</button><button class="btn primary" id="tvEdit">${SVG.edit}แก้ไข</button>`, true);
+  loadImgsIn('mBody');
+  $('tvEdit').onclick = () => { closeModal(); logForm(key, it); };
+  $('tvPrint').onclick = printModal;
+}
+function printModal() {
+  document.body.classList.add('print-modal');
+  const off = () => { document.body.classList.remove('print-modal'); window.removeEventListener('afterprint', off); };
+  window.addEventListener('afterprint', off);
+  window.print();
+  setTimeout(off, 1500);
+}
 /* ---------- ดูรายละเอียดผลทดสอบ (อ่านอย่างเดียว · พิมพ์เป็นรายงานได้) ---------- */
 function testView(it) {
   if (!it) return;
