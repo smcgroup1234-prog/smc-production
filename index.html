@@ -4914,7 +4914,7 @@ function qForm(it, preset, draft) {
     <div class="tsec"><h4>1 · ปัญหา</h4><div class="fgrid">
       <input type="hidden" id="lf_line" value="${esc(v.line || '')}">
       ${inp('defect', 'ปัญหา / ประเภท Defect *', v.defect, uniq(d.items.map(x => x.val.defect)))}${v.line ? `<div class="fld half"><label>ไลน์ <span class="muted">(จากข้อมูล QC Report)</span></label><div class="inp ro" style="display:flex;align-items:center">${esc(v.line)}</div></div>` : ''}
-      ${inp('product', 'สินค้าที่พบ', v.product, uniq(APP.boot.products.map(p => p.name)))}
+      <input type="hidden" id="lf_product" value="${esc(v.product || '')}">
       <div class="fld half"><label for="qf_unit">หน่วยนับ</label><input id="qf_unit" class="inp" list="dl_qfu" maxlength="40" value="${esc(det.unit || '')}">${dlist('dl_qfu', ['ครั้ง', 'ชิ้น', 'ซอง', 'kg'])}</div>
       ${inp('owner', 'ผู้รับผิดชอบ', v.owner, people)}${inp('reporter', 'ผู้บันทึก', v.reporter, people)}
       ${it ? `<input type="hidden" id="lf_date" value="${esc(v.date || '')}"><div class="fld half"><label>พบครั้งแรก</label><div class="inp ro" style="display:flex;align-items:center">${esc(v.date ? thDate(v.date) : '–')}</div></div>`
@@ -5008,7 +5008,7 @@ function qView(it) {
       <h2>${esc(v.defect)}</h2><div class="muted">${esc([v.line, v.product].filter(Boolean).join(' · '))}</div></div>
       <div class="tv-res" style="background:var(--hover-2);min-width:150px"><small>Progress</small><b>${it.statusKey === 'closed' ? 'ปิดงาน' : (det.pct || 0) + '%'}</b>${qBar(det.pct || 0, it.statusKey === 'closed')}</div></div>
     <h4 class="tv-h">ข้อมูลทั่วไป</h4>
-    <div class="tv-grid">${kv('ไลน์', v.line)}${kv('สินค้าที่พบ', v.product)}${kv('หน่วยนับ', qUnit(it))}${kv('ผู้รับผิดชอบ', v.owner)}${kv('กำหนดเสร็จ', det.due ? thDate(det.due) + (ov ? ' (เลยกำหนด)' : '') : '')}${kv('พบครั้งแรก', it.iso ? thDate(it.iso) : '')}${kv('สถานะ', v.status)}${kv('ผู้บันทึก', v.reporter)}</div>
+    <div class="tv-grid">${kv('ไลน์', v.line)}${kv('หน่วยนับ', qUnit(it))}${kv('ผู้รับผิดชอบ', v.owner)}${kv('กำหนดเสร็จ', det.due ? thDate(det.due) + (ov ? ' (เลยกำหนด)' : '') : '')}${kv('พบครั้งแรก', it.iso ? thDate(it.iso) : '')}${kv('สถานะ', v.status)}${kv('ผู้บันทึก', v.reporter)}</div>
     <h4 class="tv-h">จำนวนที่พบ & ความคืบหน้าแต่ละรอบ</h4>
     ${ks.length ? `<div class="tbl-wrap"><table class="tv-tbl"><thead><tr><th class="l">รอบ (ช่วงวันที่)</th><th class="l" style="width:40%">จำนวนที่พบ</th><th>Progress</th><th class="l">ความคืบหน้า</th></tr></thead><tbody>${ks.slice().reverse().map(w => { const x = det.weeks[w];
       return `<tr><td class="l" style="white-space:nowrap">${esc(perLabel(w, x.to))}</td><td class="l">${x.qty != null ? `<div class="qwbar"><i style="width:${x.qty / mx * 100}%"></i><b>${fmtN(x.qty)} ${esc(qUnit(it))}</b></div>` : '<span class="muted">–</span>'}</td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">ยังไม่มีข้อมูลรายรอบ</div>'}
