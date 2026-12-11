@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.8 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.9 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -812,6 +812,13 @@ html[data-theme=dark] .chip{background:var(--surface)}
 
 
 /* v4.8 Quality Problem */
+.qpwarn{margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--warning-bg);color:var(--ink);font-size:12px;line-height:1.6}
+.qpwarn .btn{height:28px;font-size:12px;margin-top:4px}
+.qprange{display:flex;align-items:center;gap:8px}
+.qprange .inp{flex:1;min-width:0}
+select.wklabel{min-width:230px;max-width:290px}
+.qptbl tr.qpgrp td{background:var(--surface-2);padding:8px 6px;border-top:1px solid var(--border)}
+.fld.dim{opacity:.45}
 .wklabel{display:inline-flex;align-items:center;min-width:190px;justify-content:center;font-weight:600;font-size:13px;white-space:nowrap}
 .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .qline{padding:0;overflow:hidden}
@@ -1170,7 +1177,7 @@ window.SMC_CONFIG = {
     title: 'Quality Problem', prefix: 'QP', titleKey: 'defect', subKey: 'line', groupKey: 'line', groupLabel: 'ไลน์',
     statuses: ['เปิด', 'กำลังแก้ไข', 'ปิดงาน'],
     fields: [
-      { k: 'date', col: 'item_date', label: 'พบครั้งแรก (สัปดาห์)', type: 'date', req: true },
+      { k: 'date', col: 'item_date', label: 'พบครั้งแรก', type: 'date', req: true },
       { k: 'line', col: 'line_area', label: 'ไลน์', type: 'text', list: true, req: true },
       { k: 'defect', col: 'title', label: 'ปัญหา / ประเภท Defect', type: 'text', list: true, req: true },
       { k: 'product', col: 'machine', label: 'สินค้าที่พบ', type: 'text', list: true },
@@ -1196,6 +1203,7 @@ window.SMC_CONFIG = {
       if (pc != null && isFinite(pc)) o.pct = Math.max(0, Math.min(100, Math.round(pc)));
       const nt = String(w.note || '').replace(/\r\n?/g, '\n').trim().slice(0, 1000);
       if (nt) o.note = nt;
+      if (ISO_.test(String(w.to || '')) && w.to >= wk) o.to = w.to;   // วันสิ้นสุดของรอบ
       if (Object.keys(o).length) weeks[wk] = o;
     });
     const pct = Number(di.pct);
@@ -1694,14 +1702,15 @@ window.SMC_CONFIG = {
     const r = await rpc('save_patrol_plan', { p_dates: dates, p_reporter: norm_(p.reporter) });
     return { ok: true, added: r.added, skipped: r.skipped, data: r.added ? await getLogData('patrol') : null };
   }
-  /** วางข้อมูล Defect 1 ไลน์ 1 สัปดาห์ (คัดลอกจาก QC Report) */
+  /** วางข้อมูล Defect 1 ไลน์ 1 รอบ (ช่วงวันที่ · คัดลอกจาก QC Report) */
   async function saveQualityWeek(p) {
     p = p || {};
-    if (!ISO_.test(String(p.week || ''))) throw new Error('กรุณาเลือกสัปดาห์');
+    if (!ISO_.test(String(p.from || '')) || !ISO_.test(String(p.to || ''))) throw new Error('กรุณาเลือกช่วงวันที่');
+    if (p.to < p.from) throw new Error('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม');
     const rows = (Array.isArray(p.rows) ? p.rows : []).map(r => ({ name: norm_(r && r.name).slice(0, 300), qty: Number(r && r.qty), create: !!(r && r.create) }))
       .filter(r => r.name && isFinite(r.qty) && r.qty >= 0).slice(0, 100);
-    const r = await rpc('save_quality_week', { p_week: p.week, p_line: norm_(p.line), p_unit: norm_(p.unit), p_rows: rows });
-    return { ok: true, added: r.added, updated: r.updated, data: await getLogData('quality') };
+    const r = await rpc('save_quality_period', { p_from: p.from, p_to: p.to, p_line: norm_(p.line), p_unit: norm_(p.unit), p_rows: rows });
+    return { ok: true, added: r.added, updated: r.updated, data: p.noData ? null : await getLogData('quality') };
   }
   async function saveTestPlan(p) {
     p = p || {};
@@ -3494,7 +3503,7 @@ const LOGS = {
   patrol: { title: 'Safety Patrol', sub: 'ปฏิทินเดิน Patrol · สิ่งที่พบ · ผู้รายงาน', icon: 'target' },
   brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' },
   test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' },
-  quality: { title: 'Quality Problem', sub: 'ทบทวนปัญหาคุณภาพรายสัปดาห์ · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
+  quality: { title: 'Quality Problem', sub: 'ทบทวนปัญหาคุณภาพเป็นรอบ (ช่วงวันที่) · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
 };
 Object.keys(LOGS).forEach(k => Object.assign(LOGS[k], { data: null, loading: false, q: '', status: 'all', group: '', owner: '', month: '', layout: store.get('smc_layout_' + k) === 'list' ? 'list' : 'grid', chart: {}, view: [], dirty: false }));
 let LOGS_ALL = null;   // Promise ของการโหลดทั้ง 4 เมนูพร้อมกัน
@@ -3526,7 +3535,7 @@ function buildLogShell(key) {
     ? `<button class="btn" data-tpl>${SVG.list}<span class="hide-sm">แม่แบบการทดสอบ</span></button><button class="btn" data-plan>${SVG.cal}<span class="hide-sm">วางแผนทดสอบ</span></button><button class="btn primary" data-add>${SVG.plus}<span>บันทึกผลทดสอบ</span></button>`
     : `<button class="btn primary" data-add>${SVG.plus}<span>เพิ่มรายการ</span></button>`;
   const monthF = isQ
-    ? `<div class="fgroup"><label>สัปดาห์</label><div class="datenav"><button class="btn sq" data-wstep="-1" title="สัปดาห์ก่อน">${SVG.left}</button><span class="ctrl wklabel" data-wk></span><button class="btn sq" data-wstep="1" title="สัปดาห์ถัดไป">${SVG.right}</button><button class="btn" data-wnow>สัปดาห์นี้</button></div></div>
+    ? `<div class="fgroup"><label>รอบ (ช่วงวันที่ที่วางข้อมูล)</label><div class="datenav"><button class="btn sq" data-wstep="-1" title="รอบก่อน">${SVG.left}</button><select class="ctrl wklabel" data-wk></select><button class="btn sq" data-wstep="1" title="รอบถัดไป">${SVG.right}</button><button class="btn" data-wnow>ล่าสุด</button></div></div>
        <div class="fgroup"><label>แสดง TOP</label><select class="ctrl" data-top><option value="3">TOP 3</option><option value="5">TOP 5</option><option value="10">TOP 10</option></select></div>`
     : key !== 'improve'
     ? `<div class="fgroup"><label>เดือน</label><div class="datenav"><button class="btn sq" data-mstep="-1" title="เดือนก่อน">${SVG.left}</button><select data-m class="ctrl"></select><button class="btn sq" data-mstep="1" title="เดือนถัดไป">${SVG.right}</button></div></div>` : '';
@@ -3539,8 +3548,9 @@ function buildLogShell(key) {
   L.month = key === 'improve' || isQ ? '' : APP.boot.today.slice(0, 7);
   if (isQ) {
     sec.querySelector('[data-qpaste]').onclick = () => qPaste();
-    sec.querySelectorAll('[data-wstep]').forEach(b => b.onclick = () => { L.week = addDays(L.week || wkStart(APP.boot.today), 7 * Number(b.dataset.wstep)); rerender('quality'); });
-    sec.querySelector('[data-wnow]').onclick = () => { L.week = wkStart(APP.boot.today); rerender('quality'); };
+    sec.querySelectorAll('[data-wstep]').forEach(b => b.onclick = () => { const i = QP.list.indexOf(L.week) + Number(b.dataset.wstep); if (QP.list[i]) { L.week = QP.list[i]; rerender('quality'); } });
+    sec.querySelector('[data-wnow]').onclick = () => { L.week = QP.list[QP.list.length - 1] || ''; rerender('quality'); };
+    sec.querySelector('[data-wk]').onchange = e => { L.week = e.target.value; rerender('quality'); };
     sec.querySelector('[data-top]').onchange = e => { L.topN = Number(e.target.value); store.set('smc_q_top', String(L.topN)); rerender('quality'); };
   }
   sec.querySelector('[data-add]').onclick = () => isPat || isTest ? logForm(key, null, { date: L.sel || APP.boot.today }) : logForm(key, null);
@@ -4585,35 +4595,48 @@ async function testTemplatesDialog(selId) {
 }
 
 /* =====================================================================
-   QUALITY PROBLEM — ทบทวนปัญหาคุณภาพรายสัปดาห์ (v4.8)
-   1 รายการ = 1 ปัญหา (Defect) ของ 1 ไลน์ · จำนวนที่พบรายสัปดาห์อยู่ใน it.det.weeks[วันจันทร์] = {qty, pct, note}
-   TOP = เรียงตามจำนวนที่พบในสัปดาห์ที่เลือก (มาก → น้อย)
+   QUALITY PROBLEM — ทบทวนปัญหาคุณภาพเป็นรอบ (ช่วงวันที่ เริ่ม–สิ้นสุด) (v4.9)
+   1 รายการ = 1 ปัญหา (Defect) ของ 1 ไลน์ · จำนวนที่พบแต่ละรอบอยู่ใน it.det.weeks[วันเริ่ม] = {to, qty, pct, note}
+   TOP = เรียงตามจำนวนที่พบในรอบที่เลือก (มาก → น้อย)
    ===================================================================== */
 const wkStart = iso => { const d = isoD(iso), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return isoOf(d); };
-const wkNo = iso => { const d = isoD(iso); d.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - y) / 864e5 - 3 + (y.getUTCDay() + 6) % 7) / 7); };
-const wkRange = wk => { const a = isoD(wk), b = isoD(addDays(wk, 6)); return (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() : a.getUTCDate() + ' ' + TH_MON_S[a.getUTCMonth()]) + '–' + b.getUTCDate() + ' ' + TH_MON_S[b.getUTCMonth()] + ' ' + String(beYear(b.getUTCFullYear())).slice(-2); };
-const wkLabel = wk => `สัปดาห์ ${wkNo(wk)} · ${wkRange(wk)}`;
+/* "รอบ" = ช่วงวันที่ที่วางข้อมูลจาก QC Report (key = วันเริ่ม) · QP = ทะเบียนรอบทั้งหมดจากข้อมูล */
+const QP = { list: [], to: {} };
+function qBuildPeriods() {
+  const to = {};
+  ((LOGS.quality.data || {}).items || []).forEach(it => Object.keys(it.det.weeks || {}).forEach(k => { const t = it.det.weeks[k].to || addDays(k, 6); if (!to[k] || t > to[k]) to[k] = t; }));
+  QP.to = to; QP.list = Object.keys(to).sort();
+}
+const perTo = k => QP.to[k] || addDays(k, 6);
+const perPrev = k => { const i = QP.list.indexOf(k); return i > 0 ? QP.list[i - 1] : QP.list.filter(x => x < k).pop() || null; };
+const perLast = (k, n) => QP.list.filter(x => x <= k).slice(-n);
+const fmtRange = (a1, b1) => { const a = isoD(a1), b = isoD(b1); return (a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() : a.getUTCDate() + ' ' + TH_MON_S[a.getUTCMonth()] + (a.getUTCFullYear() !== b.getUTCFullYear() ? ' ' + String(beYear(a.getUTCFullYear())).slice(-2) : '')) + (a1 === b1 ? '' : '–' + b.getUTCDate()) + ' ' + TH_MON_S[b.getUTCMonth()] + ' ' + String(beYear(b.getUTCFullYear())).slice(-2); };
+const perLabel = (k, to) => k ? `${fmtRange(k, to || perTo(k))} (${daysBetween(k, to || perTo(k)) + 1} วัน)` : 'ยังไม่มีรอบ';
+const wkLabel = k => perLabel(k);
 const qQty = (it, wk) => { const w = it.det.weeks[wk]; return w && w.qty != null ? w.qty : null; };
 const qOverdue = it => it.statusKey !== 'closed' && it.det.due && it.det.due < APP.boot.today;
 const qUnit = it => it.det.unit || 'ครั้ง';
 const qBar = (pct, closed) => `<div class="qbar"><i style="width:${closed ? 100 : pct}%;background:${closed ? 'var(--good)' : pct >= 75 ? '#2e8b3a' : pct >= 40 ? '#fab219' : '#ec835a'}"></i></div>`;
 function qDelta(it, wk) {
-  const a = qQty(it, wk), b = qQty(it, addDays(wk, -7));
-  if (a == null || b == null) return b == null && a != null ? '<span class="qd new" title="ไม่มีข้อมูลสัปดาห์ก่อน">ใหม่</span>' : '';
+  const pk = perPrev(wk), a = qQty(it, wk), b = pk ? qQty(it, pk) : null;
+  if (a == null || b == null) return b == null && a != null ? '<span class="qd new" title="ไม่มีข้อมูลรอบก่อน">ใหม่</span>' : '';
   const d = a - b;
-  return d === 0 ? '<span class="qd" title="เท่าสัปดาห์ก่อน">=</span>' : `<span class="qd ${d < 0 ? 'down' : 'up'}" title="สัปดาห์ก่อน ${fmtN(b)}">${d < 0 ? '▼' : '▲'}${fmtN(Math.abs(d))}</span>`;
+  return d === 0 ? '<span class="qd" title="เท่ารอบก่อน">=</span>' : `<span class="qd ${d < 0 ? 'down' : 'up'}" title="รอบก่อน (${esc(perLabel(pk))}) ${fmtN(b)}">${d < 0 ? '▼' : '▲'}${fmtN(Math.abs(d))}</span>`;
 }
-const qSpark = (it, wk) => { const ws = [...Array(6)].map((_, k) => addDays(wk, -7 * (5 - k))), v = ws.map(w => qQty(it, w)), mx = Math.max(1, ...v.map(x => x || 0));
-  return `<span class="qspark" title="${ws.map((w, k) => wkNo(w) + ': ' + (v[k] == null ? '–' : fmtN(v[k]))).join(' · ')}">${v.map((x, k) => `<i style="height:${x == null ? 2 : Math.max(3, x / mx * 22)}px;${x == null ? 'opacity:.25' : ''}${k === 5 ? ';background:var(--ink)' : ''}"></i>`).join('')}</span>`; };
+const qSpark = (it, wk) => { const ws = wk ? perLast(wk, 6) : [], v = ws.map(w => qQty(it, w)), mx = Math.max(1, ...v.map(x => x || 0));
+  return `<span class="qspark" title="${ws.map((w, k) => fmtRange(w, perTo(w)) + ': ' + (v[k] == null ? '–' : fmtN(v[k]))).join(' · ')}">${v.map((x, k) => `<i style="height:${x == null ? 2 : Math.max(3, x / mx * 22)}px;${x == null ? 'opacity:.25' : ''}${k === ws.length - 1 ? ';background:var(--ink)' : ''}"></i>`).join('')}</span>`; };
 
 function renderQuality() {
   const L = LOGS.quality, d = L.data; if (!d) return;
   L.dirty = false;
-  if (!L.week) L.week = wkStart(APP.boot.today);
+  qBuildPeriods();
+  if (!L.week || QP.list.indexOf(L.week) < 0) L.week = QP.list.filter(k => k <= APP.boot.today).pop() || QP.list[QP.list.length - 1] || '';
   if (!L.topN) L.topN = Number(store.get('smc_q_top')) || 3;
   L.chart = L.chart || {};
-  const sec = $('page-quality'), wk = L.week, pw = addDays(wk, -7), q = keyOf(L.q);
-  sec.querySelector('[data-wk]').textContent = wkLabel(wk);
+  const sec = $('page-quality'), wk = L.week, pw = wk ? perPrev(wk) : null, q = keyOf(L.q);
+  sec.querySelector('[data-wk]').innerHTML = QP.list.length ? QP.list.slice().reverse().map(k => `<option value="${k}" ${k === wk ? 'selected' : ''}>${esc(perLabel(k))}</option>`).join('') : '<option value="">ยังไม่มีรอบ — กดวางข้อมูลจาก QC Report</option>';
+  sec.querySelector('[data-wstep="-1"]').disabled = !wk || QP.list.indexOf(wk) <= 0;
+  sec.querySelector('[data-wstep="1"]').disabled = !wk || QP.list.indexOf(wk) >= QP.list.length - 1;
   sec.querySelector('[data-top]').value = String(L.topN);
   // ตัวกรองไลน์
   const lines = uniq(d.items.map(it => it.val.line));
@@ -4631,46 +4654,46 @@ function renderQuality() {
   const rankOrd = it => [qOverdue(it) ? 0 : 1, it.statusKey === 'closed' ? 1 : 0, -(qQty(it, wk) || 0), it.row];
   L.view = view.slice().sort((a, b) => { const x = rankOrd(a), y = rankOrd(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
 
-  // ตัวเลขสัปดาห์นี้
+  // ตัวเลขรอบนี้
   const thisWk = view.filter(it => qQty(it, wk) != null);
   const byUnit = (arr, w) => { const o = {}; arr.forEach(it => { const v = qQty(it, w); if (v != null) o[qUnit(it)] = (o[qUnit(it)] || 0) + v; }); return o; };
   const uNow = byUnit(view, wk), uPrev = byUnit(view, pw), mainU = Object.keys(uNow).sort((a, b) => uNow[b] - uNow[a])[0];
   const totNow = mainU ? uNow[mainU] : 0, totPrev = mainU ? (uPrev[mainU] || 0) : 0;
   const active = base.filter(it => it.statusKey !== 'closed'), overdue = base.filter(qOverdue);
   const avgPct = active.length ? active.reduce((s, x) => s + (x.det.pct || 0), 0) / active.length : null;
-  const closedWk = base.filter(it => it.statusKey === 'closed' && it.updatedAt && it.updatedAt.slice(0, 10) >= wk && it.updatedAt.slice(0, 10) <= addDays(wk, 6)).length;
+  const closedWk = wk ? base.filter(it => it.statusKey === 'closed' && it.updatedAt && it.updatedAt.slice(0, 10) >= wk && it.updatedAt.slice(0, 10) <= perTo(wk)).length : 0;
   // การ์ดรายไลน์
   const lineList = uniq(view.map(it => it.val.line)).map(ln => {
     const its = view.filter(it => it.val.line === ln);
     const ranked = its.filter(it => (qQty(it, wk) || 0) > 0).sort((a, b) => qQty(b, wk) - qQty(a, wk));
-    const sum = ranked.reduce((s, x) => s + qQty(x, wk), 0), sumP = its.reduce((s, x) => s + (qQty(x, pw) || 0), 0);
-    const carry = its.filter(it => it.statusKey !== 'closed' && !(qQty(it, wk) > 0) && (!it.iso || it.iso <= addDays(wk, 6)));   // ไม่นับเรื่องที่เปิดทีหลังสัปดาห์ที่ดู
+    const sum = ranked.reduce((s, x) => s + qQty(x, wk), 0), sumP = pw ? its.reduce((s, x) => s + (qQty(x, pw) || 0), 0) : 0;
+    const carry = its.filter(it => it.statusKey !== 'closed' && !(qQty(it, wk) > 0) && (!it.iso || !wk || it.iso <= perTo(wk)));   // ไม่นับเรื่องที่เปิดทีหลังสัปดาห์ที่ดู
     return { ln, ranked, sum, sumP, carry, unit: ranked[0] ? qUnit(ranked[0]) : (its[0] ? qUnit(its[0]) : '') };
   }).sort((a, b) => b.sum - a.sum || a.ln.localeCompare(b.ln, 'th'));
   const lineCard = x => `<div class="card qline">
-      <div class="qline-h" data-qline="${esc(x.ln)}" title="คลิกเพื่อดูเฉพาะไลน์นี้"><b>${esc(x.ln)}</b><span>${x.sum ? `${fmtN(x.sum)} ${esc(x.unit)}` : '<span class="muted">ไม่มี Defect สัปดาห์นี้</span>'}${x.sum || x.sumP ? ` <small class="${x.sum <= x.sumP ? 'pos' : 'neg'}">${x.sumP ? (x.sum <= x.sumP ? '▼' : '▲') + fmtN(Math.abs(x.sum - x.sumP)) : ''}</small>` : ''}</span></div>
+      <div class="qline-h" data-qline="${esc(x.ln)}" title="คลิกเพื่อดูเฉพาะไลน์นี้"><b>${esc(x.ln)}</b><span>${x.sum ? `${fmtN(x.sum)} ${esc(x.unit)}` : '<span class="muted">ไม่มี Defect รอบนี้</span>'}${x.sum || x.sumP ? ` <small class="${x.sum <= x.sumP ? 'pos' : 'neg'}">${x.sumP ? (x.sum <= x.sumP ? '▼' : '▲') + fmtN(Math.abs(x.sum - x.sumP)) : ''}</small>` : ''}</span></div>
       ${x.ranked.slice(0, L.topN).map((it, r) => `<div class="qrow" data-qv="${L.view.indexOf(it)}">
         <span class="qrank r${r + 1}">${r + 1}</span>
         <div class="qmain"><div class="qname">${esc(it.val.defect)}${qOverdue(it) ? ' <span class="badge s-critical"><i>!</i>เลยกำหนด</span>' : ''}</div>
           <div class="qsub">${qBar(it.det.pct || 0, it.statusKey === 'closed')}<span>${it.statusKey === 'closed' ? '✓ ปิดงาน' : (it.det.pct || 0) + '%'}</span>${it.val.owner ? `<span class="muted">· ${esc(it.val.owner)}</span>` : ''}</div></div>
-        <div class="qqty"><b class="num">${fmtN(qQty(it, wk))}</b>${qDelta(it, wk)}</div></div>`).join('') || '<div class="empty" style="padding:14px 6px">ยังไม่มีข้อมูลสัปดาห์นี้ — กด “วางข้อมูลจาก QC Report”</div>'}
+        <div class="qqty"><b class="num">${fmtN(qQty(it, wk))}</b>${qDelta(it, wk)}</div></div>`).join('') || '<div class="empty" style="padding:14px 6px">ยังไม่มีข้อมูลรอบนี้ — กด “วางข้อมูลจาก QC Report”</div>'}
       ${x.ranked.length > L.topN ? `<div class="qmore" data-qline="${esc(x.ln)}">+ อีก ${x.ranked.length - L.topN} รายการ</div>` : ''}
-      ${x.carry.length ? `<div class="qcarry">เรื่องค้างที่ไม่พบสัปดาห์นี้ ${x.carry.length} เรื่อง: ${x.carry.slice(0, 3).map(it => `<a class="plink" data-qv="${L.view.indexOf(it)}">${esc(it.val.defect)} (${it.det.pct || 0}%)</a>`).join(', ')}${x.carry.length > 3 ? ' …' : ''}</div>` : ''}
+      ${x.carry.length ? `<div class="qcarry">เรื่องค้างที่ไม่พบรอบนี้ ${x.carry.length} เรื่อง: ${x.carry.slice(0, 3).map(it => `<a class="plink" data-qv="${L.view.indexOf(it)}">${esc(it.val.defect)} (${it.det.pct || 0}%)</a>`).join(', ')}${x.carry.length > 3 ? ' …' : ''}</div>` : ''}
     </div>`;
   $('qualityApp').innerHTML = `
     <section class="grid mkpis mt">
       <div class="card kpi"><div class="lbl">${SVG.cal}Defect ที่พบ · ${esc(wkLabel(wk))}</div><div class="val num">${fmtN(totNow)}<small>${esc(mainU || '')}</small></div><div class="sub">${thisWk.length} ปัญหา · ${uniq(thisWk.map(x => x.val.line)).length} ไลน์${Object.keys(uNow).length > 1 ? ' · ' + Object.keys(uNow).filter(u => u !== mainU).map(u => fmtN(uNow[u]) + ' ' + esc(u)).join(', ') : ''}</div></div>
-      <div class="card kpi"><div class="lbl">เทียบสัปดาห์ก่อน</div><div class="val num ${totPrev && totNow > totPrev ? 'neg' : totPrev ? 'pos' : ''}">${totPrev ? (totNow <= totPrev ? '▼ ' : '▲ ') + fmtPct(Math.abs(totNow - totPrev) / totPrev * 100, 0) : '–'}</div><div class="sub">สัปดาห์ ${wkNo(pw)}: ${fmtN(totPrev)} ${esc(mainU || '')}</div></div>
+      <div class="card kpi"><div class="lbl">เทียบรอบก่อน</div><div class="val num ${totPrev && totNow > totPrev ? 'neg' : totPrev ? 'pos' : ''}">${totPrev ? (totNow <= totPrev ? '▼ ' : '▲ ') + fmtPct(Math.abs(totNow - totPrev) / totPrev * 100, 0) : '–'}</div><div class="sub">${pw ? esc(perLabel(pw)) + ': ' + fmtN(totPrev) + ' ' + esc(mainU || '') : 'ยังไม่มีรอบก่อนหน้า'}</div></div>
       <div class="card kpi"><div class="lbl">ปัญหาที่ยังไม่ปิด</div><div class="val num">${active.length}</div><div class="bar"><i style="width:${avgPct || 0}%;background:#2e8b3a"></i></div><div class="sub">Progress เฉลี่ย ${avgPct == null ? '–' : avgPct.toFixed(0) + '%'}</div></div>
       <div class="card kpi"><div class="lbl">เลยกำหนดเสร็จ</div><div class="val num ${overdue.length ? 'neg' : ''}">${overdue.length}</div><div class="sub">${overdue.length ? overdue.slice(0, 2).map(x => esc(x.val.line + ' · ' + x.val.defect)).join(', ') : 'ไม่มีเรื่องเลยกำหนด'}</div></div>
-      <div class="card kpi"><div class="lbl">ปิดงานแล้ว</div><div class="val num">${base.filter(it => it.statusKey === 'closed').length}<small>/ ${base.length}</small></div><div class="sub">ปิดในสัปดาห์นี้ ${closedWk} เรื่อง</div></div>
+      <div class="card kpi"><div class="lbl">ปิดงานแล้ว</div><div class="val num">${base.filter(it => it.statusKey === 'closed').length}<small>/ ${base.length}</small></div><div class="sub">ปิดในรอบนี้ ${closedWk} เรื่อง</div></div>
     </section>
-    <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>TOP ${L.topN} Defect รายไลน์ · ${esc(wkLabel(wk))}</h2><p>เรียงตามจำนวนที่พบในสัปดาห์นี้ · ▲▼ เทียบสัปดาห์ก่อน · แถบ = Progress การแก้ไข · คลิกปัญหาเพื่อดูรายละเอียด</p></div></div>
+    <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>TOP ${L.topN} Defect รายไลน์ · ${esc(wkLabel(wk))}</h2><p>เรียงตามจำนวนที่พบในรอบนี้ · ▲▼ เทียบรอบก่อน · แถบ = Progress การแก้ไข · คลิกปัญหาเพื่อดูรายละเอียด</p></div></div>
     <section class="qgrid">${lineList.map(lineCard).join('') || `<div class="card empty" style="padding:40px 20px;grid-column:1/-1"><div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px">ยังไม่มีข้อมูล</div>กด <b>วางข้อมูลจาก QC Report</b> แล้ววางตาราง “ประเภท Defect | จำนวน” ของแต่ละไลน์</div>`}</section>
     <section class="grid g-1-1 mt">
       <div class="card"><div class="card-h"><div><h2>Pareto Defect · ${esc(wkLabel(wk))}</h2><p>รวม${L.group ? 'ไลน์ ' + esc(L.group) : 'ทุกไลน์'} · แท่ง = จำนวน · เส้น = % สะสม</p></div></div>
         <div class="card-b"><div class="chartbox sm" id="bQPareto"><canvas id="cQPareto"></canvas></div></div></div>
-      <div class="card"><div class="card-h"><div><h2>แนวโน้ม 8 สัปดาห์</h2><p>จำนวน Defect ต่อสัปดาห์ แยก TOP 5 ปัญหา — ใช้ดูว่าแก้แล้วลดลงจริงไหม</p></div></div>
+      <div class="card"><div class="card-h"><div><h2>แนวโน้ม 8 รอบล่าสุด</h2><p>จำนวน Defect ต่อรอบ แยก TOP 5 ปัญหา — ใช้ดูว่าแก้แล้วลดลงจริงไหม</p></div></div>
         <div class="card-b"><div class="chartbox sm" id="bQTrend"><canvas id="cQTrend"></canvas></div></div></div>
     </section>
     <div class="card-h" style="padding:24px 2px 12px;align-items:center"><div><h2>ทุกปัญหา${L.group ? ' · ' + esc(L.group) : ''}</h2><p>${L.view.length} เรื่อง · เรียง: เลยกำหนด → ยังไม่ปิด (พบมากสุดก่อน) → ปิดงาน</p></div>${layoutSeg(L)}</div>
@@ -4681,7 +4704,7 @@ function renderQuality() {
 }
 function qCharts(view, wk, mainU) {
   const L = LOGS.quality, CHS = L.chart;
-  // Pareto สัปดาห์นี้ (หน่วยหลัก)
+  // Pareto รอบนี้ (หน่วยหลัก)
   const acc = {};
   view.forEach(it => { const v = qQty(it, wk); if (!v || qUnit(it) !== mainU) return; const k = keyOf(it.val.defect); const x = acc[k] || (acc[k] = { name: it.val.defect, q: 0, lines: [] }); x.q += v; x.lines.push(it.val.line + ' ' + fmtN(v)); });
   const P = Object.values(acc).sort((a, b) => b.q - a.q).slice(0, 15), tot = P.reduce((s, x) => s + x.q, 0);
@@ -4692,16 +4715,16 @@ function qCharts(view, wk, mainU) {
     options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { label: c => c.dataset.yAxisID === 'y1' ? ` % สะสม: ${fmtPct(P[c.dataIndex].cum, 0)}` : [` ${fmtN(P[c.dataIndex].q)} ${mainU}`, ...P[c.dataIndex].lines.map(s => '  ' + s)] } } },
       scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false } },
         y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
-  else if ($('bQPareto')) $('bQPareto').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลสัปดาห์นี้</div>';
-  // แนวโน้ม 8 สัปดาห์ (stacked TOP 5 ของช่วงนี้)
-  const ws = [...Array(8)].map((_, k) => addDays(wk, -7 * (7 - k)));
+  else if ($('bQPareto')) $('bQPareto').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลรอบนี้</div>';
+  // แนวโน้ม 8 รอบล่าสุด (stacked TOP 5)
+  const ws = wk ? perLast(wk, 8) : [];
   const t = {};
   view.forEach(it => { if (qUnit(it) !== mainU) return; ws.forEach(w => { const v = qQty(it, w); if (v) { const k = keyOf(it.val.defect); (t[k] = t[k] || { name: it.val.defect, s: 0, w: {} }); t[k].s += v; t[k].w[w] = (t[k].w[w] || 0) + v; } }); });
   const top = Object.values(t).sort((a, b) => b.s - a.s), T5 = top.slice(0, 5), rest = top.slice(5);
   const PAL = ['#d03b3b', '#ec835a', '#fab219', '#2a78d6', '#6250d6'];
   const ds = T5.map((x, i) => ({ label: x.name, data: ws.map(w => x.w[w] || 0), backgroundColor: PAL[i], borderRadius: 3, maxBarThickness: 40, stack: 's' }));
   if (rest.length) ds.push({ label: 'อื่น ๆ', data: ws.map(w => rest.reduce((s, x) => s + (x.w[w] || 0), 0)), backgroundColor: '#c3c2b7', borderRadius: 3, maxBarThickness: 40, stack: 's' });
-  if (ds.length) mkChart(CHS, 'cQTrend', { type: 'bar', data: { labels: ws.map(w => 'W' + wkNo(w)), datasets: ds },
+  if (ds.length) mkChart(CHS, 'cQTrend', { type: 'bar', data: { labels: ws.map(w => fmtRange(w, perTo(w)).replace(/ \d\d$/, '')), datasets: ds },
     options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { ...tooltipBase, mode: 'index', intersect: false, callbacks: { title: it => wkLabel(ws[it[0].dataIndex]), label: c => c.raw ? ` ${c.dataset.label}: ${fmtN(c.raw)} ${mainU}` : null } } },
       scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: gridC }, border: { display: false } } } } });
   else if ($('bQTrend')) $('bQTrend').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลย้อนหลัง</div>';
@@ -4711,7 +4734,7 @@ function qCard(it, idx) {
   const meta = [
     v.owner && `<span title="ผู้รับผิดชอบ">${SVG.user}${esc(v.owner)}</span>`,
     it.det.due && `<span class="${ov ? 'due-late' : ''}" title="กำหนดเสร็จ">${SVG.clock}กำหนด ${esc(thDate(it.det.due))}</span>`,
-    it.iso && `<span title="พบครั้งแรก">${SVG.cal}พบครั้งแรก W${wkNo(it.iso)}</span>`
+    it.iso && `<span title="พบครั้งแรก">${SVG.cal}พบครั้งแรก ${esc(thDate(it.iso))}</span>`
   ].filter(Boolean);
   const steps = { open: 0, progress: 1, closed: 2 }[it.statusKey];
   return `<article class="icard st-${ov ? 'open' : it.statusKey}">
@@ -4720,7 +4743,7 @@ function qCard(it, idx) {
       <div class="ic-head"><span class="ic-id">${esc(itemId(d, it))}</span>${ov ? '<span class="badge s-critical"><i>!</i>เลยกำหนด</span>' : sBadge(it, 'quality')}</div>
       <h3 class="ic-title tlink" data-view="${idx}" title="คลิกเพื่อดูรายละเอียด">${esc(v.defect)}</h3>
       <div class="ic-mach">${SVG.line}${esc([v.line, v.product].filter(Boolean).join(' · '))}</div>
-      <div class="qcardstat"><div><small>สัปดาห์นี้</small><b class="num">${q == null ? '–' : fmtN(q)}</b> <small>${esc(qUnit(it))}</small> ${q != null ? qDelta(it, wk) : ''}</div>${qSpark(it, wk)}</div>
+      <div class="qcardstat"><div><small>รอบนี้</small><b class="num">${q == null ? '–' : fmtN(q)}</b> <small>${esc(qUnit(it))}</small> ${q != null ? qDelta(it, wk) : ''}</div>${qSpark(it, wk)}</div>
       <div class="qcardprog">${qBar(it.det.pct || 0, it.statusKey === 'closed')}<b>${it.statusKey === 'closed' ? 'ปิดงาน' : (it.det.pct || 0) + '%'}</b></div>
       <div class="ic-blocks">${v.solution ? `<div class="ic-block fix"><h4>${SVG.wrench}การแก้ไข / แผน</h4><p class="clamp">${esc(v.solution)}</p></div>` : '<p class="muted" style="margin:8px 0 0;font-size:12.5px">ยังไม่ได้ระบุการแก้ไข</p>'}</div>
     </div>
@@ -4736,88 +4759,149 @@ function onQualityClick(e) {
   const ql = e.target.closest('[data-qline]'); if (ql) { L.group = L.group === ql.dataset.qline ? '' : ql.dataset.qline; rerender('quality'); return; }
 }
 
-/* ---------- วางข้อมูลจาก QC Report ---------- */
-function qParse(text) {
-  const out = {}, order = [];
-  String(text || '').split(/\r?\n/).forEach(line => {
-    if (!line.trim()) return;
-    let cells = line.split('\t'); if (cells.length < 2) cells = line.trim().split(/\s{2,}/);
-    if (cells.length < 2) { const m = line.trim().match(/^(.*\S)\s+([\d,]+(?:\.\d+)?)$/); cells = m ? [m[1], m[2]] : [line]; }
-    cells = cells.map(c => c.trim());
-    const isNum = c => /^-?[\d,]+(\.\d+)?$/.test(c) && c !== '';
-    const ni = cells.findIndex((c, i) => isNum(c) && cells.slice(0, i).some(x => x && !isNum(x)));
-    if (ni < 0) return;   // หัวตาราง / แถวที่ไม่มีตัวเลข
-    let name = ''; for (let i = ni - 1; i >= 0; i--) if (cells[i] && !isNum(cells[i])) { name = cells[i]; break; }
-    const qty = Number(cells[ni].replace(/,/g, ''));
-    if (!name || !isFinite(qty) || qty < 0) return;
-    if (/^(รวม|total|sum)$/i.test(name)) return;
-    const k = keyOf(name);
-    if (!out[k]) { out[k] = { name, qty: 0 }; order.push(k); }
-    out[k].qty += qty;
+/* ---------- วางข้อมูลจาก QC Report (วางทีเดียวได้ทุกไลน์) ----------
+   รองรับ 3 รูปแบบ:
+   ก) แถวละรายการ มีคอลัมน์ไลน์:   ไลน์ | Defect | จำนวน
+   ข) ตารางไขว้ (Pivot):           (หัว) | L3 | L4 | …   แต่ละแถว = Defect | จำนวนของแต่ละไลน์
+   ค) ไม่มีคอลัมน์ไลน์:              Defect | จำนวน   → ใช้ไลน์ที่เลือกในช่อง “ไลน์” */
+const qIsNum = c => /^-?[\d,]+(\.\d+)?$/.test(String(c).trim()) && String(c).trim() !== '';
+const qNum = c => Number(String(c).replace(/,/g, ''));
+const qSkipName = n => /^(รวม|รวมทั้งหมด|total|grand total|sum|ทั้งหมด)$/i.test(String(n).trim());
+function qParse(text, defLine) {
+  const rows = String(text || '').split(/\r?\n/).filter(l => l.trim()).map(l => {
+    let c = l.split('\t'); if (c.length < 2) c = l.trim().split(/\s{2,}/);
+    if (c.length < 2) { const m = l.trim().match(/^(.*\S)\s+([\d,]+(?:\.\d+)?)$/); c = m ? [m[1], m[2]] : [l]; }
+    return c.map(x => x.trim());
   });
-  return order.map(k => out[k]).sort((a, b) => b.qty - a.qty);
+  const out = [], push = (line, name, qty) => { if (!name || qSkipName(name) || !isFinite(qty) || qty < 0) return; out.push({ line: String(line || '').trim(), name, qty }); };
+  // ข) Pivot: หัวตารางมีชื่อไลน์ ≥ 2 คอลัมน์ และแถวข้อมูลมีตัวเลขหลายช่อง
+  const hi = rows.findIndex(r => r.slice(1).filter(x => x && !qIsNum(x)).length >= 2);
+  const dataRows = hi >= 0 ? rows.slice(hi + 1) : [];
+  if (hi >= 0 && dataRows.length && dataRows.filter(r => r.slice(1).filter(qIsNum).length >= 2).length >= Math.ceil(dataRows.length / 2)) {
+    const head = rows[hi];
+    dataRows.forEach(r => {
+      const name = r[0]; if (!name || qIsNum(name)) return;
+      head.forEach((ln, j) => { if (j === 0 || !ln || qSkipName(ln)) return; if (qIsNum(r[j] || '')) { const v = qNum(r[j]); if (v > 0) push(ln, name, v); } });
+    });
+    return { mode: 'pivot', rows: qMerge(out) };
+  }
+  // ก) / ค) แถวละรายการ
+  let hasLine = false;
+  rows.forEach(c => {
+    const ni = c.findIndex((x, i) => qIsNum(x) && c.slice(0, i).some(y => y && !qIsNum(y)));
+    if (ni < 0) return;
+    const txt = c.slice(0, ni).filter(y => y && !qIsNum(y));
+    const name = txt[txt.length - 1];
+    const line = txt.length >= 2 ? txt[txt.length - 2] : '';
+    if (line) hasLine = true;
+    push(line || defLine, name, qNum(c[ni]));
+  });
+  return { mode: hasLine ? 'long' : 'single', rows: qMerge(out) };
+}
+function qMerge(list) {
+  const m = new Map();
+  list.forEach(r => { const k = keyOf(r.line) + '|' + keyOf(r.name); const x = m.get(k); if (x) x.qty += r.qty; else m.set(k, { ...r }); });
+  return [...m.values()];
 }
 function qPaste() {
   const L = LOGS.quality, d = L.data; if (!d) return;
-  const lines = uniq(d.items.map(it => it.val.line).concat(APP.boot.sheets.map(s => s.name)));
+  const lines = uniq(d.items.map(it => it.val.line));
+  qBuildPeriods();
+  const lastK = QP.list[QP.list.length - 1];
+  const defFrom = lastK ? addDays(perTo(lastK), 1) : wkStart(APP.boot.today);   // ต่อจากรอบล่าสุด
+  const defTo = addDays(defFrom, 6);
   openModal('วางข้อมูล Defect จาก QC Report', `
     <div class="fgrid">
-      <div class="fld half"><label for="qpWeek">สัปดาห์ (เลือกวันไหนก็ได้ในสัปดาห์)</label><input id="qpWeek" class="inp" type="date" value="${esc(L.week)}"><small class="muted" id="qpWkL"></small></div>
-      <div class="fld half"><label for="qpLine">ไลน์ *</label><input id="qpLine" class="inp" list="dl_qpl" maxlength="300" value="${esc(L.group || '')}" autocomplete="off">${dlist('dl_qpl', lines)}</div>
+      <div class="fld half"><label>ช่วงวันที่ของข้อมูล (ตรงกับที่กรองใน QC Report) *</label><div class="qprange"><input id="qpFrom" class="inp" type="date" value="${esc(defFrom)}"><span>ถึง</span><input id="qpTo" class="inp" type="date" value="${esc(defTo)}"></div><small class="muted" id="qpWkL"></small></div>
       <div class="fld half"><label for="qpUnit">หน่วยนับ</label><input id="qpUnit" class="inp" list="dl_qpu" maxlength="40" value="ครั้ง">${dlist('dl_qpu', uniq(['ครั้ง', 'ชิ้น', 'ซอง', 'kg'].concat(d.items.map(it => it.det.unit))))}</div>
-      <div class="fld half"><label for="qpTop">สร้างปัญหาใหม่ให้อัตโนมัติ</label><select id="qpTop" class="inp"><option value="3">เฉพาะ TOP 3</option><option value="5">เฉพาะ TOP 5</option><option value="10">เฉพาะ TOP 10</option><option value="999">ทุกรายการ</option></select></div>
-      <div class="fld"><label for="qpText">วางข้อมูล (คลุม 2 คอลัมน์ “ประเภท Defect | จำนวน” จาก QC Report แล้ว Ctrl + V)</label><textarea id="qpText" class="inp" rows="6" placeholder="ซีลไม่สนิท&#9;12&#10;วันที่พิมพ์เลือน&#9;8&#10;Barcode ผิด&#9;3"></textarea></div>
+      <div class="fld half"><label for="qpTop">สร้างปัญหาใหม่ให้อัตโนมัติ (ต่อไลน์)</label><select id="qpTop" class="inp"><option value="3">เฉพาะ TOP 3</option><option value="5">เฉพาะ TOP 5</option><option value="10">เฉพาะ TOP 10</option><option value="999">ทุกรายการ</option></select></div>
+      <div class="fld half" id="qpLineW"><label for="qpLine">ไลน์ <span class="muted">(ใช้เมื่อข้อมูลที่วางไม่มีชื่อไลน์)</span></label><input id="qpLine" class="inp" list="dl_qpl" maxlength="300" value="${esc(L.group || '')}" autocomplete="off">${dlist('dl_qpl', lines)}</div>
+      <div class="fld"><label for="qpText">วางข้อมูลจาก QC Report (คลุมตารางแล้ว Ctrl + V — วางได้ทีเดียวทุกไลน์)</label><textarea id="qpText" class="inp" rows="7" placeholder="แบบที่ 1 — ไลน์ | Defect | จำนวน&#10;Line 3&#9;ซีลไม่สนิท&#9;12&#10;Line 4&#9;น้ำหนักขาด&#9;8&#10;&#10;แบบที่ 2 — ตารางไขว้ (หัวตาราง = ชื่อไลน์)&#10;Defect&#9;Line 3&#9;Line 4&#10;ซีลไม่สนิท&#9;12&#9;3"></textarea></div>
     </div>
-    <div id="qpPrev"></div>
-    <p class="hint">ปัญหาที่ชื่อตรงกับเรื่องเดิมของไลน์นี้ → อัปเดตจำนวนสัปดาห์นี้ (Progress เดิมยังอยู่) · วางซ้ำสัปดาห์เดิม = แทนที่ข้อมูลสัปดาห์นั้นของไลน์นี้ทั้งชุด</p>
+    <div id="qpMode" class="hint"></div><div id="qpPrev"></div>
+    <p class="hint">ไลน์ + ชื่อ Defect ที่ตรงกับเรื่องเดิม → อัปเดตจำนวนของรอบนี้ (Progress เดิมยังอยู่) · วางซ้ำ / ช่วงวันที่ทับซ้อนรอบเดิม = แทนที่ข้อมูลรอบเดิมของไลน์ที่อยู่ในข้อมูลที่วาง · แถว “รวม/Total” ข้ามให้อัตโนมัติ</p>
     <div class="ferr" id="qpErr"></div>`,
     `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="qpSave">${SVG.save}บันทึก</button>`, true);
-  let rows = [];
+  let rows = [], mode = '';
+  const over = new Map();   // ติ๊กสร้างเอง: key → true/false
   const prev = () => {
-    const wk = $('qpWeek').value ? wkStart($('qpWeek').value) : '';
-    $('qpWkL').textContent = wk ? wkLabel(wk) : '';
-    const ln = $('qpLine').value.trim(), top = Number($('qpTop').value);
-    const keep = new Map(rows.map(r => [keyOf(r.name), r.create]));
-    rows = qParse($('qpText').value).map((r, i) => {
-      const ex = d.items.filter(it => keyOf(it.val.line) === keyOf(ln) && keyOf(it.val.defect) === keyOf(r.name)).sort((a, b) => (a.statusKey === 'closed') - (b.statusKey === 'closed') || b.row - a.row)[0];
-      const k = keyOf(r.name);
-      return { ...r, rank: i + 1, ex, create: keep.has(k) && !ex ? keep.get(k) : !ex && i < top };
+    const f = $('qpFrom').value, t = $('qpTo').value;
+    const okR = f && t && t >= f;
+    const ovl = okR ? QP.list.filter(k => k <= t && perTo(k) >= f) : [];
+    const same = ovl.length === 1 && ovl[0] === f && perTo(ovl[0]) === t;
+    $('qpWkL').innerHTML = !f || !t ? '' : !okR ? '<span class="neg">วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม</span>'
+      : `${daysBetween(f, t) + 1} วัน${same ? ` · <b style="color:#2a78d6">ตรงกับรอบเดิม → แทนที่ข้อมูลรอบนี้ของไลน์ที่วาง</b>`
+        : ovl.length ? `<div class="qpwarn"><b>⚠ ช่วงวันที่ทับซ้อนรอบเดิม แต่ไม่ตรงกัน:</b> ${ovl.map(k => esc(fmtRange(k, perTo(k)))).join(', ')} — ไลน์อื่นจะยังอยู่ในรอบเดิม ทำให้รอบแยกเป็น 2 ชุด
+            ${ovl.map(k => `<button type="button" class="btn" data-userange="${k}">ใช้ช่วง ${esc(fmtRange(k, perTo(k)))} เดิม</button>`).join(' ')}</div>` : ''}`;
+    const top = Number($('qpTop').value), defLine = $('qpLine').value.trim();
+    const P = qParse($('qpText').value, defLine); mode = P.mode;
+    $('qpLineW').classList.toggle('dim', mode === 'pivot' || mode === 'long');
+    $('qpMode').innerHTML = !P.rows.length ? '' : mode === 'pivot' ? '✓ อ่านเป็น<b>ตารางไขว้</b> (หัวตาราง = ชื่อไลน์)' : mode === 'long' ? '✓ อ่านชื่อไลน์จาก<b>คอลัมน์ไลน์</b>ในข้อมูลที่วาง' : 'ข้อมูลไม่มีชื่อไลน์ — ใช้ไลน์จากช่อง “ไลน์” ด้านบน';
+    const byLine = new Map();
+    P.rows.forEach(r => { const k = r.line; if (!byLine.has(k)) byLine.set(k, []); byLine.get(k).push(r); });
+    rows = [];
+    [...byLine.entries()].sort((a, b) => b[1].reduce((s, x) => s + x.qty, 0) - a[1].reduce((s, x) => s + x.qty, 0)).forEach(([ln, list]) => {
+      list.sort((a, b) => b.qty - a.qty).forEach((r, i) => {
+        const ex = d.items.filter(it => keyOf(it.val.line) === keyOf(ln) && keyOf(it.val.defect) === keyOf(r.name)).sort((a, b) => (a.statusKey === 'closed') - (b.statusKey === 'closed') || b.row - a.row)[0];
+        const k = keyOf(ln) + '|' + keyOf(r.name);
+        rows.push({ ...r, rank: i + 1, ex, k, create: !ex && (over.has(k) ? over.get(k) : i < top) });
+      });
     });
-    if (!rows.length) { $('qpPrev').innerHTML = $('qpText').value.trim() ? '<div class="ferr">อ่านข้อมูลไม่ได้ — ต้องมีชื่อ Defect และจำนวนในแถวเดียวกัน (คั่นด้วย Tab)</div>' : ''; return; }
-    const tot = rows.reduce((s, r) => s + r.qty, 0);
-    $('qpPrev').innerHTML = `<div class="tbl-wrap"><table class="ttbl qptbl"><thead><tr><th>อันดับ</th><th class="l">ประเภท Defect</th><th>จำนวน</th><th>%</th><th class="l">จะบันทึกเป็น</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.ex || r.create ? '' : 'skip'}">
-      <td class="num"><span class="qrank r${r.rank}">${r.rank}</span></td><td class="l"><b>${esc(r.name)}</b></td><td class="num">${fmtN(r.qty)}</td><td class="num muted">${fmtPct(tot ? r.qty / tot * 100 : 0, 0)}</td>
-      <td class="l">${r.ex ? `อัปเดตเรื่องเดิม <b>${esc(itemId(d, r.ex))}</b> ${r.ex.statusKey === 'closed' ? '<span class="badge s-critical"><i>!</i>ปิดไปแล้ว แต่พบอีก</span>' : `<span class="muted">(${r.ex.det.pct || 0}%)</span>`}`
-        : `<label class="qpchk"><input type="checkbox" data-qc="${i}" ${r.create ? 'checked' : ''}> สร้างปัญหาใหม่</label>${r.create ? '' : ' <span class="muted">— ไม่บันทึก</span>'}`}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td></td><td class="l">รวม ${rows.length} ประเภท</td><td class="num"><b>${fmtN(tot)}</b></td><td></td><td class="l muted">อัปเดต ${rows.filter(r => r.ex).length} · สร้างใหม่ ${rows.filter(r => !r.ex && r.create).length} · ไม่บันทึก ${rows.filter(r => !r.ex && !r.create).length}</td></tr></tfoot></table></div>`;
+    if (!rows.length) { $('qpPrev').innerHTML = $('qpText').value.trim() ? '<div class="ferr">อ่านข้อมูลไม่ได้ — ต้องมีชื่อ Defect และจำนวน (คั่นด้วย Tab)</div>' : ''; return; }
+    const noLine = rows.some(r => !r.line);
+    let html = '', curLine = null;
+    rows.forEach((r, i) => {
+      if (r.line !== curLine) {
+        curLine = r.line;
+        const L2 = rows.filter(x => x.line === r.line), t = L2.reduce((s, x) => s + x.qty, 0);
+        html += `<tr class="qpgrp"><td colspan="5"><b>${r.line ? esc(r.line) : '<span class="neg">ยังไม่ระบุไลน์</span>'}</b> <span class="muted">· ${L2.length} ประเภท · รวม ${fmtN(t)}${r.line && !lines.some(x => keyOf(x) === keyOf(r.line)) ? ' · <b style="color:#2a78d6">ไลน์ใหม่</b>' : ''}</span></td></tr>`;
+      }
+      const t = rows.filter(x => x.line === r.line).reduce((s, x) => s + x.qty, 0);
+      html += `<tr class="${r.ex || r.create ? '' : 'skip'}"><td class="num"><span class="qrank r${r.rank}">${r.rank}</span></td><td class="l"><b>${esc(r.name)}</b></td><td class="num">${fmtN(r.qty)}</td><td class="num muted">${fmtPct(t ? r.qty / t * 100 : 0, 0)}</td>
+        <td class="l">${r.ex ? `อัปเดตเรื่องเดิม <b>${esc(itemId(d, r.ex))}</b> ${r.ex.statusKey === 'closed' ? '<span class="badge s-critical"><i>!</i>ปิดไปแล้ว แต่พบอีก</span>' : `<span class="muted">(${r.ex.det.pct || 0}%)</span>`}`
+          : `<label class="qpchk"><input type="checkbox" data-qc="${i}" ${r.create ? 'checked' : ''}> สร้างปัญหาใหม่</label>${r.create ? '' : ' <span class="muted">— ไม่บันทึก</span>'}`}</td></tr>`;
+    });
+    $('qpPrev').innerHTML = `${noLine ? '<div class="ferr">มีรายการที่ยังไม่รู้ไลน์ — ระบุในช่อง “ไลน์” ด้านบน</div>' : ''}<div class="tbl-wrap" style="max-height:46vh"><table class="ttbl qptbl"><thead><tr><th>อันดับ</th><th class="l">ประเภท Defect</th><th>จำนวน</th><th>%</th><th class="l">จะบันทึกเป็น</th></tr></thead><tbody>${html}</tbody>
+      <tfoot><tr><td></td><td class="l">${new Set(rows.map(r => r.line)).size} ไลน์ · ${rows.length} รายการ</td><td class="num"><b>${fmtN(rows.reduce((s, r) => s + r.qty, 0))}</b></td><td></td><td class="l muted">อัปเดต ${rows.filter(r => r.ex).length} · สร้างใหม่ ${rows.filter(r => !r.ex && r.create).length} · ไม่บันทึก ${rows.filter(r => !r.ex && !r.create).length}</td></tr></tfoot></table></div>`;
   };
-  $('qpText').oninput = prev; $('qpLine').oninput = prev; $('qpTop').onchange = () => { rows = []; prev(); }; $('qpWeek').onchange = prev;
-  $('qpPrev').onchange = e => { const c = e.target.closest('[data-qc]'); if (c) { rows[Number(c.dataset.qc)].create = c.checked; prev(); } };
+  $('qpText').oninput = prev; $('qpLine').oninput = prev; $('qpTop').onchange = () => { over.clear(); prev(); }; $('qpFrom').onchange = () => { if ($('qpFrom').value && (!$('qpTo').value || $('qpTo').value < $('qpFrom').value)) $('qpTo').value = addDays($('qpFrom').value, 6); prev(); }; $('qpTo').onchange = prev;
+  $('qpWkL').onclick = e => { const b = e.target.closest('[data-userange]'); if (b) { $('qpFrom').value = b.dataset.userange; $('qpTo').value = perTo(b.dataset.userange); prev(); } };
+  $('qpPrev').onchange = e => { const c = e.target.closest('[data-qc]'); if (c) { over.set(rows[Number(c.dataset.qc)].k, c.checked); prev(); } };
   prev(); setTimeout(() => $('qpText').focus(), 60);
   $('qpSave').onclick = async () => {
-    const wk = $('qpWeek').value ? wkStart($('qpWeek').value) : '', ln = $('qpLine').value.trim(), unit = $('qpUnit').value.trim();
+    const from = $('qpFrom').value, to = $('qpTo').value, unit = $('qpUnit').value.trim();
     const errs = [];
-    if (!wk) errs.push('กรุณาเลือกสัปดาห์'); if (!ln) errs.push('กรุณาระบุไลน์'); if (!rows.length) errs.push('ยังไม่มีข้อมูลที่อ่านได้');
+    if (!from || !to) errs.push('กรุณาเลือกช่วงวันที่');
+    else if (to < from) errs.push('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม');
+    else if (daysBetween(from, to) > 92) errs.push('ช่วงวันที่ยาวเกิน 93 วัน');
+    if (!rows.length) errs.push('ยังไม่มีข้อมูลที่อ่านได้');
+    if (rows.some(r => !r.line)) errs.push('มีรายการที่ยังไม่รู้ไลน์ — ระบุในช่อง “ไลน์”');
     $('qpErr').textContent = errs.join(' · '); if (errs.length) return;
     if (!await ensureAuth()) return;
-    const payload = { week: wk, line: ln, unit, rows: rows.map(r => ({ name: r.name, qty: r.qty, create: !!r.create })) };
+    const groups = [...new Set(rows.map(r => r.line))].map(ln => ({ from, to, line: ln, unit, rows: rows.filter(r => r.line === ln).map(r => ({ name: r.name, qty: r.qty, create: !!r.create })) }));
     closeModal();
-    bgSave(`Defect ${ln} ${wkLabel(wk)}`, () => writeCall('saveQualityWeek', payload))
-      .then(r => { toast(`บันทึก ${ln} · ${wkLabel(wk)} — อัปเดต ${r.updated} · สร้างใหม่ ${r.added}`); L.week = wk; applyLogData('quality', r); },
-        e => toastAction('บันทึกไม่สำเร็จ: ' + errMsg(e), 'ลองอีกครั้ง', () => qPaste()));
+    const lbl = perLabel(from, to);
+    bgSave(`Defect ${groups.length} ไลน์ · ${lbl}`, async () => {
+      let added = 0, updated = 0, last = null;
+      for (let i = 0; i < groups.length; i++) { last = await writeCall('saveQualityWeek', { ...groups[i], noData: i < groups.length - 1 }); added += last.added; updated += last.updated; }   // ทีละไลน์ (แต่ละไลน์แทนที่ข้อมูลสัปดาห์นั้นของตัวเอง)
+      return { ...last, added, updated };
+    }).then(r => { toast(`บันทึก ${groups.length} ไลน์ · ${lbl} — อัปเดต ${r.updated} · สร้างใหม่ ${r.added}`); L.week = from; applyLogData('quality', r); },
+      e => toastAction('บันทึกไม่สำเร็จ: ' + errMsg(e) + ' (ไลน์ที่บันทึกก่อนหน้าบันทึกไปแล้ว)', 'ลองอีกครั้ง', () => qPaste()));
   };
 }
 
 /* ---------- ฟอร์มปัญหา (อัปเดต Progress / การแก้ไข / รูปก่อน-หลัง) ---------- */
 const QF = { weeks: {} };
 function qForm(it, preset, draft) {
-  const L = LOGS.quality, d = L.data, wk = L.week || wkStart(APP.boot.today);
+  const L = LOGS.quality, d = L.data;
+  qBuildPeriods();
+  const wk = L.week || '';   // รอบที่เลือกอยู่ (ไว้บันทึกความคืบหน้าของรอบนี้)
   F.key = 'quality'; F.item = it;
   const v = draft ? draft.values : it ? it.val : (preset || {});
   const det = draft ? draft.details : it ? it.det : { unit: 'ครั้ง', pct: 0, weeks: {}, nBefore: 0, due: '' };
   F.photos = draft ? draft.photos : it ? it.photos.map((id, i) => ({ id, after: i >= (det.nBefore || 0) })) : [];
   QF.weeks = JSON.parse(JSON.stringify(det.weeks || {}));
-  if (!QF.weeks[wk]) QF.weeks[wk] = {};
+  if (wk && !QF.weeks[wk]) QF.weeks[wk] = { to: perTo(wk) };
   const lines = uniq(d.items.map(x => x.val.line).concat(APP.boot.sheets.map(s => s.name)));
   const people = uniq(d.items.flatMap(x => [x.val.owner, x.val.reporter]));
   const status = v.status || 'เปิด';
@@ -4829,15 +4913,16 @@ function qForm(it, preset, draft) {
       ${inp('product', 'สินค้าที่พบ', v.product, uniq(APP.boot.products.map(p => p.name)))}
       <div class="fld half"><label for="qf_unit">หน่วยนับ</label><input id="qf_unit" class="inp" list="dl_qfu" maxlength="40" value="${esc(det.unit || '')}">${dlist('dl_qfu', ['ครั้ง', 'ชิ้น', 'ซอง', 'kg'])}</div>
       ${inp('owner', 'ผู้รับผิดชอบ', v.owner, people)}${inp('reporter', 'ผู้บันทึก', v.reporter, people)}
-      <div class="fld half"><label for="lf_date">พบครั้งแรก</label><input id="lf_date" class="inp" type="date" value="${esc(v.date || wk)}"></div>
+      <div class="fld half"><label for="lf_date">พบครั้งแรก</label><input id="lf_date" class="inp" type="date" value="${esc(v.date || wk || APP.boot.today)}"></div>
     </div></div>
-    <div class="tsec"><h4>2 · จำนวนที่พบรายสัปดาห์ <span class="muted">(จากการวางข้อมูล QC Report — แก้ได้)</span></h4><div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">สัปดาห์</th><th style="width:130px">จำนวน</th><th style="width:90px">Progress</th><th class="l">บันทึกความคืบหน้า</th></tr></thead><tbody id="qfWeeks"></tbody></table></div></div>
+    <div class="tsec"><h4>2 · จำนวนที่พบแต่ละรอบ <span class="muted">(จากการวางข้อมูล QC Report — แก้ได้)</span></h4><div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">รอบ (ช่วงวันที่)</th><th style="width:130px">จำนวน</th><th style="width:90px">Progress</th><th class="l">บันทึกความคืบหน้า</th></tr></thead><tbody id="qfWeeks"></tbody></table></div>
+      <div class="qprange" style="margin-top:8px;flex-wrap:wrap"><span class="muted" style="font-size:12px">เพิ่มรอบ:</span><input id="qf_nf" class="inp" type="date" style="width:150px"><span>ถึง</span><input id="qf_nt" class="inp" type="date" style="width:150px"><input id="qf_nq" class="inp" type="number" min="0" step="any" placeholder="จำนวน" style="width:110px"><button type="button" class="btn" id="qf_nadd">${SVG.plus}เพิ่ม</button></div></div>
     <div class="tsec"><h4>3 · การแก้ไข &amp; Progress</h4><div class="fgrid">
       ${ta('cause', 'สาเหตุ', v.cause)}${ta('solution', 'การแก้ไข / แผนดำเนินการ', v.solution)}
       <div class="fld half"><label for="qf_due">กำหนดเสร็จ</label><input id="qf_due" class="inp" type="date" value="${esc(det.due || '')}"></div>
       <div class="fld half"><label for="lf_status">สถานะ</label><select id="lf_status" class="inp">${d.statuses.concat(d.statuses.indexOf(status) < 0 ? [status] : []).map(o => `<option ${o === status ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
       <div class="fld"><label for="qf_pct">Progress การแก้ไข</label><div class="tone"><input type="range" id="qf_pct" min="0" max="100" step="5" value="${det.pct || 0}"><b id="qf_pctV" style="min-width:48px">${det.pct || 0}%</b></div></div>
-      <div class="fld"><label for="qf_note">ความคืบหน้าสัปดาห์นี้ <span class="muted">(${esc(wkLabel(wk))})</span></label><textarea id="qf_note" class="inp" rows="2" maxlength="1000" placeholder="เช่น เปลี่ยนเทฟลอนซีลแล้ว รอดูผล 1 สัปดาห์">${esc((QF.weeks[wk] || {}).note || '')}</textarea></div>
+      <div class="fld"><label for="qf_note">ความคืบหน้ารอบนี้ <span class="muted">(${esc(wk ? perLabel(wk) : 'ยังไม่มีรอบ — บันทึกเฉพาะ Progress รวม')})</span></label><textarea id="qf_note" class="inp" rows="2" maxlength="1000" placeholder="เช่น เปลี่ยนเทฟลอนซีลแล้ว รอดูผล 1 สัปดาห์">${esc((QF.weeks[wk] || {}).note || '')}</textarea></div>
     </div></div>
     <div class="tsec"><h4>4 · รูปภาพ <span class="muted" id="lfPicN"></span></h4>
       <div class="qpics"><div><b class="qph">ก่อนแก้ / ปัญหาที่พบ</b><div class="pgrid" id="qPicsB"></div><div class="picbtns"><label class="btn">${SVG.camera}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick data-after="0"></label><label class="btn">${SVG.image}เลือกรูป<input type="file" accept="image/*" multiple hidden data-pick data-after="0"></label></div></div>
@@ -4847,8 +4932,15 @@ function qForm(it, preset, draft) {
     `${it ? `<button class="btn danger-o" id="lfDel">${SVG.trash}ลบ</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="lfSave">${SVG.save}บันทึก</button>`, true);
   const drawWeeks = () => {
     const ks = Object.keys(QF.weeks).sort().reverse();
-    $('qfWeeks').innerHTML = ks.map(w => { const x = QF.weeks[w] || {}; return `<tr class="${w === wk ? 'cur' : ''}"><td class="l">${esc(wkLabel(w))}${w === wk ? ' <span class="badge s-info"><i>•</i>สัปดาห์ที่เลือก</span>' : ''}</td>
-      <td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-qw="${w}" value="${x.qty == null ? '' : x.qty}"></td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l muted" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('');
+    $('qfWeeks').innerHTML = (ks.map(w => { const x = QF.weeks[w] || {}; return `<tr class="${w === wk ? 'cur' : ''}"><td class="l">${esc(perLabel(w, x.to))}${w === wk ? ' <span class="badge s-info"><i>•</i>รอบที่เลือก</span>' : ''}</td>
+      <td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-qw="${w}" value="${x.qty == null ? '' : x.qty}"></td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l muted" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('')) || '<tr><td colspan="4" class="empty" style="padding:12px">ยังไม่มีข้อมูล — วางข้อมูลจาก QC Report หรือเพิ่มรอบด้านล่าง</td></tr>';
+  };
+  $('qf_nf').onchange = () => { if ($('qf_nf').value && !$('qf_nt').value) $('qf_nt').value = addDays($('qf_nf').value, 6); };
+  $('qf_nadd').onclick = () => {
+    const f = $('qf_nf').value, t = $('qf_nt').value, q = $('qf_nq').value;
+    if (!f || !t || t < f) { toast('เลือกช่วงวันที่ให้ถูกต้อง', 'err'); return; }
+    QF.weeks[f] = Object.assign({}, QF.weeks[f], { to: t }, q === '' ? {} : { qty: Number(q) });
+    $('qf_nf').value = $('qf_nt').value = $('qf_nq').value = ''; drawWeeks();
   };
   drawWeeks();
   $('qfWeeks').oninput = e => { const x = e.target.closest('[data-qw]'); if (x) { const w = x.dataset.qw; QF.weeks[w] = QF.weeks[w] || {}; QF.weeks[w].qty = x.value === '' ? null : Number(x.value); } };
@@ -4879,12 +4971,14 @@ function renderQPics() {
 }
 /** อ่านค่าเพิ่มเติมจากฟอร์ม (details) · เรียงรูป: ก่อนแก้ → หลังแก้ */
 function qCollect() {
-  const wk = LOGS.quality.week || wkStart(APP.boot.today);
+  const wk = LOGS.quality.week || '';
   const pct = Number($('qf_pct').value) || 0, note = $('qf_note').value.trim();
   const weeks = JSON.parse(JSON.stringify(QF.weeks));
-  weeks[wk] = Object.assign({}, weeks[wk], { pct });
-  if (note) weeks[wk].note = note; else delete weeks[wk].note;
-  Object.keys(weeks).forEach(w => { const x = weeks[w]; if (x.qty == null || x.qty === '' || !isFinite(x.qty)) delete x.qty; if (!Object.keys(x).length) delete weeks[w]; });
+  if (wk) {   // บันทึก Progress / ความคืบหน้า ณ รอบที่เลือก
+    weeks[wk] = Object.assign({ to: perTo(wk) }, weeks[wk], { pct });
+    if (note) weeks[wk].note = note; else delete weeks[wk].note;
+  }
+  Object.keys(weeks).forEach(w => { const x = weeks[w]; if (x.qty == null || x.qty === '' || !isFinite(x.qty)) delete x.qty; if (Object.keys(x).filter(k => k !== 'to').length === 0) delete weeks[w]; });
   const before = F.photos.filter(p => !p.after), after = F.photos.filter(p => p.after);
   F.photos = before.concat(after);
   return { unit: $('qf_unit').value.trim(), due: $('qf_due').value, pct, nBefore: before.length, weeks };
@@ -4904,10 +4998,10 @@ function qView(it) {
       <h2>${esc(v.defect)}</h2><div class="muted">${esc([v.line, v.product].filter(Boolean).join(' · '))}</div></div>
       <div class="tv-res" style="background:var(--hover-2);min-width:150px"><small>Progress</small><b>${it.statusKey === 'closed' ? 'ปิดงาน' : (det.pct || 0) + '%'}</b>${qBar(det.pct || 0, it.statusKey === 'closed')}</div></div>
     <h4 class="tv-h">ข้อมูลทั่วไป</h4>
-    <div class="tv-grid">${kv('ไลน์', v.line)}${kv('สินค้าที่พบ', v.product)}${kv('หน่วยนับ', qUnit(it))}${kv('ผู้รับผิดชอบ', v.owner)}${kv('กำหนดเสร็จ', det.due ? thDate(det.due) + (ov ? ' (เลยกำหนด)' : '') : '')}${kv('พบครั้งแรก', it.iso ? wkLabel(wkStart(it.iso)) : '')}${kv('สถานะ', v.status)}${kv('ผู้บันทึก', v.reporter)}</div>
-    <h4 class="tv-h">จำนวนที่พบ & ความคืบหน้ารายสัปดาห์</h4>
-    ${ks.length ? `<div class="tbl-wrap"><table class="tv-tbl"><thead><tr><th class="l">สัปดาห์</th><th class="l" style="width:40%">จำนวนที่พบ</th><th>Progress</th><th class="l">ความคืบหน้า</th></tr></thead><tbody>${ks.slice().reverse().map(w => { const x = det.weeks[w];
-      return `<tr><td class="l" style="white-space:nowrap">${esc(wkLabel(w))}</td><td class="l">${x.qty != null ? `<div class="qwbar"><i style="width:${x.qty / mx * 100}%"></i><b>${fmtN(x.qty)} ${esc(qUnit(it))}</b></div>` : '<span class="muted">–</span>'}</td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">ยังไม่มีข้อมูลรายสัปดาห์</div>'}
+    <div class="tv-grid">${kv('ไลน์', v.line)}${kv('สินค้าที่พบ', v.product)}${kv('หน่วยนับ', qUnit(it))}${kv('ผู้รับผิดชอบ', v.owner)}${kv('กำหนดเสร็จ', det.due ? thDate(det.due) + (ov ? ' (เลยกำหนด)' : '') : '')}${kv('พบครั้งแรก', it.iso ? thDate(it.iso) : '')}${kv('สถานะ', v.status)}${kv('ผู้บันทึก', v.reporter)}</div>
+    <h4 class="tv-h">จำนวนที่พบ & ความคืบหน้าแต่ละรอบ</h4>
+    ${ks.length ? `<div class="tbl-wrap"><table class="tv-tbl"><thead><tr><th class="l">รอบ (ช่วงวันที่)</th><th class="l" style="width:40%">จำนวนที่พบ</th><th>Progress</th><th class="l">ความคืบหน้า</th></tr></thead><tbody>${ks.slice().reverse().map(w => { const x = det.weeks[w];
+      return `<tr><td class="l" style="white-space:nowrap">${esc(perLabel(w, x.to))}</td><td class="l">${x.qty != null ? `<div class="qwbar"><i style="width:${x.qty / mx * 100}%"></i><b>${fmtN(x.qty)} ${esc(qUnit(it))}</b></div>` : '<span class="muted">–</span>'}</td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">ยังไม่มีข้อมูลรายรอบ</div>'}
     <h4 class="tv-h">สาเหตุ &amp; การแก้ไข</h4>
     <div class="ic-block cause"><h4>สาเหตุ</h4><p style="margin:0;white-space:pre-wrap;line-height:1.6">${v.cause ? esc(v.cause) : '<span class="muted">–</span>'}</p></div>
     <div class="ic-block fix"><h4>การแก้ไข / แผนดำเนินการ</h4><p style="margin:0;white-space:pre-wrap;line-height:1.6">${v.solution ? esc(v.solution) : '<span class="muted">–</span>'}</p></div>
