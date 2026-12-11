@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.7 (Supabase)';
+window.__BUILD = 'SMC-APP Web v4.8 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -810,6 +810,54 @@ html[data-theme=dark] .inp.tres.ok{color:#8fd18f} html[data-theme=dark] .inp.tre
 .pp-item small{color:var(--ink-3);font-size:11.5px}
 html[data-theme=dark] .chip{background:var(--surface)}
 
+
+/* v4.8 Quality Problem */
+.wklabel{display:inline-flex;align-items:center;min-width:190px;justify-content:center;font-weight:600;font-size:13px;white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.qline{padding:0;overflow:hidden}
+.qline-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border-2);cursor:pointer;background:var(--surface-2)}
+.qline-h b{font-size:15px}
+.qline-h span{font-size:13px;font-weight:600}
+.qline-h small{font-size:11.5px;margin-left:4px}
+.qrow{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border-2);cursor:pointer}
+.qrow:hover{background:var(--hover)}
+.qrank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:12.5px;background:var(--hover-2);color:var(--ink-2);flex:none}
+.qrank.r1{background:#d03b3b;color:#fff}.qrank.r2{background:#ec835a;color:#fff}.qrank.r3{background:#fab219;color:#3a2a00}
+.qmain{flex:1;min-width:0}
+.qname{font-weight:600;font-size:13.5px;overflow-wrap:anywhere}
+.qsub{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);margin-top:4px}
+.qsub .qbar{width:90px}
+.qbar{height:7px;border-radius:5px;background:var(--hover-2);overflow:hidden;flex:none}
+.qbar i{display:block;height:100%;border-radius:5px}
+.qqty{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.qqty b{font-size:16px}
+.qd{font-size:11px;font-weight:700;color:var(--ink-3)}
+.qd.up{color:#d03b3b}.qd.down{color:#1c8a1c}.qd.new{color:#2a78d6}
+.qmore{padding:8px 16px;font-size:12px;color:var(--ink-2);cursor:pointer;border-bottom:1px solid var(--border-2)}
+.qmore:hover{text-decoration:underline}
+.qcarry{padding:8px 16px 12px;font-size:12px;color:var(--ink-3);line-height:1.6}
+.qcardstat{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:8px}
+.qcardstat b{font-size:18px}
+.qcardstat small{color:var(--ink-3);font-size:11.5px}
+.qspark{display:inline-flex;align-items:flex-end;gap:3px;height:24px}
+.qspark i{display:block;width:7px;border-radius:2px;background:#c3c2b7}
+.qcardprog{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qcardprog .qbar{flex:1}
+.qcardprog b{font-size:12.5px;min-width:52px;text-align:right}
+.qpics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.qpics{grid-template-columns:1fr}}
+.qph{display:block;font-size:12.5px;margin-bottom:6px;color:#b9541f}
+.qph.after{color:#1c8a1c}
+.qviewpics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:620px){.qviewpics{grid-template-columns:1fr}}
+.qwbar{position:relative;height:20px;background:var(--hover-2);border-radius:5px;overflow:hidden;min-width:120px}
+.qwbar i{position:absolute;inset:0 auto 0 0;background:rgba(208,59,59,.35)}
+.qwbar b{position:relative;padding-left:8px;font-size:12.5px;line-height:20px}
+.ttbl tr.cur td{background:var(--hover)}
+.qptbl tr.skip td{opacity:.5}
+.qpchk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.qpchk input{width:16px;height:16px;accent-color:var(--ink)}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -930,6 +978,10 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9.5V3"/><path d="M7.5 15h9"/></svg>
       Machine Testing <span class="nav-badge" id="nav_test"></span>
     </button>
+    <button class="nav-item" data-page="quality">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      Quality Problem <span class="nav-badge" id="nav_quality"></span>
+    </button>
     <button class="nav-item" data-page="improve">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2z"/></svg>
       Improvement <span class="nav-badge" id="nav_improve"></span>
@@ -1015,7 +1067,7 @@ window.SMC_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_SaDkGDvXN0nydHXe2drKLQ_GP8EdXMj',     // publishable key (เปิดเผยได้ · RLS คุมสิทธิ์)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyVlD1sEzHtB3b5UpPrVSpJ8zpcyvwns1uviCRekbm9pHAjWZYj808Ys5v4QWRtCNNPVA/exec',  // Drive Gateway
   EMAIL_DOMAIN: 'smc.com',                                             // username "production" → production@smc.com
-  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20 }           // จำนวนรูปสูงสุดต่อรายการ
+  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20 }           // จำนวนรูปสูงสุดต่อรายการ
 };
 </script>
 <script>
@@ -1047,7 +1099,7 @@ window.SMC_CONFIG = {
       { key: 'CT', label: 'Packing', units: ['CT', 'Sachet'] }
     ]
   };
-  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20 }, C.PHOTO_SLOTS || {});
+  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20 }, C.PHOTO_SLOTS || {});
 
   /** เมนูติดตามงาน — ชื่อฟิลด์ (k) เหมือน รหัส.gs เดิม · col = คอลัมน์ในตาราง track_items */
   const MODULES = {
@@ -1114,7 +1166,43 @@ window.SMC_CONFIG = {
       ]
     }
   };
+  MODULES.quality = {   // v4.8 Quality Problem — ทบทวนรายสัปดาห์ · 1 รายการ = 1 ปัญหา (Defect) ของ 1 ไลน์ · จำนวนรายสัปดาห์อยู่ใน details.weeks
+    title: 'Quality Problem', prefix: 'QP', titleKey: 'defect', subKey: 'line', groupKey: 'line', groupLabel: 'ไลน์',
+    statuses: ['เปิด', 'กำลังแก้ไข', 'ปิดงาน'],
+    fields: [
+      { k: 'date', col: 'item_date', label: 'พบครั้งแรก (สัปดาห์)', type: 'date', req: true },
+      { k: 'line', col: 'line_area', label: 'ไลน์', type: 'text', list: true, req: true },
+      { k: 'defect', col: 'title', label: 'ปัญหา / ประเภท Defect', type: 'text', list: true, req: true },
+      { k: 'product', col: 'machine', label: 'สินค้าที่พบ', type: 'text', list: true },
+      { k: 'owner', col: 'owner', label: 'ผู้รับผิดชอบ', type: 'text', list: true },
+      { k: 'reporter', col: 'reporter', label: 'ผู้บันทึก', type: 'text', list: true },
+      { k: 'cause', col: 'cause', label: 'สาเหตุ', type: 'textarea' },
+      { k: 'solution', col: 'solution', label: 'การแก้ไข / แผนดำเนินการ', type: 'textarea' },
+      { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
+    ]
+  };
   const TEST_DET_KEYS = ['type', 'kind', 'supplier', 'end', 'product', 'setting', 'samples', 'result'];
+  const ISO_ = /^\d{4}-\d{2}-\d{2}$/;
+  /** ทำความสะอาด details ของ Quality Problem */
+  function cleanQDet_(di) {
+    di = di || {};
+    const weeks = {};
+    Object.keys(di.weeks && typeof di.weeks === 'object' ? di.weeks : {}).slice(0, 400).forEach(wk => {
+      if (!ISO_.test(wk)) return;
+      const w = di.weeks[wk] || {}, o = {};
+      const q = w.qty === '' || w.qty == null ? null : Number(w.qty);
+      if (q != null && isFinite(q) && q >= 0) o.qty = q;
+      const pc = w.pct === '' || w.pct == null ? null : Number(w.pct);
+      if (pc != null && isFinite(pc)) o.pct = Math.max(0, Math.min(100, Math.round(pc)));
+      const nt = String(w.note || '').replace(/\r\n?/g, '\n').trim().slice(0, 1000);
+      if (nt) o.note = nt;
+      if (Object.keys(o).length) weeks[wk] = o;
+    });
+    const pct = Number(di.pct);
+    const due = String(di.due || '').trim();
+    if (due && !ISO_.test(due)) throw new Error('กำหนดเสร็จไม่ถูกต้อง');
+    return { due, pct: isFinite(pct) ? Math.max(0, Math.min(100, Math.round(pct))) : 0, unit: norm_(di.unit).slice(0, 40), nBefore: Math.max(0, Math.min(20, Number(di.nBefore) || 0)), weeks };
+  }
 
   /* ---------------- ตัวช่วย ---------------- */
   const norm_ = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -1508,15 +1596,16 @@ window.SMC_CONFIG = {
   }
   async function readModules_(keys) {
     const [items, photos] = await Promise.all([
-      selectAll('track_items', 'id, module, item_no, item_date, machine, line_area, reporter, owner, title, cause, solution, status, version', q => q.in('module', keys).order('id')),
+      selectAll('track_items', 'id, module, item_no, item_date, machine, line_area, reporter, owner, title, cause, solution, status, version, updated_at', q => q.in('module', keys).order('id')),
       selectAll('photos', 'drive_file_id, item_id, slot, module', q => q.in('module', keys).eq('status', 'attached').not('item_id', 'is', null).order('slot'))
     ]);
     const ph = {};
     photos.forEach(p => { (ph[p.item_id] = ph[p.item_id] || []).push(p.drive_file_id); });
     // Machine Testing: details แยก query — ถ้ายังไม่ได้รัน SQL 06 เมนูเดิมยังใช้ได้ตามปกติ
     let det = null, detErr = '';
-    if (keys.indexOf('test') >= 0) {
-      try { det = {}; (await selectAll('track_items', 'id, details', q => q.eq('module', 'test').order('id'))).forEach(r => { det[r.id] = r.details || {}; }); }
+    const dKeys = keys.filter(k => k === 'test' || k === 'quality');
+    if (dKeys.length) {
+      try { det = {}; (await selectAll('track_items', 'id, details', q => q.in('module', dKeys).order('id'))).forEach(r => { det[r.id] = r.details || {}; }); }
       catch (e) { det = null; detErr = 'ยังไม่ได้รัน SQL 06_machine_testing.sql ใน Supabase (' + (e && e.message || e) + ')'; }
     }
     const now = stamp(), out = {};
@@ -1531,7 +1620,7 @@ window.SMC_CONFIG = {
         const st = m.fields.filter(f => f.type === 'status')[0];
         const status = st ? val[st.k] : '';
         const photosOf = ph[r.id] || [];
-        const it = { row: Number(r.id), sig: Number(r.version), no: String(r.item_no || ''), val, status, statusKey: statusKey_(status), iso: val.date || '', photos: photosOf };
+        const it = { row: Number(r.id), sig: Number(r.version), no: String(r.item_no || ''), val, status, statusKey: statusKey_(status), iso: val.date || '', photos: photosOf, updatedAt: r.updated_at ? new Date(r.updated_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Bangkok' }) : '' };
         if (key === 'patrol') it.plan = !val.evidence && !val.solution && !photosOf.length;
         if (key === 'test') {
           const dt = (det && det[r.id]) || {};
@@ -1539,6 +1628,7 @@ window.SMC_CONFIG = {
           TEST_DET_KEYS.forEach(k => { it.det[k] = norm_(dt[k]); });
           val.type = it.det.type; val.result = it.det.result; val.kind = it.det.kind; val.supplier = it.det.supplier;   // ใช้กับตัวกรอง/ค้นหา
         }
+        if (key === 'quality') { try { it.det = cleanQDet_((det && det[r.id]) || {}); } catch (e) { it.det = cleanQDet_({}); } }
         return it;
       });
       out[key] = {
@@ -1549,6 +1639,7 @@ window.SMC_CONFIG = {
         missing: [], pictureSlots: SLOTS[key] || 0, items: list, warnings: [], generatedAt: now
       };
       if (key === 'test' && detErr) out[key] = { error: detErr };
+      if (key === 'quality' && detErr) out[key] = { error: detErr };
     });
     return out;
   }
@@ -1592,6 +1683,7 @@ window.SMC_CONFIG = {
       })).filter(r => r.p || r.val || r.spec).slice(0, 80);
       body.details = dt;
     }
+    if (key === 'quality') body.details = cleanQDet_(p.details);
     if (id) { body.id = id; body.version = version; }
     await rpc('save_track_item', { p: body, p_photos: photos });
     return { ok: true, data: await getLogData(key) };
@@ -1601,6 +1693,15 @@ window.SMC_CONFIG = {
     const dates = (Array.isArray(p.dates) ? p.dates : []).map(String).filter((d, i, a) => /^\d{4}-\d{2}-\d{2}$/.test(d) && a.indexOf(d) === i);
     const r = await rpc('save_patrol_plan', { p_dates: dates, p_reporter: norm_(p.reporter) });
     return { ok: true, added: r.added, skipped: r.skipped, data: r.added ? await getLogData('patrol') : null };
+  }
+  /** วางข้อมูล Defect 1 ไลน์ 1 สัปดาห์ (คัดลอกจาก QC Report) */
+  async function saveQualityWeek(p) {
+    p = p || {};
+    if (!ISO_.test(String(p.week || ''))) throw new Error('กรุณาเลือกสัปดาห์');
+    const rows = (Array.isArray(p.rows) ? p.rows : []).map(r => ({ name: norm_(r && r.name).slice(0, 300), qty: Number(r && r.qty), create: !!(r && r.create) }))
+      .filter(r => r.name && isFinite(r.qty) && r.qty >= 0).slice(0, 100);
+    const r = await rpc('save_quality_week', { p_week: p.week, p_line: norm_(p.line), p_unit: norm_(p.unit), p_rows: rows });
+    return { ok: true, added: r.added, updated: r.updated, data: await getLogData('quality') };
   }
   async function saveTestPlan(p) {
     p = p || {};
@@ -1662,7 +1763,7 @@ window.SMC_CONFIG = {
     p = p || {};
     if (!MODULES[p.module]) throw new Error('ไม่รู้จักเมนู ' + p.module);
     // Machine Testing อัปโหลดผ่านช่อง machine ของ Gateway (ไม่ต้อง Deploy Gateway ใหม่) — save_track_item ย้าย module ให้ตอนผูกรูป
-    const r = await gas({ action: 'upload', module: p.module === 'test' ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
+    const r = await gas({ action: 'upload', module: p.module === 'test' || p.module === 'quality' ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
     return { id: r.id };
   }
   async function getDriveImage(id) {
@@ -1675,7 +1776,7 @@ window.SMC_CONFIG = {
     getBoot, getEntry, saveEntry, getDayStatus, getDashboard,
     getMasterData, saveProduct,
     getAllLogs, getLogData, saveLog, savePatrolPlan, deleteLog,
-    saveTestPlan, getTestTemplates, saveTestTemplate, deleteTestTemplate,
+    saveTestPlan, getTestTemplates, saveTestTemplate, deleteTestTemplate, saveQualityWeek,
     uploadPhoto, getDriveImage,
     verifyPin: () => true,
     _test: { summarize_, rowsOf_, isoRange_, splitUnits_ }
@@ -1897,7 +1998,7 @@ const btnPrint = `<button class="btn hide-sm" data-print title="พิมพ์ 
 const loaderHtml = msg => `<div class="empty"><div class="loader"><div class="ring"></div><div>${esc(msg)}</div></div></div>`;
 const errHtml = (title, e, retry) => `<div class="errbox"><h3>${esc(title)}</h3><div style="color:var(--ink-2);white-space:pre-wrap">${esc(errMsg(e))}</div>${retry ? `<button class="btn primary" style="margin-top:12px" onclick="${retry}">ลองใหม่</button>` : ''}</div>`;
 
-const PAGES = ['entry', 'achieve', 'loss', 'master', 'machine', 'test', 'improve', 'patrol', 'brc'];
+const PAGES = ['entry', 'achieve', 'loss', 'master', 'machine', 'test', 'quality', 'improve', 'patrol', 'brc'];
 async function go(page) {
   if (PAGES.indexOf(page) < 0) page = 'entry';
   if (APP.page === 'entry' && page !== 'entry' && APP.dirty) {
@@ -3392,7 +3493,8 @@ const LOGS = {
   improve: { title: 'Improvement Project', sub: 'โครงการปรับปรุง · แผน · รูปภาพ · สถานะ', icon: 'plan' },
   patrol: { title: 'Safety Patrol', sub: 'ปฏิทินเดิน Patrol · สิ่งที่พบ · ผู้รายงาน', icon: 'target' },
   brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' },
-  test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' }
+  test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' },
+  quality: { title: 'Quality Problem', sub: 'ทบทวนปัญหาคุณภาพรายสัปดาห์ · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
 };
 Object.keys(LOGS).forEach(k => Object.assign(LOGS[k], { data: null, loading: false, q: '', status: 'all', group: '', owner: '', month: '', layout: store.get('smc_layout_' + k) === 'list' ? 'list' : 'grid', chart: {}, view: [], dirty: false }));
 let LOGS_ALL = null;   // Promise ของการโหลดทั้ง 4 เมนูพร้อมกัน
@@ -3415,13 +3517,18 @@ function buildLogShell(key) {
   const L = LOGS[key];
   const sec = document.createElement('section');
   sec.className = 'page'; sec.id = 'page-' + key; sec.hidden = true;
-  const isPat = key === 'patrol', isTest = key === 'test';
-  const actions = isPat
+  const isPat = key === 'patrol', isTest = key === 'test', isQ = key === 'quality';
+  const actions = isQ
+    ? `<button class="btn" data-qpaste>${SVG.copy}<span class="hide-sm">วางข้อมูลจาก QC Report</span></button><button class="btn primary" data-add>${SVG.plus}<span>เพิ่มปัญหา</span></button>`
+    : isPat
     ? `<button class="btn" data-plan>${SVG.cal}<span class="hide-sm">วางแผน Patrol</span></button><button class="btn primary" data-add>${SVG.plus}<span>บันทึกสิ่งที่พบ</span></button>`
     : isTest
     ? `<button class="btn" data-tpl>${SVG.list}<span class="hide-sm">แม่แบบการทดสอบ</span></button><button class="btn" data-plan>${SVG.cal}<span class="hide-sm">วางแผนทดสอบ</span></button><button class="btn primary" data-add>${SVG.plus}<span>บันทึกผลทดสอบ</span></button>`
     : `<button class="btn primary" data-add>${SVG.plus}<span>เพิ่มรายการ</span></button>`;
-  const monthF = key !== 'improve'
+  const monthF = isQ
+    ? `<div class="fgroup"><label>สัปดาห์</label><div class="datenav"><button class="btn sq" data-wstep="-1" title="สัปดาห์ก่อน">${SVG.left}</button><span class="ctrl wklabel" data-wk></span><button class="btn sq" data-wstep="1" title="สัปดาห์ถัดไป">${SVG.right}</button><button class="btn" data-wnow>สัปดาห์นี้</button></div></div>
+       <div class="fgroup"><label>แสดง TOP</label><select class="ctrl" data-top><option value="3">TOP 3</option><option value="5">TOP 5</option><option value="10">TOP 10</option></select></div>`
+    : key !== 'improve'
     ? `<div class="fgroup"><label>เดือน</label><div class="datenav"><button class="btn sq" data-mstep="-1" title="เดือนก่อน">${SVG.left}</button><select data-m class="ctrl"></select><button class="btn sq" data-mstep="1" title="เดือนถัดไป">${SVG.right}</button></div></div>` : '';
   sec.innerHTML = headerHtml(key, L.title, L.sub, actions + btnPrint + btnRefresh(key + 'Refresh'),
     `${monthF}<div class="fgroup search"><label>ค้นหา</label>${SVG.search.replace('<svg', '<svg style="top:27px"')}<input data-q class="ctrl" type="search" placeholder="ค้นหา…"></div>
@@ -3429,7 +3536,13 @@ function buildLogShell(key) {
      ${isPat ? '' : `<div class="fgroup" style="flex:1;min-width:260px${isTest ? ';flex-basis:100%' : ''}"><label>สถานะ</label><div class="chips" data-st></div></div>`}`) +
     `<main id="${key}App">${loaderHtml('กำลังโหลด ' + L.title + '…')}</main>`;
   $('content').insertBefore(sec, $('appFooter'));
-  L.month = key === 'improve' ? '' : APP.boot.today.slice(0, 7);
+  L.month = key === 'improve' || isQ ? '' : APP.boot.today.slice(0, 7);
+  if (isQ) {
+    sec.querySelector('[data-qpaste]').onclick = () => qPaste();
+    sec.querySelectorAll('[data-wstep]').forEach(b => b.onclick = () => { L.week = addDays(L.week || wkStart(APP.boot.today), 7 * Number(b.dataset.wstep)); rerender('quality'); });
+    sec.querySelector('[data-wnow]').onclick = () => { L.week = wkStart(APP.boot.today); rerender('quality'); };
+    sec.querySelector('[data-top]').onchange = e => { L.topN = Number(e.target.value); store.set('smc_q_top', String(L.topN)); rerender('quality'); };
+  }
   sec.querySelector('[data-add]').onclick = () => isPat || isTest ? logForm(key, null, { date: L.sel || APP.boot.today }) : logForm(key, null);
   if (isPat) sec.querySelector('[data-plan]').onclick = () => patrolPlanForm(L.sel || APP.boot.today);
   if (isTest) { sec.querySelector('[data-plan]').onclick = () => testPlanForm(L.sel || APP.boot.today); sec.querySelector('[data-tpl]').onclick = () => testTemplatesDialog(); }
@@ -3449,15 +3562,16 @@ function buildLogShell(key) {
     const ed = e.target.closest('[data-edit]');
     if (ed) { logForm(key, L.view[Number(ed.dataset.edit)]); return; }
     const vw = e.target.closest('[data-view]');
-    if (vw && key !== 'test') { logView(key, L.view[Number(vw.dataset.view)]); return; }
+    if (vw && key !== 'test' && key !== 'quality') { logView(key, L.view[Number(vw.dataset.view)]); return; }
     if (e.target.closest('[data-allm]')) { setMonth(key, ''); return; }
     if (e.target.closest('[data-own-clear]')) { L.owner = ''; rerender(key); return; }
     const ow = e.target.closest('[data-own]'); if (ow) { L.owner = L.owner === ow.dataset.own ? '' : ow.dataset.own; rerender(key); if (L.owner) scrollToList(key); return; }
     if (isPat) onPatrolClick(e);
     if (isTest) onTestClick(e);
+    if (isQ) onQualityClick(e);
   });
 }
-const rerender = key => key === 'patrol' ? renderPatrol() : key === 'test' ? renderTest() : renderLog(key);
+const rerender = key => key === 'patrol' ? renderPatrol() : key === 'test' ? renderTest() : key === 'quality' ? renderQuality() : renderLog(key);
 const hasCal = key => key === 'patrol' || key === 'test';   // เมนูที่มีปฏิทิน (ต้องเลือกเดือนเสมอ)
 function setMonth(key, m) {
   const L = LOGS[key];
@@ -3518,6 +3632,9 @@ function onLog(key) {
     const pend = finds.filter(x => x.statusKey === 'open' || x.statusKey === 'progress').length;
     nb.textContent = pend + overdue || ''; nb.classList.toggle('alert', overdue > 0 || finds.some(x => x.statusKey === 'open'));
     if (!L.sel) L.sel = t;
+  } else if (key === 'quality') {
+    const ov = d.items.filter(qOverdue).length, open = d.items.filter(it => it.statusKey !== 'closed').length;
+    nb.textContent = open || ''; nb.classList.toggle('alert', ov > 0);
   } else if (key === 'test') {
     const st = d.items.map(testState);
     const overdue = st.filter(x => x === 'overdue').length, testing = st.filter(x => x === 'testing' || x === 'today').length;
@@ -4467,6 +4584,343 @@ async function testTemplatesDialog(selId) {
   if (selId != null && list.some(x => x.id === selId)) pick(selId); else if (list.length) pick(list[0].id); else draw();
 }
 
+/* =====================================================================
+   QUALITY PROBLEM — ทบทวนปัญหาคุณภาพรายสัปดาห์ (v4.8)
+   1 รายการ = 1 ปัญหา (Defect) ของ 1 ไลน์ · จำนวนที่พบรายสัปดาห์อยู่ใน it.det.weeks[วันจันทร์] = {qty, pct, note}
+   TOP = เรียงตามจำนวนที่พบในสัปดาห์ที่เลือก (มาก → น้อย)
+   ===================================================================== */
+const wkStart = iso => { const d = isoD(iso), w = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - w); return isoOf(d); };
+const wkNo = iso => { const d = isoD(iso); d.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(d.getUTCFullYear(), 0, 4)); return 1 + Math.round(((d - y) / 864e5 - 3 + (y.getUTCDay() + 6) % 7) / 7); };
+const wkRange = wk => { const a = isoD(wk), b = isoD(addDays(wk, 6)); return (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() : a.getUTCDate() + ' ' + TH_MON_S[a.getUTCMonth()]) + '–' + b.getUTCDate() + ' ' + TH_MON_S[b.getUTCMonth()] + ' ' + String(beYear(b.getUTCFullYear())).slice(-2); };
+const wkLabel = wk => `สัปดาห์ ${wkNo(wk)} · ${wkRange(wk)}`;
+const qQty = (it, wk) => { const w = it.det.weeks[wk]; return w && w.qty != null ? w.qty : null; };
+const qOverdue = it => it.statusKey !== 'closed' && it.det.due && it.det.due < APP.boot.today;
+const qUnit = it => it.det.unit || 'ครั้ง';
+const qBar = (pct, closed) => `<div class="qbar"><i style="width:${closed ? 100 : pct}%;background:${closed ? 'var(--good)' : pct >= 75 ? '#2e8b3a' : pct >= 40 ? '#fab219' : '#ec835a'}"></i></div>`;
+function qDelta(it, wk) {
+  const a = qQty(it, wk), b = qQty(it, addDays(wk, -7));
+  if (a == null || b == null) return b == null && a != null ? '<span class="qd new" title="ไม่มีข้อมูลสัปดาห์ก่อน">ใหม่</span>' : '';
+  const d = a - b;
+  return d === 0 ? '<span class="qd" title="เท่าสัปดาห์ก่อน">=</span>' : `<span class="qd ${d < 0 ? 'down' : 'up'}" title="สัปดาห์ก่อน ${fmtN(b)}">${d < 0 ? '▼' : '▲'}${fmtN(Math.abs(d))}</span>`;
+}
+const qSpark = (it, wk) => { const ws = [...Array(6)].map((_, k) => addDays(wk, -7 * (5 - k))), v = ws.map(w => qQty(it, w)), mx = Math.max(1, ...v.map(x => x || 0));
+  return `<span class="qspark" title="${ws.map((w, k) => wkNo(w) + ': ' + (v[k] == null ? '–' : fmtN(v[k]))).join(' · ')}">${v.map((x, k) => `<i style="height:${x == null ? 2 : Math.max(3, x / mx * 22)}px;${x == null ? 'opacity:.25' : ''}${k === 5 ? ';background:var(--ink)' : ''}"></i>`).join('')}</span>`; };
+
+function renderQuality() {
+  const L = LOGS.quality, d = L.data; if (!d) return;
+  L.dirty = false;
+  if (!L.week) L.week = wkStart(APP.boot.today);
+  if (!L.topN) L.topN = Number(store.get('smc_q_top')) || 3;
+  L.chart = L.chart || {};
+  const sec = $('page-quality'), wk = L.week, pw = addDays(wk, -7), q = keyOf(L.q);
+  sec.querySelector('[data-wk]').textContent = wkLabel(wk);
+  sec.querySelector('[data-top]').value = String(L.topN);
+  // ตัวกรองไลน์
+  const lines = uniq(d.items.map(it => it.val.line));
+  if (L.group && lines.indexOf(L.group) < 0) lines.push(L.group);
+  sec.querySelector('[data-gwrap]').hidden = !lines.length;
+  sec.querySelector('[data-glabel]').textContent = 'ไลน์';
+  sec.querySelector('[data-g]').innerHTML = `<option value="">ทุกไลน์ (${lines.length})</option>` + lines.map(x => `<option value="${esc(x)}" ${x === L.group ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  const base = d.items.filter(it => (!L.group || it.val.line === L.group) && matchQ(it, q));
+  const st = it => qOverdue(it) ? 'overdue' : it.statusKey;
+  const cnt = k => base.filter(it => k === 'all' || st(it) === k || (k === 'active' && it.statusKey !== 'closed')).length;
+  const CH = [['all', 'ทั้งหมด', '#52514e'], ['active', 'ยังไม่ปิด', '#2a78d6'], ['overdue', 'เลยกำหนด', '#d03b3b'], ['open', 'เปิด', '#ec835a'], ['progress', 'กำลังแก้ไข', '#fab219'], ['closed', 'ปิดงาน', '#0ca30c']];
+  if (!L.status) L.status = 'all';
+  sec.querySelector('[data-st]').innerHTML = CH.filter(([k]) => k === 'all' || cnt(k)).map(([k, t, c]) => `<span class="chip ${L.status === k ? 'on' : ''}" data-st="${k}" style="--c:${c}"><i class="dot"></i>${t}<b class="num" style="margin-left:2px">${cnt(k)}</b></span>`).join('');
+  const view = base.filter(it => L.status === 'all' || (L.status === 'active' ? it.statusKey !== 'closed' : st(it) === L.status));
+  const rankOrd = it => [qOverdue(it) ? 0 : 1, it.statusKey === 'closed' ? 1 : 0, -(qQty(it, wk) || 0), it.row];
+  L.view = view.slice().sort((a, b) => { const x = rankOrd(a), y = rankOrd(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; });
+
+  // ตัวเลขสัปดาห์นี้
+  const thisWk = view.filter(it => qQty(it, wk) != null);
+  const byUnit = (arr, w) => { const o = {}; arr.forEach(it => { const v = qQty(it, w); if (v != null) o[qUnit(it)] = (o[qUnit(it)] || 0) + v; }); return o; };
+  const uNow = byUnit(view, wk), uPrev = byUnit(view, pw), mainU = Object.keys(uNow).sort((a, b) => uNow[b] - uNow[a])[0];
+  const totNow = mainU ? uNow[mainU] : 0, totPrev = mainU ? (uPrev[mainU] || 0) : 0;
+  const active = base.filter(it => it.statusKey !== 'closed'), overdue = base.filter(qOverdue);
+  const avgPct = active.length ? active.reduce((s, x) => s + (x.det.pct || 0), 0) / active.length : null;
+  const closedWk = base.filter(it => it.statusKey === 'closed' && it.updatedAt && it.updatedAt.slice(0, 10) >= wk && it.updatedAt.slice(0, 10) <= addDays(wk, 6)).length;
+  // การ์ดรายไลน์
+  const lineList = uniq(view.map(it => it.val.line)).map(ln => {
+    const its = view.filter(it => it.val.line === ln);
+    const ranked = its.filter(it => (qQty(it, wk) || 0) > 0).sort((a, b) => qQty(b, wk) - qQty(a, wk));
+    const sum = ranked.reduce((s, x) => s + qQty(x, wk), 0), sumP = its.reduce((s, x) => s + (qQty(x, pw) || 0), 0);
+    const carry = its.filter(it => it.statusKey !== 'closed' && !(qQty(it, wk) > 0) && (!it.iso || it.iso <= addDays(wk, 6)));   // ไม่นับเรื่องที่เปิดทีหลังสัปดาห์ที่ดู
+    return { ln, ranked, sum, sumP, carry, unit: ranked[0] ? qUnit(ranked[0]) : (its[0] ? qUnit(its[0]) : '') };
+  }).sort((a, b) => b.sum - a.sum || a.ln.localeCompare(b.ln, 'th'));
+  const lineCard = x => `<div class="card qline">
+      <div class="qline-h" data-qline="${esc(x.ln)}" title="คลิกเพื่อดูเฉพาะไลน์นี้"><b>${esc(x.ln)}</b><span>${x.sum ? `${fmtN(x.sum)} ${esc(x.unit)}` : '<span class="muted">ไม่มี Defect สัปดาห์นี้</span>'}${x.sum || x.sumP ? ` <small class="${x.sum <= x.sumP ? 'pos' : 'neg'}">${x.sumP ? (x.sum <= x.sumP ? '▼' : '▲') + fmtN(Math.abs(x.sum - x.sumP)) : ''}</small>` : ''}</span></div>
+      ${x.ranked.slice(0, L.topN).map((it, r) => `<div class="qrow" data-qv="${L.view.indexOf(it)}">
+        <span class="qrank r${r + 1}">${r + 1}</span>
+        <div class="qmain"><div class="qname">${esc(it.val.defect)}${qOverdue(it) ? ' <span class="badge s-critical"><i>!</i>เลยกำหนด</span>' : ''}</div>
+          <div class="qsub">${qBar(it.det.pct || 0, it.statusKey === 'closed')}<span>${it.statusKey === 'closed' ? '✓ ปิดงาน' : (it.det.pct || 0) + '%'}</span>${it.val.owner ? `<span class="muted">· ${esc(it.val.owner)}</span>` : ''}</div></div>
+        <div class="qqty"><b class="num">${fmtN(qQty(it, wk))}</b>${qDelta(it, wk)}</div></div>`).join('') || '<div class="empty" style="padding:14px 6px">ยังไม่มีข้อมูลสัปดาห์นี้ — กด “วางข้อมูลจาก QC Report”</div>'}
+      ${x.ranked.length > L.topN ? `<div class="qmore" data-qline="${esc(x.ln)}">+ อีก ${x.ranked.length - L.topN} รายการ</div>` : ''}
+      ${x.carry.length ? `<div class="qcarry">เรื่องค้างที่ไม่พบสัปดาห์นี้ ${x.carry.length} เรื่อง: ${x.carry.slice(0, 3).map(it => `<a class="plink" data-qv="${L.view.indexOf(it)}">${esc(it.val.defect)} (${it.det.pct || 0}%)</a>`).join(', ')}${x.carry.length > 3 ? ' …' : ''}</div>` : ''}
+    </div>`;
+  $('qualityApp').innerHTML = `
+    <section class="grid mkpis mt">
+      <div class="card kpi"><div class="lbl">${SVG.cal}Defect ที่พบ · ${esc(wkLabel(wk))}</div><div class="val num">${fmtN(totNow)}<small>${esc(mainU || '')}</small></div><div class="sub">${thisWk.length} ปัญหา · ${uniq(thisWk.map(x => x.val.line)).length} ไลน์${Object.keys(uNow).length > 1 ? ' · ' + Object.keys(uNow).filter(u => u !== mainU).map(u => fmtN(uNow[u]) + ' ' + esc(u)).join(', ') : ''}</div></div>
+      <div class="card kpi"><div class="lbl">เทียบสัปดาห์ก่อน</div><div class="val num ${totPrev && totNow > totPrev ? 'neg' : totPrev ? 'pos' : ''}">${totPrev ? (totNow <= totPrev ? '▼ ' : '▲ ') + fmtPct(Math.abs(totNow - totPrev) / totPrev * 100, 0) : '–'}</div><div class="sub">สัปดาห์ ${wkNo(pw)}: ${fmtN(totPrev)} ${esc(mainU || '')}</div></div>
+      <div class="card kpi"><div class="lbl">ปัญหาที่ยังไม่ปิด</div><div class="val num">${active.length}</div><div class="bar"><i style="width:${avgPct || 0}%;background:#2e8b3a"></i></div><div class="sub">Progress เฉลี่ย ${avgPct == null ? '–' : avgPct.toFixed(0) + '%'}</div></div>
+      <div class="card kpi"><div class="lbl">เลยกำหนดเสร็จ</div><div class="val num ${overdue.length ? 'neg' : ''}">${overdue.length}</div><div class="sub">${overdue.length ? overdue.slice(0, 2).map(x => esc(x.val.line + ' · ' + x.val.defect)).join(', ') : 'ไม่มีเรื่องเลยกำหนด'}</div></div>
+      <div class="card kpi"><div class="lbl">ปิดงานแล้ว</div><div class="val num">${base.filter(it => it.statusKey === 'closed').length}<small>/ ${base.length}</small></div><div class="sub">ปิดในสัปดาห์นี้ ${closedWk} เรื่อง</div></div>
+    </section>
+    <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>TOP ${L.topN} Defect รายไลน์ · ${esc(wkLabel(wk))}</h2><p>เรียงตามจำนวนที่พบในสัปดาห์นี้ · ▲▼ เทียบสัปดาห์ก่อน · แถบ = Progress การแก้ไข · คลิกปัญหาเพื่อดูรายละเอียด</p></div></div>
+    <section class="qgrid">${lineList.map(lineCard).join('') || `<div class="card empty" style="padding:40px 20px;grid-column:1/-1"><div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px">ยังไม่มีข้อมูล</div>กด <b>วางข้อมูลจาก QC Report</b> แล้ววางตาราง “ประเภท Defect | จำนวน” ของแต่ละไลน์</div>`}</section>
+    <section class="grid g-1-1 mt">
+      <div class="card"><div class="card-h"><div><h2>Pareto Defect · ${esc(wkLabel(wk))}</h2><p>รวม${L.group ? 'ไลน์ ' + esc(L.group) : 'ทุกไลน์'} · แท่ง = จำนวน · เส้น = % สะสม</p></div></div>
+        <div class="card-b"><div class="chartbox sm" id="bQPareto"><canvas id="cQPareto"></canvas></div></div></div>
+      <div class="card"><div class="card-h"><div><h2>แนวโน้ม 8 สัปดาห์</h2><p>จำนวน Defect ต่อสัปดาห์ แยก TOP 5 ปัญหา — ใช้ดูว่าแก้แล้วลดลงจริงไหม</p></div></div>
+        <div class="card-b"><div class="chartbox sm" id="bQTrend"><canvas id="cQTrend"></canvas></div></div></div>
+    </section>
+    <div class="card-h" style="padding:24px 2px 12px;align-items:center"><div><h2>ทุกปัญหา${L.group ? ' · ' + esc(L.group) : ''}</h2><p>${L.view.length} เรื่อง · เรียง: เลยกำหนด → ยังไม่ปิด (พบมากสุดก่อน) → ปิดงาน</p></div>${layoutSeg(L)}</div>
+    <section class="igrid ${L.layout === 'list' ? 'list' : ''}">${pendingCards('quality')}${L.view.map((it, i) => qCard(it, i)).join('') || '<div class="card empty" style="padding:30px">ไม่พบปัญหาตามเงื่อนไขที่เลือก</div>'}</section>`;
+  loadImgsIn('qualityApp');
+  requestAnimationFrame(markClamped);
+  qCharts(view, wk, mainU);
+}
+function qCharts(view, wk, mainU) {
+  const L = LOGS.quality, CHS = L.chart;
+  // Pareto สัปดาห์นี้ (หน่วยหลัก)
+  const acc = {};
+  view.forEach(it => { const v = qQty(it, wk); if (!v || qUnit(it) !== mainU) return; const k = keyOf(it.val.defect); const x = acc[k] || (acc[k] = { name: it.val.defect, q: 0, lines: [] }); x.q += v; x.lines.push(it.val.line + ' ' + fmtN(v)); });
+  const P = Object.values(acc).sort((a, b) => b.q - a.q).slice(0, 15), tot = P.reduce((s, x) => s + x.q, 0);
+  let cum = 0; P.forEach(x => { cum += x.q; x.cum = tot ? cum / tot * 100 : 0; });
+  if (P.length) mkChart(CHS, 'cQPareto', { type: 'bar', data: { labels: P.map(x => x.name), datasets: [
+      { type: 'bar', data: P.map(x => x.q), backgroundColor: '#d03b3b', borderRadius: 4, maxBarThickness: 34, yAxisID: 'y', order: 2 },
+      { type: 'line', data: P.map(x => x.cum), borderColor: cssv('--ink') || '#0b0b0b', backgroundColor: cssv('--ink') || '#0b0b0b', borderWidth: 2, pointRadius: 3, yAxisID: 'y1', order: 1 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { label: c => c.dataset.yAxisID === 'y1' ? ` % สะสม: ${fmtPct(P[c.dataIndex].cum, 0)}` : [` ${fmtN(P[c.dataIndex].q)} ${mainU}`, ...P[c.dataIndex].lines.map(s => '  ' + s)] } } },
+      scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false } },
+        y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
+  else if ($('bQPareto')) $('bQPareto').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลสัปดาห์นี้</div>';
+  // แนวโน้ม 8 สัปดาห์ (stacked TOP 5 ของช่วงนี้)
+  const ws = [...Array(8)].map((_, k) => addDays(wk, -7 * (7 - k)));
+  const t = {};
+  view.forEach(it => { if (qUnit(it) !== mainU) return; ws.forEach(w => { const v = qQty(it, w); if (v) { const k = keyOf(it.val.defect); (t[k] = t[k] || { name: it.val.defect, s: 0, w: {} }); t[k].s += v; t[k].w[w] = (t[k].w[w] || 0) + v; } }); });
+  const top = Object.values(t).sort((a, b) => b.s - a.s), T5 = top.slice(0, 5), rest = top.slice(5);
+  const PAL = ['#d03b3b', '#ec835a', '#fab219', '#2a78d6', '#6250d6'];
+  const ds = T5.map((x, i) => ({ label: x.name, data: ws.map(w => x.w[w] || 0), backgroundColor: PAL[i], borderRadius: 3, maxBarThickness: 40, stack: 's' }));
+  if (rest.length) ds.push({ label: 'อื่น ๆ', data: ws.map(w => rest.reduce((s, x) => s + (x.w[w] || 0), 0)), backgroundColor: '#c3c2b7', borderRadius: 3, maxBarThickness: 40, stack: 's' });
+  if (ds.length) mkChart(CHS, 'cQTrend', { type: 'bar', data: { labels: ws.map(w => 'W' + wkNo(w)), datasets: ds },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { ...tooltipBase, mode: 'index', intersect: false, callbacks: { title: it => wkLabel(ws[it[0].dataIndex]), label: c => c.raw ? ` ${c.dataset.label}: ${fmtN(c.raw)} ${mainU}` : null } } },
+      scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: gridC }, border: { display: false } } } } });
+  else if ($('bQTrend')) $('bQTrend').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลย้อนหลัง</div>';
+}
+function qCard(it, idx) {
+  const d = LOGS.quality.data, v = it.val, wk = LOGS.quality.week, ov = qOverdue(it), q = qQty(it, wk);
+  const meta = [
+    v.owner && `<span title="ผู้รับผิดชอบ">${SVG.user}${esc(v.owner)}</span>`,
+    it.det.due && `<span class="${ov ? 'due-late' : ''}" title="กำหนดเสร็จ">${SVG.clock}กำหนด ${esc(thDate(it.det.due))}</span>`,
+    it.iso && `<span title="พบครั้งแรก">${SVG.cal}พบครั้งแรก W${wkNo(it.iso)}</span>`
+  ].filter(Boolean);
+  const steps = { open: 0, progress: 1, closed: 2 }[it.statusKey];
+  return `<article class="icard st-${ov ? 'open' : it.statusKey}">
+    <div class="ic-mwrap">${cardMedia(it, idx, 'quality')}</div>
+    <div class="ic-main"><div class="ic-body">
+      <div class="ic-head"><span class="ic-id">${esc(itemId(d, it))}</span>${ov ? '<span class="badge s-critical"><i>!</i>เลยกำหนด</span>' : sBadge(it, 'quality')}</div>
+      <h3 class="ic-title tlink" data-view="${idx}" title="คลิกเพื่อดูรายละเอียด">${esc(v.defect)}</h3>
+      <div class="ic-mach">${SVG.line}${esc([v.line, v.product].filter(Boolean).join(' · '))}</div>
+      <div class="qcardstat"><div><small>สัปดาห์นี้</small><b class="num">${q == null ? '–' : fmtN(q)}</b> <small>${esc(qUnit(it))}</small> ${q != null ? qDelta(it, wk) : ''}</div>${qSpark(it, wk)}</div>
+      <div class="qcardprog">${qBar(it.det.pct || 0, it.statusKey === 'closed')}<b>${it.statusKey === 'closed' ? 'ปิดงาน' : (it.det.pct || 0) + '%'}</b></div>
+      <div class="ic-blocks">${v.solution ? `<div class="ic-block fix"><h4>${SVG.wrench}การแก้ไข / แผน</h4><p class="clamp">${esc(v.solution)}</p></div>` : '<p class="muted" style="margin:8px 0 0;font-size:12.5px">ยังไม่ได้ระบุการแก้ไข</p>'}</div>
+    </div>
+    <div class="ic-foot"><div class="ic-meta">${meta.join('')}</div>
+      <div style="display:flex;gap:6px"><button class="ic-view" data-view="${idx}">${SVG.search}ดูรายละเอียด</button><button class="ic-view" data-edit="${idx}">${SVG.edit}อัปเดต</button></div></div></div>
+    <div class="ic-side"><div class="ic-steps" style="--sc:${ov ? '#d03b3b' : (MST[it.statusKey] || MST.other).color}">${['เปิด', 'กำลังแก้ไข', 'ปิดงาน'].map((s, k) => `<div class="ic-step ${steps != null && k <= steps ? 'done' : ''} ${k === steps ? 'cur' : ''}"><i></i>${s}</div>`).join('')}</div></div>
+  </article>`;
+}
+function onQualityClick(e) {
+  const L = LOGS.quality;
+  const qv = e.target.closest('[data-qv]'); if (qv) { qView(L.view[Number(qv.dataset.qv)]); return; }
+  const vw = e.target.closest('[data-view]'); if (vw) { qView(L.view[Number(vw.dataset.view)]); return; }
+  const ql = e.target.closest('[data-qline]'); if (ql) { L.group = L.group === ql.dataset.qline ? '' : ql.dataset.qline; rerender('quality'); return; }
+}
+
+/* ---------- วางข้อมูลจาก QC Report ---------- */
+function qParse(text) {
+  const out = {}, order = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    if (!line.trim()) return;
+    let cells = line.split('\t'); if (cells.length < 2) cells = line.trim().split(/\s{2,}/);
+    if (cells.length < 2) { const m = line.trim().match(/^(.*\S)\s+([\d,]+(?:\.\d+)?)$/); cells = m ? [m[1], m[2]] : [line]; }
+    cells = cells.map(c => c.trim());
+    const isNum = c => /^-?[\d,]+(\.\d+)?$/.test(c) && c !== '';
+    const ni = cells.findIndex((c, i) => isNum(c) && cells.slice(0, i).some(x => x && !isNum(x)));
+    if (ni < 0) return;   // หัวตาราง / แถวที่ไม่มีตัวเลข
+    let name = ''; for (let i = ni - 1; i >= 0; i--) if (cells[i] && !isNum(cells[i])) { name = cells[i]; break; }
+    const qty = Number(cells[ni].replace(/,/g, ''));
+    if (!name || !isFinite(qty) || qty < 0) return;
+    if (/^(รวม|total|sum)$/i.test(name)) return;
+    const k = keyOf(name);
+    if (!out[k]) { out[k] = { name, qty: 0 }; order.push(k); }
+    out[k].qty += qty;
+  });
+  return order.map(k => out[k]).sort((a, b) => b.qty - a.qty);
+}
+function qPaste() {
+  const L = LOGS.quality, d = L.data; if (!d) return;
+  const lines = uniq(d.items.map(it => it.val.line).concat(APP.boot.sheets.map(s => s.name)));
+  openModal('วางข้อมูล Defect จาก QC Report', `
+    <div class="fgrid">
+      <div class="fld half"><label for="qpWeek">สัปดาห์ (เลือกวันไหนก็ได้ในสัปดาห์)</label><input id="qpWeek" class="inp" type="date" value="${esc(L.week)}"><small class="muted" id="qpWkL"></small></div>
+      <div class="fld half"><label for="qpLine">ไลน์ *</label><input id="qpLine" class="inp" list="dl_qpl" maxlength="300" value="${esc(L.group || '')}" autocomplete="off">${dlist('dl_qpl', lines)}</div>
+      <div class="fld half"><label for="qpUnit">หน่วยนับ</label><input id="qpUnit" class="inp" list="dl_qpu" maxlength="40" value="ครั้ง">${dlist('dl_qpu', uniq(['ครั้ง', 'ชิ้น', 'ซอง', 'kg'].concat(d.items.map(it => it.det.unit))))}</div>
+      <div class="fld half"><label for="qpTop">สร้างปัญหาใหม่ให้อัตโนมัติ</label><select id="qpTop" class="inp"><option value="3">เฉพาะ TOP 3</option><option value="5">เฉพาะ TOP 5</option><option value="10">เฉพาะ TOP 10</option><option value="999">ทุกรายการ</option></select></div>
+      <div class="fld"><label for="qpText">วางข้อมูล (คลุม 2 คอลัมน์ “ประเภท Defect | จำนวน” จาก QC Report แล้ว Ctrl + V)</label><textarea id="qpText" class="inp" rows="6" placeholder="ซีลไม่สนิท&#9;12&#10;วันที่พิมพ์เลือน&#9;8&#10;Barcode ผิด&#9;3"></textarea></div>
+    </div>
+    <div id="qpPrev"></div>
+    <p class="hint">ปัญหาที่ชื่อตรงกับเรื่องเดิมของไลน์นี้ → อัปเดตจำนวนสัปดาห์นี้ (Progress เดิมยังอยู่) · วางซ้ำสัปดาห์เดิม = แทนที่ข้อมูลสัปดาห์นั้นของไลน์นี้ทั้งชุด</p>
+    <div class="ferr" id="qpErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="qpSave">${SVG.save}บันทึก</button>`, true);
+  let rows = [];
+  const prev = () => {
+    const wk = $('qpWeek').value ? wkStart($('qpWeek').value) : '';
+    $('qpWkL').textContent = wk ? wkLabel(wk) : '';
+    const ln = $('qpLine').value.trim(), top = Number($('qpTop').value);
+    const keep = new Map(rows.map(r => [keyOf(r.name), r.create]));
+    rows = qParse($('qpText').value).map((r, i) => {
+      const ex = d.items.filter(it => keyOf(it.val.line) === keyOf(ln) && keyOf(it.val.defect) === keyOf(r.name)).sort((a, b) => (a.statusKey === 'closed') - (b.statusKey === 'closed') || b.row - a.row)[0];
+      const k = keyOf(r.name);
+      return { ...r, rank: i + 1, ex, create: keep.has(k) && !ex ? keep.get(k) : !ex && i < top };
+    });
+    if (!rows.length) { $('qpPrev').innerHTML = $('qpText').value.trim() ? '<div class="ferr">อ่านข้อมูลไม่ได้ — ต้องมีชื่อ Defect และจำนวนในแถวเดียวกัน (คั่นด้วย Tab)</div>' : ''; return; }
+    const tot = rows.reduce((s, r) => s + r.qty, 0);
+    $('qpPrev').innerHTML = `<div class="tbl-wrap"><table class="ttbl qptbl"><thead><tr><th>อันดับ</th><th class="l">ประเภท Defect</th><th>จำนวน</th><th>%</th><th class="l">จะบันทึกเป็น</th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.ex || r.create ? '' : 'skip'}">
+      <td class="num"><span class="qrank r${r.rank}">${r.rank}</span></td><td class="l"><b>${esc(r.name)}</b></td><td class="num">${fmtN(r.qty)}</td><td class="num muted">${fmtPct(tot ? r.qty / tot * 100 : 0, 0)}</td>
+      <td class="l">${r.ex ? `อัปเดตเรื่องเดิม <b>${esc(itemId(d, r.ex))}</b> ${r.ex.statusKey === 'closed' ? '<span class="badge s-critical"><i>!</i>ปิดไปแล้ว แต่พบอีก</span>' : `<span class="muted">(${r.ex.det.pct || 0}%)</span>`}`
+        : `<label class="qpchk"><input type="checkbox" data-qc="${i}" ${r.create ? 'checked' : ''}> สร้างปัญหาใหม่</label>${r.create ? '' : ' <span class="muted">— ไม่บันทึก</span>'}`}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td class="l">รวม ${rows.length} ประเภท</td><td class="num"><b>${fmtN(tot)}</b></td><td></td><td class="l muted">อัปเดต ${rows.filter(r => r.ex).length} · สร้างใหม่ ${rows.filter(r => !r.ex && r.create).length} · ไม่บันทึก ${rows.filter(r => !r.ex && !r.create).length}</td></tr></tfoot></table></div>`;
+  };
+  $('qpText').oninput = prev; $('qpLine').oninput = prev; $('qpTop').onchange = () => { rows = []; prev(); }; $('qpWeek').onchange = prev;
+  $('qpPrev').onchange = e => { const c = e.target.closest('[data-qc]'); if (c) { rows[Number(c.dataset.qc)].create = c.checked; prev(); } };
+  prev(); setTimeout(() => $('qpText').focus(), 60);
+  $('qpSave').onclick = async () => {
+    const wk = $('qpWeek').value ? wkStart($('qpWeek').value) : '', ln = $('qpLine').value.trim(), unit = $('qpUnit').value.trim();
+    const errs = [];
+    if (!wk) errs.push('กรุณาเลือกสัปดาห์'); if (!ln) errs.push('กรุณาระบุไลน์'); if (!rows.length) errs.push('ยังไม่มีข้อมูลที่อ่านได้');
+    $('qpErr').textContent = errs.join(' · '); if (errs.length) return;
+    if (!await ensureAuth()) return;
+    const payload = { week: wk, line: ln, unit, rows: rows.map(r => ({ name: r.name, qty: r.qty, create: !!r.create })) };
+    closeModal();
+    bgSave(`Defect ${ln} ${wkLabel(wk)}`, () => writeCall('saveQualityWeek', payload))
+      .then(r => { toast(`บันทึก ${ln} · ${wkLabel(wk)} — อัปเดต ${r.updated} · สร้างใหม่ ${r.added}`); L.week = wk; applyLogData('quality', r); },
+        e => toastAction('บันทึกไม่สำเร็จ: ' + errMsg(e), 'ลองอีกครั้ง', () => qPaste()));
+  };
+}
+
+/* ---------- ฟอร์มปัญหา (อัปเดต Progress / การแก้ไข / รูปก่อน-หลัง) ---------- */
+const QF = { weeks: {} };
+function qForm(it, preset, draft) {
+  const L = LOGS.quality, d = L.data, wk = L.week || wkStart(APP.boot.today);
+  F.key = 'quality'; F.item = it;
+  const v = draft ? draft.values : it ? it.val : (preset || {});
+  const det = draft ? draft.details : it ? it.det : { unit: 'ครั้ง', pct: 0, weeks: {}, nBefore: 0, due: '' };
+  F.photos = draft ? draft.photos : it ? it.photos.map((id, i) => ({ id, after: i >= (det.nBefore || 0) })) : [];
+  QF.weeks = JSON.parse(JSON.stringify(det.weeks || {}));
+  if (!QF.weeks[wk]) QF.weeks[wk] = {};
+  const lines = uniq(d.items.map(x => x.val.line).concat(APP.boot.sheets.map(s => s.name)));
+  const people = uniq(d.items.flatMap(x => [x.val.owner, x.val.reporter]));
+  const status = v.status || 'เปิด';
+  const inp = (k, label, val, list, extra) => `<div class="fld half"><label for="lf_${k}">${label}</label><input id="lf_${k}" class="inp" ${list ? `list="dl_q${k}"` : ''} maxlength="300" value="${esc(val || '')}" autocomplete="off" ${extra || ''}>${list ? dlist('dl_q' + k, list) : ''}</div>`;
+  const ta = (k, label, val) => `<div class="fld"><label for="lf_${k}">${label}</label><textarea id="lf_${k}" class="inp" rows="3" maxlength="3000">${esc(val || '')}</textarea></div>`;
+  const body = `
+    <div class="tsec"><h4>1 · ปัญหา</h4><div class="fgrid">
+      ${inp('line', 'ไลน์ *', v.line, lines)}${inp('defect', 'ปัญหา / ประเภท Defect *', v.defect, uniq(d.items.map(x => x.val.defect)))}
+      ${inp('product', 'สินค้าที่พบ', v.product, uniq(APP.boot.products.map(p => p.name)))}
+      <div class="fld half"><label for="qf_unit">หน่วยนับ</label><input id="qf_unit" class="inp" list="dl_qfu" maxlength="40" value="${esc(det.unit || '')}">${dlist('dl_qfu', ['ครั้ง', 'ชิ้น', 'ซอง', 'kg'])}</div>
+      ${inp('owner', 'ผู้รับผิดชอบ', v.owner, people)}${inp('reporter', 'ผู้บันทึก', v.reporter, people)}
+      <div class="fld half"><label for="lf_date">พบครั้งแรก</label><input id="lf_date" class="inp" type="date" value="${esc(v.date || wk)}"></div>
+    </div></div>
+    <div class="tsec"><h4>2 · จำนวนที่พบรายสัปดาห์ <span class="muted">(จากการวางข้อมูล QC Report — แก้ได้)</span></h4><div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">สัปดาห์</th><th style="width:130px">จำนวน</th><th style="width:90px">Progress</th><th class="l">บันทึกความคืบหน้า</th></tr></thead><tbody id="qfWeeks"></tbody></table></div></div>
+    <div class="tsec"><h4>3 · การแก้ไข &amp; Progress</h4><div class="fgrid">
+      ${ta('cause', 'สาเหตุ', v.cause)}${ta('solution', 'การแก้ไข / แผนดำเนินการ', v.solution)}
+      <div class="fld half"><label for="qf_due">กำหนดเสร็จ</label><input id="qf_due" class="inp" type="date" value="${esc(det.due || '')}"></div>
+      <div class="fld half"><label for="lf_status">สถานะ</label><select id="lf_status" class="inp">${d.statuses.concat(d.statuses.indexOf(status) < 0 ? [status] : []).map(o => `<option ${o === status ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>
+      <div class="fld"><label for="qf_pct">Progress การแก้ไข</label><div class="tone"><input type="range" id="qf_pct" min="0" max="100" step="5" value="${det.pct || 0}"><b id="qf_pctV" style="min-width:48px">${det.pct || 0}%</b></div></div>
+      <div class="fld"><label for="qf_note">ความคืบหน้าสัปดาห์นี้ <span class="muted">(${esc(wkLabel(wk))})</span></label><textarea id="qf_note" class="inp" rows="2" maxlength="1000" placeholder="เช่น เปลี่ยนเทฟลอนซีลแล้ว รอดูผล 1 สัปดาห์">${esc((QF.weeks[wk] || {}).note || '')}</textarea></div>
+    </div></div>
+    <div class="tsec"><h4>4 · รูปภาพ <span class="muted" id="lfPicN"></span></h4>
+      <div class="qpics"><div><b class="qph">ก่อนแก้ / ปัญหาที่พบ</b><div class="pgrid" id="qPicsB"></div><div class="picbtns"><label class="btn">${SVG.camera}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick data-after="0"></label><label class="btn">${SVG.image}เลือกรูป<input type="file" accept="image/*" multiple hidden data-pick data-after="0"></label></div></div>
+      <div><b class="qph after">หลังแก้ไข</b><div class="pgrid" id="qPicsA"></div><div class="picbtns"><label class="btn">${SVG.camera}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick data-after="1"></label><label class="btn">${SVG.image}เลือกรูป<input type="file" accept="image/*" multiple hidden data-pick data-after="1"></label></div></div></div>
+      <p class="hint">รวมสูงสุด ${d.pictureSlots} รูป · ย่อรูปอัตโนมัติก่อนอัปโหลด</p></div>`;
+  openModal(it ? `อัปเดตปัญหา · ${itemId(d, it)} · ${v.defect || ''}` : 'เพิ่มปัญหาคุณภาพ', body + '<div class="ferr" id="lfErr"></div>',
+    `${it ? `<button class="btn danger-o" id="lfDel">${SVG.trash}ลบ</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="lfSave">${SVG.save}บันทึก</button>`, true);
+  const drawWeeks = () => {
+    const ks = Object.keys(QF.weeks).sort().reverse();
+    $('qfWeeks').innerHTML = ks.map(w => { const x = QF.weeks[w] || {}; return `<tr class="${w === wk ? 'cur' : ''}"><td class="l">${esc(wkLabel(w))}${w === wk ? ' <span class="badge s-info"><i>•</i>สัปดาห์ที่เลือก</span>' : ''}</td>
+      <td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-qw="${w}" value="${x.qty == null ? '' : x.qty}"></td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l muted" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('');
+  };
+  drawWeeks();
+  $('qfWeeks').oninput = e => { const x = e.target.closest('[data-qw]'); if (x) { const w = x.dataset.qw; QF.weeks[w] = QF.weeks[w] || {}; QF.weeks[w].qty = x.value === '' ? null : Number(x.value); } };
+  $('qf_pct').oninput = e => { $('qf_pctV').textContent = e.target.value + '%'; if (Number(e.target.value) >= 100 && $('lf_status').value !== 'ปิดงาน') $('lf_status').value = 'ปิดงาน'; else if (Number(e.target.value) > 0 && $('lf_status').value === 'เปิด') $('lf_status').value = 'กำลังแก้ไข'; };
+  $('lf_status').onchange = e => { if (e.target.value === 'ปิดงาน') { $('qf_pct').value = 100; $('qf_pctV').textContent = '100%'; } };
+  renderQPics();
+  document.querySelectorAll('#mBody [data-pick]').forEach(inp => inp.onchange = e => {
+    const files = [...e.target.files]; e.target.value = '';
+    const room = d.pictureSlots - F.photos.length, after = inp.dataset.after === '1';
+    if (files.length > room) toast(`เพิ่มรูปได้อีก ${room} รูป (สูงสุด ${d.pictureSlots} รูปต่อรายการ)`, 'err');
+    files.slice(0, Math.max(0, room)).forEach(f => F.photos.push({ file: f, url: URL.createObjectURL(f), after }));
+    renderQPics();
+  });
+  $('mBody').querySelector('.qpics').onclick = e => { const x = e.target.closest('[data-rm]'); if (x) { const p = F.photos.splice(Number(x.dataset.rm), 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); renderQPics(); } };
+  $('lfSave').onclick = () => saveLogForm();
+  if (it) $('lfDel').onclick = () => deleteLogItem();
+  MODAL_ON_CLOSE = () => F.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
+}
+function renderQPics() {
+  const d = LOGS.quality.data;
+  $('lfPicN').textContent = `(${F.photos.length} / ${d.pictureSlots})`;
+  const th = (p, i) => `<div class="pthumb ph ${p.url ? 'loaded' : ''}">${p.url ? `<img src="${p.url}" alt="">` : `<img data-id="${esc(p.id)}" alt="">`}<button type="button" class="rm" data-rm="${i}" title="เอารูปนี้ออก">${SVG.x}</button>${p.url ? '<span class="new">ใหม่</span>' : ''}</div>`;
+  const empty = '<div class="ic-nophoto" style="margin:0;height:70px;grid-column:1/-1">ยังไม่มีรูป</div>';
+  $('qPicsB').innerHTML = F.photos.map((p, i) => p.after ? '' : th(p, i)).join('') || empty;
+  $('qPicsA').innerHTML = F.photos.map((p, i) => p.after ? th(p, i) : '').join('') || empty;
+  $('mBody').querySelectorAll('.qpics img[data-id]').forEach(img => loadImg(img, img.dataset.id, 320));
+  document.querySelectorAll('#mBody [data-pick]').forEach(inp => inp.closest('label').classList.toggle('disabled', F.photos.length >= d.pictureSlots));
+}
+/** อ่านค่าเพิ่มเติมจากฟอร์ม (details) · เรียงรูป: ก่อนแก้ → หลังแก้ */
+function qCollect() {
+  const wk = LOGS.quality.week || wkStart(APP.boot.today);
+  const pct = Number($('qf_pct').value) || 0, note = $('qf_note').value.trim();
+  const weeks = JSON.parse(JSON.stringify(QF.weeks));
+  weeks[wk] = Object.assign({}, weeks[wk], { pct });
+  if (note) weeks[wk].note = note; else delete weeks[wk].note;
+  Object.keys(weeks).forEach(w => { const x = weeks[w]; if (x.qty == null || x.qty === '' || !isFinite(x.qty)) delete x.qty; if (!Object.keys(x).length) delete weeks[w]; });
+  const before = F.photos.filter(p => !p.after), after = F.photos.filter(p => p.after);
+  F.photos = before.concat(after);
+  return { unit: $('qf_unit').value.trim(), due: $('qf_due').value, pct, nBefore: before.length, weeks };
+}
+
+/* ---------- ดูรายละเอียดปัญหา ---------- */
+function qView(it) {
+  if (!it) return;
+  const L = LOGS.quality, d = L.data, v = it.val, det = it.det, idx = L.view.indexOf(it), ov = qOverdue(it);
+  const ks = Object.keys(det.weeks).sort();
+  const mx = Math.max(1, ...ks.map(w => det.weeks[w].qty || 0));
+  const kv = (label, val) => `<div class="tv-kv"><span>${esc(label)}</span><b>${val ? esc(val) : '<span class="muted">–</span>'}</b></div>`;
+  const pics = (arr, off) => arr.length ? `<div class="tv-pics">${arr.map((id, k) => `<div class="ph" data-src="quality" data-open="${idx}" data-k="${k + off}"><img data-id="${esc(id)}" alt="" loading="lazy"></div>`).join('')}</div>` : '<div class="empty" style="padding:12px">ไม่มีรูป</div>';
+  const nb = Math.min(det.nBefore || 0, it.photos.length);
+  const body = `<div class="tview">
+    <div class="tv-head"><div style="min-width:0"><div class="ic-head" style="margin:0 0 6px"><span class="ic-id">${esc(itemId(d, it))}</span>${ov ? '<span class="badge s-critical"><i>!</i>เลยกำหนด</span>' : sBadge(it, 'quality')}</div>
+      <h2>${esc(v.defect)}</h2><div class="muted">${esc([v.line, v.product].filter(Boolean).join(' · '))}</div></div>
+      <div class="tv-res" style="background:var(--hover-2);min-width:150px"><small>Progress</small><b>${it.statusKey === 'closed' ? 'ปิดงาน' : (det.pct || 0) + '%'}</b>${qBar(det.pct || 0, it.statusKey === 'closed')}</div></div>
+    <h4 class="tv-h">ข้อมูลทั่วไป</h4>
+    <div class="tv-grid">${kv('ไลน์', v.line)}${kv('สินค้าที่พบ', v.product)}${kv('หน่วยนับ', qUnit(it))}${kv('ผู้รับผิดชอบ', v.owner)}${kv('กำหนดเสร็จ', det.due ? thDate(det.due) + (ov ? ' (เลยกำหนด)' : '') : '')}${kv('พบครั้งแรก', it.iso ? wkLabel(wkStart(it.iso)) : '')}${kv('สถานะ', v.status)}${kv('ผู้บันทึก', v.reporter)}</div>
+    <h4 class="tv-h">จำนวนที่พบ & ความคืบหน้ารายสัปดาห์</h4>
+    ${ks.length ? `<div class="tbl-wrap"><table class="tv-tbl"><thead><tr><th class="l">สัปดาห์</th><th class="l" style="width:40%">จำนวนที่พบ</th><th>Progress</th><th class="l">ความคืบหน้า</th></tr></thead><tbody>${ks.slice().reverse().map(w => { const x = det.weeks[w];
+      return `<tr><td class="l" style="white-space:nowrap">${esc(wkLabel(w))}</td><td class="l">${x.qty != null ? `<div class="qwbar"><i style="width:${x.qty / mx * 100}%"></i><b>${fmtN(x.qty)} ${esc(qUnit(it))}</b></div>` : '<span class="muted">–</span>'}</td><td class="num">${x.pct == null ? '–' : x.pct + '%'}</td><td class="l" style="white-space:pre-wrap">${esc(x.note || '')}</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="empty" style="padding:12px">ยังไม่มีข้อมูลรายสัปดาห์</div>'}
+    <h4 class="tv-h">สาเหตุ &amp; การแก้ไข</h4>
+    <div class="ic-block cause"><h4>สาเหตุ</h4><p style="margin:0;white-space:pre-wrap;line-height:1.6">${v.cause ? esc(v.cause) : '<span class="muted">–</span>'}</p></div>
+    <div class="ic-block fix"><h4>การแก้ไข / แผนดำเนินการ</h4><p style="margin:0;white-space:pre-wrap;line-height:1.6">${v.solution ? esc(v.solution) : '<span class="muted">–</span>'}</p></div>
+    <div class="qviewpics"><div><h4 class="tv-h">รูปก่อนแก้ / ปัญหาที่พบ <span class="muted">(${nb})</span></h4>${pics(it.photos.slice(0, nb), 0)}</div>
+      <div><h4 class="tv-h">รูปหลังแก้ไข <span class="muted">(${it.photos.length - nb})</span></h4>${pics(it.photos.slice(nb), nb)}</div></div>
+    <p class="tv-foot muted">Quality Problem · ${esc(itemId(d, it))} · พิมพ์จาก SMC Production Web App</p></div>`;
+  openModal(`Quality Problem · ${itemId(d, it)}`, body,
+    `<button class="btn" id="tvPrint">${SVG.print}พิมพ์</button><span style="flex:1"></span><button class="btn" onclick="closeModal()">ปิด</button><button class="btn primary" id="tvEdit">${SVG.edit}อัปเดต</button>`, true);
+  loadImgsIn('mBody');
+  $('tvEdit').onclick = () => { closeModal(); logForm('quality', it); };
+  $('tvPrint').onclick = printModal;
+}
+
 /* ---------------- ฟอร์มเพิ่ม/แก้ไขรายการ + รูป ---------------- */
 const F = { key: '', item: null, photos: [] };
 function logForm(key, it, preset, draft) {
@@ -4474,6 +4928,7 @@ function logForm(key, it, preset, draft) {
   if (!d) return;
   if (it && !draft && (L.pending || []).some(x => x.row === it.row)) { toast('รายการนี้กำลังบันทึกอยู่ รอสักครู่แล้วค่อยแก้ไข', 'err'); return; }
   if (key === 'test') return testForm(it, preset, draft);
+  if (key === 'quality') return qForm(it, preset, draft);
   F.key = key; F.item = it; F.photos = draft ? draft.photos : it ? it.photos.map(id => ({ id })) : [];
   const lists = {};
   d.fields.filter(f => f.list).forEach(f => {
@@ -4544,8 +4999,8 @@ async function saveLogForm() {
     if (f.req && !values[f.k]) errs.push('กรุณาระบุ ' + f.label);
   });
   if (key === 'patrol' && !values.evidence && !F.photos.length) errs.push('กรอกสิ่งที่พบ หรือแนบรูป อย่างน้อย 1 อย่าง');
-  const details = key === 'test' ? testCollect() : null;
-  if (details) {
+  const details = key === 'test' ? testCollect() : key === 'quality' ? qCollect() : null;
+  if (details && key === 'test') {
     if (!details.type) errs.push('กรุณาระบุประเภทเครื่อง');
     if (details.end && values.date && details.end < values.date) errs.push('วันที่สิ้นสุดต้องไม่ก่อนวันที่ทดสอบ');
   }
@@ -4553,7 +5008,7 @@ async function saveLogForm() {
   if (errs.length) return;
   if (!await ensureAuth()) return;
   // ปิดหน้าต่างทันที → บันทึกเบื้องหลัง (เก็บร่างไว้ ถ้าไม่สำเร็จเปิดฟอร์มเดิมกลับมาได้ ข้อมูล/รูปไม่หาย)
-  const draft = { key, it, values, details, photos: F.photos.slice(), row: it ? it.row : 0, title: details ? [details.type, values.machine].filter(Boolean).join(' · ') : values[d.titleKey] || (key === 'patrol' ? 'Safety Patrol ' + (values.date ? thDate(values.date) : '') : L.title) };
+  const draft = { key, it, values, details, photos: F.photos.slice(), row: it ? it.row : 0, title: key === 'quality' ? [values.line, values.defect].filter(Boolean).join(' · ') : details ? [details.type, values.machine].filter(Boolean).join(' · ') : values[d.titleKey] || (key === 'patrol' ? 'Safety Patrol ' + (values.date ? thDate(values.date) : '') : L.title) };
   MODAL_ON_CLOSE = null; closeModal();
   (L.pending || (L.pending = [])).push(draft); rerender(key);
   bgSave((it ? 'แก้ไข ' : 'เพิ่ม ') + L.title + ': ' + String(draft.title).slice(0, 40), () => runLogSave(draft))
