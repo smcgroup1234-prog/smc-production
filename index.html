@@ -2214,7 +2214,8 @@ async function go(page) {
     else if (A.data) setTimeout(() => Object.values(A.charts).forEach(c => c && c.resize()), 30);
   }
   if (page === 'master' && !MS.data && !MS.loading) loadMaster(false);
-  if (page === 'thai') { if (!TA.data && !TA.loading) loadThai(false); else if (TA.data) { renderThai(); } }
+  // เข้าเมนูการบินไทยทุกครั้ง → แสดงข้อมูลเดิมทันที แล้วดึงยอดผลิตล่าสุดใหม่เสมอ (กันยอดค้างหลังบันทึกผลผลิต)
+  if (page === 'thai') { if (TA.data) renderThai(); if (!TA.loading) loadThai(false); }
   if (LOGS[page]) { const L = LOGS[page]; if (!L.data && !L.loading && !LOGS_ALL) loadAllLogs(); else if (L.data && (L.dirty || page === 'patrol')) rerender(page); }
 }
 function closeDrawer() { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); }
