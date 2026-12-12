@@ -2323,7 +2323,18 @@ function renderEntry() {
   updateEntryTotals();
 }
 
-const flavorOf = name => { const k = keyOf(name); return (E.data && E.data.flavors || []).find(f => keyOf(f.name) === k || keyOf(f.label) === k); };
+/* หา "รสตามม้วนฟิล์ม" ของชื่อสินค้า — ตรงทั้งชื่อก่อน ไม่งั้นเทียบแก่นชื่อ (ตัด ข้าวกรอบ / รส / การบินไทย / Lot / ช่องว่าง) แบบเดียวกับเมนูการบินไทย
+   เช่น "ข้าวกรอบหอมดอง การบินไทย" → ข้าวกรอบรสหอมดอง · "…พาเมซานชีส" ไม่บอกกรัม → ไม่จับคู่ */
+const TA_LOT_RX = /[\s\-_(\[]*(?:lot|ล็อต|ล๊อต|ล็อท|ล๊อท|ลอต)\s*[:#.\-]?\s*([^\s)\]]+)[)\]]?\s*$/i;
+const taCore = x => String(x || '').toLowerCase().replace(TA_LOT_RX, '').replace(/(\d+)\s*(กรัม|กรม|gm|gr|g)(?![a-z])/g, '$1g').replace(/ข้าวกรอบ|การบินไทย|thai\s*airways?|\(tg\)|รส/g, '').replace(/[\s\-_.,()\[\]/]+/g, '');
+const flavorOf = name => {
+  const F = (E.data && E.data.flavors) || [], k = keyOf(name);
+  const ex = F.find(f => keyOf(f.name) === k || keyOf(f.label) === k); if (ex || !k) return ex;
+  const pc = taCore(name); if (!pc) return undefined;
+  let best = null, bl = 0;
+  F.forEach(f => [f.name, f.label].forEach(n => { const c = taCore(n); if (c && pc.indexOf(c) >= 0 && c.length > bl) { best = f; bl = c.length; } }));
+  return best || undefined;
+};
 /* ส่งวันที่: เลือกจากงวดส่งที่ยังไม่ส่งของรสนั้น (PO เปิดอยู่) · ว่าง = ระบบตัดให้งวดที่ส่งก่อนก่อนอัตโนมัติ */
 function shipSel(r) {
   const fv = r.product ? flavorOf(r.product) : null, opts = fv && fv.slots ? fv.slots : [];
