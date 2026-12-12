@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v5.9 (Supabase)';
+window.__BUILD = 'SMC-APP Web v6.0 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -867,6 +867,9 @@ select.wklabel{min-width:230px;max-width:290px}
 
 
 /* v5.0 การบินไทย */
+.tadj{border:1px solid var(--border);background:var(--bg-1,#fff);border-radius:7px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;margin-right:6px;vertical-align:middle;cursor:pointer;color:var(--ink-2)}
+.tadj:hover{color:var(--ink);border-color:var(--ink-2)}
+.tadj svg{width:14px;height:14px}
 .tatrace{font-size:11px;color:var(--ink-2);margin-top:3px;line-height:1.5;text-align:right}
 .tadlvs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .tadlv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;padding:5px 8px;border-radius:8px;background:var(--bg-2,#f6f5f1)}
@@ -1884,6 +1887,14 @@ window.SMC_CONFIG = {
     await tbl_(sb.from('ta_film_tx').insert(rows));   // ทั้งชุดในคำสั่งเดียว — สำเร็จหรือไม่สำเร็จทั้งหมด
     return { ok: true, n: rows.length };
   }
+  async function updateTaFilm(p) {   // แก้รายการฟิล์มย้อนหลัง (วันที่ / จำนวน / เครื่อง / หมายเหตุ)
+    p = p || {};
+    const row = { tx_date: String(p.date || ''), rolls: Number(p.rolls), machine: ['M1', 'M2', ''].indexOf(p.machine || '') >= 0 ? (p.machine || '') : '', note: String(p.note || '').slice(0, 500) };
+    if (!ISO_.test(row.tx_date)) throw new Error('วันที่ไม่ถูกต้อง');
+    if (!isFinite(row.rolls) || row.rolls < 0) throw new Error('จำนวนต้องไม่ติดลบ');
+    await tbl_(sb.from('ta_film_tx').update(row).eq('id', Number(p.id)));
+    return { ok: true };
+  }
   async function deleteTaFilm(p) { await tbl_(sb.from('ta_film_tx').delete().eq('id', Number(p.id))); return { ok: true }; }
   async function saveTaFlavor(p) {
     p = p || {};
@@ -1973,7 +1984,7 @@ window.SMC_CONFIG = {
     getMasterData, saveProduct,
     getAllLogs, getLogData, saveLog, savePatrolPlan, deleteLog,
     saveTestPlan, getTestTemplates, saveTestTemplate, deleteTestTemplate, saveQualityWeek,
-    getThai, saveTaPo, deleteTaPo, saveTaFilm, deleteTaFilm, saveTaFlavor, saveTaConfig,
+    getThai, saveTaPo, deleteTaPo, saveTaFilm, updateTaFilm, deleteTaFilm, saveTaFlavor, saveTaConfig,
     uploadPhoto, getDriveImage,
     verifyPin: () => true,
     _test: { summarize_, rowsOf_, isoRange_, splitUnits_ }
@@ -5499,7 +5510,7 @@ function renderThai() {
         <td class="num">${x.qty ? fmtN(x.qty - x.rem) : '–'}</td>
         <td class="num"><b>${x.qty ? fmtN(x.rem) : '–'}</b>${x.rem ? `<br><small class="muted">${fmtN(x.rem * x.f.spct)} ซอง</small>` : ''}</td>
         <td class="num">${x.lossPct == null ? '–' : fmtPct(x.lossPct, 2)}<br><small class="muted">${esc(x.lossBasis)}</small></td>
-        <td class="num"><b>${fmtN(r1(x.stock))}</b> ม้วน<br><small class="muted">บนไลน์ ${fmtN(r1(x.line))} · คลัง ${fmtN(r1(x.wh))}</small><br><small class="muted">${x.lastCount ? 'นับล่าสุด ' + esc(thDate(x.lastCount)) : 'ยังไม่เคยนับ'}</small></td>
+        <td class="num"><button class="tadj" data-taadj="${x.f.id}" title="ปรับยอดฟิล์มของรสนี้">${SVG.edit}</button><b>${fmtN(r1(x.stock))}</b> ม้วน<br><small class="muted">บนไลน์ ${fmtN(r1(x.line))} · คลัง ${fmtN(r1(x.wh))}</small><br><small class="muted">${x.lastCount ? 'นับล่าสุด ' + esc(thDate(x.lastCount)) : 'ยังไม่เคยนับ'}</small></td>
         <td class="num">${x.need == null ? '–' : fmtN(Math.round(x.need * 10) / 10) + ' ม้วน'}</td>
         <td class="l">${stCell(x)}</td><td class="l">${timeCell(x)}</td><td class="l">${orderCell(x)}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">ยังไม่มี PO หรือฟิล์ม — เริ่มจาก “+ PO” และ “บันทึกฟิล์ม”</td></tr>'}
       </tbody></table></div></section>
@@ -5530,7 +5541,7 @@ function renderThai() {
     <section class="card mt"><div class="card-h"><div><h2>ประวัติฟิล์ม (ล่าสุด 40 รายการ)</h2><p>รับเข้าคลัง · เบิกขึ้นไลน์ · ใช้หมด · นับคงเหลือ (การนับจริงจะตั้งยอดใหม่ของที่นั้น ณ วันนั้น)</p></div></div>
       <div class="card-b tbl-wrap">${D.tx.length ? `<table class="owntbl tatbl"><thead><tr>${taSortTh('film', 'วันที่')}<th class="l">รส</th><th>ประเภท</th><th>ที่</th><th>ม้วน</th><th>เครื่อง</th><th class="l">หมายเหตุ</th><th></th></tr></thead><tbody>
         ${(l => taDir('film') === 'asc' ? l.reverse() : l)(D.tx.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 40)).map(x => `<tr><td class="l">${esc(thDate(x.date))}</td><td class="l">${esc(taShortName(taF(x.flavor).name))}</td><td>${x.kind === 'in' ? '<span class="badge s-good"><i>+</i>รับเข้าคลัง</span>' : x.kind === 'move' ? '<span class="badge s-warning"><i>→</i>เบิกขึ้นไลน์</span>' : x.kind === 'use' ? '<span class="badge s-serious"><i>−</i>ใช้หมด</span>' : '<span class="badge s-info"><i>=</i>นับคงเหลือ</span>'}</td><td>${x.kind === 'move' ? 'คลัง → ไลน์' : x.loc === 'line' ? 'บนไลน์' : 'ในคลัง'}</td>
-          <td class="num"><b>${fmtN(x.rolls)}</b></td><td class="num">${esc(x.machine || '–')}</td><td class="l muted">${esc(x.note)}</td><td><button class="icon-btn" data-tadelfilm="${x.id}" title="ลบรายการนี้">${SVG.trash}</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:20px">ยังไม่มีการบันทึกฟิล์ม — กด “บันทึกฟิล์ม” แล้วเริ่มจาก “นับคงเหลือ” ของแต่ละรส</div>'}</div></section>`;
+          <td class="num"><b>${fmtN(x.rolls)}</b></td><td class="num">${esc(x.machine || '–')}</td><td class="l muted">${esc(x.note)}</td><td style="white-space:nowrap"><button class="icon-btn" data-taeditfilm="${x.id}" title="แก้ไขรายการนี้">${SVG.edit}</button><button class="icon-btn" data-tadelfilm="${x.id}" title="ลบรายการนี้">${SVG.trash}</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:20px">ยังไม่มีการบันทึกฟิล์ม — กด “บันทึกฟิล์ม” แล้วเริ่มจาก “นับคงเหลือ” ของแต่ละรส</div>'}</div></section>`;
   $('thaiSub').textContent = `ผลผลิตจาก ${D.cfg.m1} / ${D.cfg.m2} · ${D.flavors.filter(f => f.active).length} รส · Lead time ฟิล์ม ${D.cfg.lead} วัน`;
   taCharts(C);
 }
@@ -5650,6 +5661,8 @@ function onThaiClick(e) {
   const vw = e.target.closest('[data-taview]'); if (vw) { logView('ta', LOGS.ta.view[Number(vw.dataset.taview)]); return; }
   if (e.target.closest('[data-taissue]')) { logForm('ta', null, { date: APP.boot.today }); return; }
   const dd = e.target.closest('[data-taday]'); if (dd) { const it = LOGS.ta.view.find(x => x.iso === dd.dataset.taday); if (it) logView('ta', it); return; }
+  const aj = e.target.closest('[data-taadj]'); if (aj) { taAdjust(Number(aj.dataset.taadj)); return; }
+  const ef = e.target.closest('[data-taeditfilm]'); if (ef) { taEditFilm(Number(ef.dataset.taeditfilm)); return; }
   const df = e.target.closest('[data-tadelfilm]');
   if (df) { (async () => { if (!await askConfirm('ลบรายการฟิล์ม', 'ลบรายการนี้? ยอดคงเหลือจะคำนวณใหม่', 'ลบ', true)) return; try { await writeCall('deleteTaFilm', { id: Number(df.dataset.tadelfilm) }); toast('ลบแล้ว'); loadThai(true); } catch (err) { toast('ลบไม่สำเร็จ: ' + errMsg(err), 'err'); } })(); }
 }
@@ -5789,6 +5802,54 @@ function taFilmForm(kind0) {
     if (!await ensureAuth()) return;
     $('tfSave').disabled = true;
     try { await writeCall('saveTaFilm', { rows }); closeModal(); toast(`บันทึกฟิล์ม ${rows.length} รายการ`); loadThai(true); } catch (e) { $('tfErr').textContent = errMsg(e); $('tfSave').disabled = false; }
+  };
+}
+
+/* ปรับยอดฟิล์มของรสเดียว ได้ทุกเวลา — บันทึกเป็น "นับคงเหลือ" ณ วันที่เลือก (ตั้งยอดใหม่ของที่ที่แก้) */
+function taAdjust(fid) {
+  const D = TA.data; if (!D) return;
+  const x = (TA.C || taCompute(D)).fl.find(y => y.f.id === fid); if (!x) return;
+  openModal('ปรับยอดฟิล์ม · ' + taShortName(x.f.name), `
+    <div class="fgrid">
+      <div class="fld half"><label for="taLine">บนไลน์ (ม้วน)</label><input id="taLine" class="inp" type="number" min="0" step="any" inputmode="decimal" value="${r1(x.line)}"></div>
+      <div class="fld half"><label for="taWh">ในคลัง (ม้วน)</label><input id="taWh" class="inp" type="number" min="0" step="any" inputmode="decimal" value="${r1(x.wh)}"></div>
+      <div class="fld half"><label for="taAdDate">ณ วันที่</label><input id="taAdDate" class="inp" type="date" value="${esc(APP.boot.today)}"></div>
+      <div class="fld half"><label for="taAdNote">หมายเหตุ</label><input id="taAdNote" class="inp" maxlength="500" placeholder="เช่น นับจริงหลังเปลี่ยน Lot"></div>
+    </div>
+    <p class="hint">ยอดในระบบตอนนี้: บนไลน์ <b>${fmtN(r1(x.line))}</b> · คลัง <b>${fmtN(r1(x.wh))}</b> · รวม <b>${fmtN(r1(x.stock))}</b> ม้วน — แก้เป็นยอดจริงแล้วกดบันทึก ระบบจะตั้งยอดใหม่ ณ วันที่เลือก (เฉพาะช่องที่เปลี่ยน) · ปรับซ้ำได้ทุกเมื่อ</p>
+    <div class="ferr" id="taAdErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="taAdSave">${SVG.save}บันทึก</button>`);
+  $('taAdSave').onclick = async () => {
+    const date = $('taAdDate').value, note = $('taAdNote').value.trim() || 'ปรับยอด', rows = [];
+    [['line', $('taLine').value, x.line], ['wh', $('taWh').value, x.wh]].forEach(([loc, v, cur]) => { if (v !== '' && Math.abs(Number(v) - cur) > 1e-9) rows.push({ flavor: fid, date, kind: 'count', loc, rolls: Number(v), machine: '', note }); });
+    const errs = [];
+    if (!date) errs.push('กรุณาเลือกวันที่'); if (rows.some(r => !(r.rolls >= 0))) errs.push('จำนวนต้องไม่ติดลบ');
+    if (!errs.length && !rows.length) { closeModal(); toast('ยอดไม่เปลี่ยน'); return; }
+    $('taAdErr').textContent = errs.join(' · '); if (errs.length) return;
+    if (!await ensureAuth()) return;
+    $('taAdSave').disabled = true;
+    try { await writeCall('saveTaFilm', { rows }); closeModal(); toast('ปรับยอดฟิล์มแล้ว'); loadThai(true); } catch (e) { $('taAdErr').textContent = errMsg(e); $('taAdSave').disabled = false; }
+  };
+}
+/* แก้รายการฟิล์มย้อนหลัง */
+function taEditFilm(id) {
+  const x = (TA.data.tx || []).find(t => t.id === id); if (!x) return;
+  const K = { in: 'รับเข้าคลัง', move: 'เบิกขึ้นไลน์', use: 'ใช้หมด (บนไลน์)', count: 'นับคงเหลือ' + (x.loc === 'line' ? ' · บนไลน์' : ' · ในคลัง') };
+  openModal('แก้ไขรายการฟิล์ม · ' + taShortName(taF(x.flavor).name), `
+    <div class="fgrid">
+      <div class="fld half"><label>ประเภท</label><input class="inp" value="${esc(K[x.kind] || x.kind)}" readonly></div>
+      <div class="fld half"><label for="teDate">วันที่</label><input id="teDate" class="inp" type="date" value="${esc(x.date)}"></div>
+      <div class="fld half"><label for="teRolls">จำนวน (ม้วน)</label><input id="teRolls" class="inp" type="number" min="0" step="any" inputmode="decimal" value="${x.rolls}"></div>
+      <div class="fld half"><label for="teMach">เครื่อง</label><select id="teMach" class="inp">${['', 'M1', 'M2'].map(m => `<option value="${m}" ${m === (x.machine || '') ? 'selected' : ''}>${m || 'ไม่ระบุ'}</option>`).join('')}</select></div>
+      <div class="fld"><label for="teNote">หมายเหตุ</label><input id="teNote" class="inp" maxlength="500" value="${esc(x.note || '')}"></div>
+    </div><div class="ferr" id="teErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="teSave">${SVG.save}บันทึก</button>`);
+  $('teSave').onclick = async () => {
+    const p = { id, date: $('teDate').value, rolls: $('teRolls').value === '' ? NaN : Number($('teRolls').value), machine: $('teMach').value, note: $('teNote').value.trim() };
+    if (!p.date || !(p.rolls >= 0)) { $('teErr').textContent = 'กรุณาใส่วันที่และจำนวนที่ไม่ติดลบ'; return; }
+    if (!await ensureAuth()) return;
+    $('teSave').disabled = true;
+    try { await writeCall('updateTaFilm', p); closeModal(); toast('แก้ไขแล้ว'); loadThai(true); } catch (e) { $('teErr').textContent = errMsg(e); $('teSave').disabled = false; }
   };
 }
 
