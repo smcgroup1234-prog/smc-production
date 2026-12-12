@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v5.7 (Supabase)';
+window.__BUILD = 'SMC-APP Web v5.8 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -1426,16 +1426,16 @@ window.SMC_CONFIG = {
         const [pos, pl, dl] = await Promise.all([
           selectAll('ta_pos', 'id, po_no, due_date, status', q => q.eq('status', 'open')),
           selectAll('ta_po_lines', 'po_id, flavor_id, qty_ct', q => q.order('id')),
-          selectAll('ta_po_deliveries', 'po_id, flavor_id, due_date, qty_ct, delivered', q => q.order('due_date')).catch(() => [])
+          dlvRows_('po_id, flavor_id, due_date, qty_ct, delivered').then(r => r || [])
         ]);
-        const add = (fid, due, po, qty) => { const L = slotsBy[fid] || (slotsBy[fid] = []); const x = L.find(z => z.due === due); if (x) { x.qty += qty; if (x.po.indexOf(po) < 0) x.po.push(po); } else L.push({ due, qty, po: [po] }); };
+        const add = (fid, due, po, qty, lot) => { lot = norm_(lot); const L = slotsBy[fid] || (slotsBy[fid] = []); const x = L.find(z => z.due === due && z.lot === lot); if (x) { x.qty += qty; if (x.po.indexOf(po) < 0) x.po.push(po); } else L.push({ due, lot, qty, po: [po] }); };
         pos.forEach(po => pl.filter(l => Number(l.po_id) === Number(po.id)).forEach(l => {
           const D = dl.filter(d => Number(d.po_id) === Number(po.id) && Number(d.flavor_id) === Number(l.flavor_id));
-          D.filter(d => !d.delivered).forEach(d => add(Number(l.flavor_id), String(d.due_date).slice(0, 10), po.po_no, Number(d.qty_ct)));
+          D.filter(d => !d.delivered).forEach(d => add(Number(l.flavor_id), String(d.due_date).slice(0, 10), po.po_no, Number(d.qty_ct), d.lot));
           const left = Number(l.qty_ct) - D.reduce((t, d) => t + Number(d.qty_ct), 0);
           if (left > 1e-9) add(Number(l.flavor_id), String(po.due_date).slice(0, 10), po.po_no, left);
         }));
-        Object.values(slotsBy).forEach(L => L.sort((a, b) => a.due.localeCompare(b.due)));
+        Object.values(slotsBy).forEach(L => L.sort((a, b) => a.due.localeCompare(b.due) || a.lot.localeCompare(b.lot, undefined, { numeric: true })));
       } catch (e) { /* ยังไม่มีตาราง PO → ไม่มีตัวเลือกวันส่ง */ }
     }
     const lossArr = m => s.loss.map(l => { const v = (m || {})[String(l.id)]; return v == null ? null : Number(v); });
@@ -1790,6 +1790,11 @@ window.SMC_CONFIG = {
   /* ================= การบินไทย (v5.0) ================= */
   const tbl_ = async (q) => { const { data, error } = await q; if (error) throw thrown(error); return data; };
   /** ข้อมูลทั้งหมดของเมนู: รส · PO · ฟิล์ม · ตั้งค่า · ผลผลิต L9 M1/M2 ของรสเหล่านี้ (ตั้งแต่ from ถึง to) */
+  // งวดส่ง: ลองอ่านพร้อม Lot (SQL 14) → ไม่มีคอลัมน์ ก็อ่านแบบเดิม → ไม่มีตาราง (ยังไม่รัน 12) = null
+  async function dlvRows_(cols) {
+    const q = c => selectAll('ta_po_deliveries', c, x => x.order('due_date').order('id'));
+    try { return await q(cols + ', lot'); } catch (e) { try { return await q(cols); } catch (e2) { return null; } }
+  }
   async function getThai(p) {
     p = p || {};
     const [struct, flavors, pos, lines, tx, cfgRows, dlv] = await Promise.all([
@@ -1800,7 +1805,7 @@ window.SMC_CONFIG = {
       selectAll('ta_film_tx', 'id, flavor_id, tx_date, kind, loc, rolls, machine, note, created_at', q => q.order('tx_date').order('id')),
       selectAll('ta_config', 'id, lead_days, m1_line, m2_line', q => q.eq('id', 1)),
       // งวดส่ง (SQL 12) — ยังไม่ได้รัน = ไม่มีงวด ใช้วันครบกำหนดของ PO ตามเดิม
-      selectAll('ta_po_deliveries', 'id, po_id, flavor_id, due_date, qty_ct, delivered, delivered_date, note', q => q.order('due_date').order('id')).catch(() => null)
+      dlvRows_('id, po_id, flavor_id, due_date, qty_ct, delivered, delivered_date, note')
     ]);
     const cfg = cfgRows[0] || { lead_days: 30, m1_line: 'L9 M1', m2_line: 'L9 M2' };
     const F = flavors.map(f => ({ id: Number(f.id), name: f.name, product: norm_(f.product_name) || f.name, spct: Number(f.sachet_per_ct) || 150, spr: f.sachet_per_roll == null ? null : Number(f.sachet_per_roll), active: f.active !== false }));
@@ -1827,7 +1832,7 @@ window.SMC_CONFIG = {
     };
     const POs = pos.map(x => ({ id: Number(x.id), no: x.po_no, date: String(x.po_date).slice(0, 10), due: String(x.due_date).slice(0, 10), status: x.status, note: x.note || '',
       lines: lines.filter(l => Number(l.po_id) === Number(x.id)).map(l => ({ id: Number(l.id), flavor: Number(l.flavor_id), qty: Number(l.qty_ct) })),
-      dlv: (dlv || []).filter(d => Number(d.po_id) === Number(x.id)).map(d => ({ id: Number(d.id), flavor: Number(d.flavor_id), due: String(d.due_date).slice(0, 10), qty: Number(d.qty_ct), done: !!d.delivered, doneDate: d.delivered_date ? String(d.delivered_date).slice(0, 10) : '', note: d.note || '' })) }));
+      dlv: (dlv || []).filter(d => Number(d.po_id) === Number(x.id)).map(d => ({ id: Number(d.id), flavor: Number(d.flavor_id), lot: norm_(d.lot), due: String(d.due_date).slice(0, 10), qty: Number(d.qty_ct), done: !!d.delivered, doneDate: d.delivered_date ? String(d.delivered_date).slice(0, 10) : '', note: d.note || '' })) }));
     const TX = tx.map(t => ({ id: Number(t.id), flavor: Number(t.flavor_id), date: String(t.tx_date).slice(0, 10), kind: t.kind, loc: t.loc === 'line' ? 'line' : t.kind === 'use' || t.kind === 'move' ? 'line' : 'wh', rolls: Number(t.rolls), machine: t.machine || '', note: t.note || '' }));
     // ไลน์ L9 M1 / M2
     const find = nm => struct.find(s => keyOf_(s.name) === keyOf_(nm));
@@ -1837,7 +1842,7 @@ window.SMC_CONFIG = {
     const openPO = POs.filter(x => x.status === 'open');
     let from = p.from || '', to = p.to || '';
     const earliest = openPO.map(x => x.date).sort()[0];
-    const qFrom = [from, earliest].filter(Boolean).sort()[0] || from, qTo = to;
+    const qFrom = [from, earliest].filter(Boolean).sort()[0] || from, qTo = [to, todayIso()].filter(Boolean).sort().pop();   // PO/งวดส่ง ต้องเห็นยอดผลิตถึงวันนี้เสมอ ไม่ว่าเลือกช่วงไหน
     const mach = [m1 && { s: m1, m: 'M1' }, m2 && { s: m2, m: 'M2' }].filter(Boolean);
     let prod = [], raw = [];
     const lossTypes = [];
@@ -2323,8 +2328,9 @@ const flavorOf = name => { const k = keyOf(name); return (E.data && E.data.flavo
 function shipSel(r) {
   const fv = r.product ? flavorOf(r.product) : null, opts = fv && fv.slots ? fv.slots : [];
   return `<select class="inp shipcol" data-f="ship" title="ผลิตแถวนี้ให้งวดส่งวันไหน"><option value="">${opts.length ? '— อัตโนมัติ —' : '— ไม่มีงวดส่ง —'}</option>
-    ${opts.map(o => `<option value="${o.due}" ${o.due === r.ship ? 'selected' : ''}>${esc(thDate(o.due))} · ${esc(o.po.join(', '))} (${fmtN(o.qty)} ลัง)</option>`).join('')}
-    ${r.ship && !opts.some(o => o.due === r.ship) ? `<option value="${esc(r.ship)}" selected>${esc(thDate(r.ship))}</option>` : ''}</select>`;
+    ${(() => { const pick = opts.find(o => o.due === r.ship && o.lot === (r.lot || '').trim()) || opts.find(o => o.due === r.ship);
+      return opts.map(o => `<option value="${o.due}|${esc(o.lot)}" ${o === pick ? 'selected' : ''}>${esc(thDate(o.due))}${o.lot ? ' · Lot ' + esc(o.lot) : ''} · ${esc(o.po.join(', '))} (${fmtN(o.qty)} ลัง)</option>`).join('')
+        + (r.ship && !pick ? `<option value="${esc(r.ship)}|" selected>${esc(thDate(r.ship))}</option>` : ''); })()}</select>`;
 }
 function productCell(r) {
   const d = E.data;
@@ -2376,7 +2382,11 @@ function onEntryInput(e) {
     }
   } else if (f === 'remark') r.remark = t.value;
   else if (f === 'lot') r.lot = t.value;
-  else if (f === 'ship') r.ship = t.value;
+  else if (f === 'ship') {
+    const [due, lot] = String(t.value).split('|'); r.ship = due || '';
+    const li = tr.querySelector('[data-f="lot"]');   // เลือกงวดที่มี Lot → เติม Lot ให้อัตโนมัติ
+    if (lot && li && li.value.trim() !== lot) { li.value = lot; r.lot = lot; }
+  }
   else if (f === 'unit') r.unit = t.value;
   else if (f === 'loss') r.loss[Number(t.dataset.j)] = numVal(t.value);
   else r[f] = numVal(t.value);
@@ -5382,9 +5392,9 @@ function taCompute(D) {
     const slots = [];
     myPO.forEach(x => {
       const q = x.lines.find(l => l.flavor === f.id).qty, dl = (x.dlv || []).filter(d => d.flavor === f.id);
-      dl.forEach(d => slots.push({ po: x, due: d.due, qty: d.qty, shipped: d.done, d }));
+      dl.forEach(d => slots.push({ po: x, due: d.due, lot: d.lot || '', qty: d.qty, shipped: d.done, d }));
       const left = q - dl.reduce((s, d) => s + d.qty, 0);
-      if (left > 1e-9) slots.push({ po: x, due: x.due, qty: left, shipped: false, implicit: true });
+      if (left > 1e-9) slots.push({ po: x, due: x.due, lot: '', qty: left, shipped: false, implicit: true });
     });
     slots.sort((a, b) => a.due.localeCompare(b.due) || a.po.id - b.po.id);
     // ผลิตให้งวดส่ง: นับยอดผลิตตั้งแต่วันที่ PO เก่าสุดของรสนี้ แล้วตัดให้งวดที่ส่งก่อนก่อน (FIFO) · งวดที่ "ส่งแล้ว" ถือว่าผลิตครบ
@@ -5394,7 +5404,11 @@ function taCompute(D) {
     // 1) แถวที่ระบุ "ส่งวันที่" → เข้างวดนั้นก่อน (เกินยอดงวด → ส่วนเกินไปตัดอัตโนมัติ)  2) ที่เหลือ/ไม่ระบุ → งวดที่ส่งก่อนก่อน
     let pool = 0;
     slots.forEach(sl => { sl.tag = 0; });
-    Pp.forEach(p => { const sl = p.ship ? (slots.find(x => x.due === p.ship && !x.shipped) || slots.find(x => x.due === p.ship)) : null; if (sl) sl.tag += p.ct; else pool += p.ct; });
+    // จับงวด: ส่งวันที่ + Lot ตรง → ส่งวันที่ตรง → (ไม่ได้ระบุวันส่ง) Lot ตรงกับงวดที่ยังไม่ส่ง
+    Pp.forEach(p => { const lt = keyOf(p.lot);
+      const sl = p.ship ? (slots.find(x => x.due === p.ship && keyOf(x.lot) === lt && !x.shipped) || slots.find(x => x.due === p.ship && !x.shipped) || slots.find(x => x.due === p.ship))
+        : lt ? slots.find(x => x.lot && keyOf(x.lot) === lt && !x.shipped) : null;
+      if (sl) sl.tag += p.ct; else pool += p.ct; });
     slots.forEach(sl => { pool += Math.max(0, sl.tag - sl.qty); sl.tagUsed = Math.min(sl.tag, sl.qty); });
     slots.forEach(sl => { const m = Math.min(sl.qty - sl.tagUsed, pool); pool -= m; sl.auto = m; sl.made = sl.shipped ? sl.qty : sl.tagUsed + m; sl.rem = sl.qty - sl.made; });
     const alloc = myPO.map(x => { const S = slots.filter(sl => sl.po === x), q = x.lines.find(l => l.flavor === f.id).qty, done = S.reduce((s, sl) => s + sl.made, 0);
@@ -5551,13 +5565,13 @@ function taShipHtml(C) {
   const all = C.fl.flatMap(x => x.slots.map(sl => ({ ...sl, f: x.f })))
     .filter(sl => !sl.shipped || (sl.due >= TA.from && sl.due <= TA.to)).sort((a, b) => a.due.localeCompare(b.due) || a.f.id - b.f.id);
   if (!all.length) return '';
-  return `<section class="card mt"><div class="card-h"><div><h2>เหลือส่งตามวันที่</h2><p>ยอดตั้งต้น = งวดส่งใน PO · ผลิตแล้ว = แถวที่เลือก “ส่งวันที่” นี้ในหน้าบันทึกผลผลิต + ที่ไม่ได้ระบุ (ระบบตัดให้งวดที่ส่งก่อนก่อน)</p></div></div>
-    <div class="card-b tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">ส่งวันที่</th><th class="l">PO</th><th class="l">รส</th><th>ยอดตั้งต้น (ลัง)</th><th>ผลิตแล้ว</th><th>เหลือ</th><th class="l">สถานะ</th></tr></thead><tbody>
+  return `<section class="card mt"><div class="card-h"><div><h2>เหลือส่งตามวันที่</h2><p>ยอดตั้งต้น = งวดส่งใน PO · ผลิตแล้ว = แถวในหน้าบันทึกผลผลิตที่ตรงงวด (เลือกส่งวันที่ หรือ Lot ตรงกัน) + ที่เหลือระบบตัดให้งวดที่ส่งก่อนก่อน</p></div></div>
+    <div class="card-b tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">ส่งวันที่</th><th class="l">PO</th><th class="l">รส</th><th class="l">Lot</th><th>ยอดตั้งต้น (ลัง)</th><th>ผลิตแล้ว</th><th>เหลือ</th><th class="l">สถานะ</th></tr></thead><tbody>
     ${all.map(sl => { const dd = daysBetween(t, sl.due);
       const st = sl.shipped ? '<span class="badge s-good"><i>✓</i>ส่งแล้ว</span>' : sl.rem <= 0 ? '<span class="badge s-info"><i>✓</i>ผลิตครบ รอส่ง</span>'
         : dd < 0 ? `<span class="badge s-critical"><i>!</i>เลยวันส่ง ${-dd} วัน</span>` : `<span class="badge ${dd <= 7 ? 's-warning' : 's-na'}"><i>•</i>อีก ${dd} วัน</span>`;
-      return `<tr class="${!sl.shipped && sl.rem > 0 && dd < 0 ? 'ng' : ''}"><td class="l"><b>${esc(thDate(sl.due))}</b>${sl.implicit ? ' <small class="muted">(ครบกำหนด)</small>' : ''}</td><td class="l">${esc(sl.po.no)}</td><td class="l">${esc(taShortName(sl.f.name))}</td>
-        <td class="num">${fmtN(sl.qty)}</td><td class="num">${fmtN(sl.made)}${!sl.shipped && (sl.tagUsed || sl.auto) ? `<br><small class="muted">${sl.tagUsed ? 'ระบุวันส่ง ' + fmtN(sl.tagUsed) : ''}${sl.tagUsed && sl.auto ? ' · ' : ''}${sl.auto ? 'อัตโนมัติ ' + fmtN(sl.auto) : ''}</small>` : ''}</td>
+      return `<tr class="${!sl.shipped && sl.rem > 0 && dd < 0 ? 'ng' : ''}"><td class="l"><b>${esc(thDate(sl.due))}</b>${sl.implicit ? ' <small class="muted">(ครบกำหนด)</small>' : ''}</td><td class="l">${esc(sl.po.no)}</td><td class="l">${esc(taShortName(sl.f.name))}</td><td class="l">${sl.lot ? '<b>' + esc(sl.lot) + '</b>' : '<span class="muted">–</span>'}</td>
+        <td class="num">${fmtN(sl.qty)}</td><td class="num">${fmtN(sl.made)}${!sl.shipped && (sl.tagUsed || sl.auto) ? `<br><small class="muted">${sl.tagUsed ? 'ตรงงวด ' + fmtN(sl.tagUsed) : ''}${sl.tagUsed && sl.auto ? ' · ' : ''}${sl.auto ? 'อัตโนมัติ ' + fmtN(sl.auto) : ''}</small>` : ''}</td>
         <td class="num"><b class="${sl.rem > 0 ? '' : 'muted'}">${fmtN(Math.max(0, sl.rem))}</b></td><td class="l">${st}</td></tr>`; }).join('')}
     </tbody></table></div></section>`;
 }
@@ -5573,7 +5587,7 @@ function taPoCard(po, C) {
     const st = sl.shipped ? `<span class="badge s-good"><i>✓</i>ส่งแล้ว${sl.d && sl.d.doneDate && sl.d.doneDate !== sl.due ? ' ' + esc(thDate(sl.d.doneDate)) : ''}</span>`
       : sl.rem <= 0 ? '<span class="badge s-info"><i>✓</i>ผลิตครบ รอส่ง</span>'
       : dd < 0 ? `<span class="badge s-critical"><i>!</i>เลยวันส่ง · ขาด ${fmtN(sl.rem)}</span>` : `<span class="badge ${dd <= 7 ? 's-warning' : 's-na'}"><i>•</i>ยังขาด ${fmtN(sl.rem)}</span>`;
-    return `<div class="tadlv${sl.shipped ? ' done' : ''}"><span class="tadlv-d">${esc(thDate(sl.due))}${sl.implicit ? ' <small class="muted">(ครบกำหนด)</small>' : ''}</span><b class="num">${fmtN(sl.qty)} ลัง</b>${st}${short ? ' <span class="badge s-critical"><i>!</i>ฟิล์มไม่พอ</span>' : ''}</div>`;
+    return `<div class="tadlv${sl.shipped ? ' done' : ''}"><span class="tadlv-d">${esc(thDate(sl.due))}${sl.implicit ? ' <small class="muted">(ครบกำหนด)</small>' : ''}</span>${sl.lot ? `<span class="badge s-na"><i>#</i>Lot ${esc(sl.lot)}</span>` : ''}<b class="num">${fmtN(sl.qty)} ลัง</b>${st}${short ? ' <span class="badge s-critical"><i>!</i>ฟิล์มไม่พอ</span>' : ''}</div>`;
   };
   return `<div class="card qline"><div class="qline-h"><b>PO ${esc(po.no)}</b><span>${!open ? '<span class="badge s-good"><i>✓</i>ส่งครบทุกงวด</span>' : dl < 0 ? `<span class="badge s-critical"><i>!</i>งวด ${esc(thDate(open.due))} เลยมา ${-dl} วัน</span>` : `<span class="badge ${dl <= 7 ? 's-warning' : 's-info'}"><i>•</i>งวดถัดไป ${esc(thDate(open.due))} · อีก ${dl} วัน</span>`}</span></div>
     <div style="padding:10px 16px 4px"><div class="qcardprog">${qBar(q ? d / q * 100 : 0, d >= q)}<b>ผลิต ${fmtN(d)} / สั่ง ${fmtN(q)} ลัง</b></div><div class="muted" style="font-size:12px;margin-top:4px">ส่งแล้ว ${fmtN(sh)} ลัง · ค้างส่ง ${fmtN(q - sh)} ลัง</div></div>
@@ -5617,7 +5631,7 @@ function taPoForm(po) {
   const D = TA.data; if (!D) return;
   const fl = D.flavors.filter(f => f.active || (po && po.lines.some(l => l.flavor === f.id)));
   const q = id => { const l = po && po.lines.find(x => x.flavor === id); return l ? l.qty : ''; };
-  let dl = po ? (po.dlv || []).map(d => ({ flavor: d.flavor, due: d.due, qty: d.qty, done: d.done, doneDate: d.doneDate, note: d.note })) : [];
+  let dl = po ? (po.dlv || []).map(d => ({ flavor: d.flavor, lot: d.lot || '', due: d.due, qty: d.qty, done: d.done, doneDate: d.doneDate, note: d.note })) : [];
   openModal(po ? 'แก้ไข PO ' + po.no : 'เพิ่ม PO การบินไทย', `
     <div class="fgrid">
       <div class="fld half"><label for="tpNo">เลขที่ PO *</label><input id="tpNo" class="inp" maxlength="100" value="${esc(po ? po.no : '')}"></div>
@@ -5626,26 +5640,27 @@ function taPoForm(po) {
       <div class="fld half"><label for="tpDue">วันครบกำหนดส่ง (งวดสุดท้าย) *</label><input id="tpDue" class="inp" type="date" value="${esc(po ? po.due : '')}"></div>
       <div class="fld"><label for="tpNote">หมายเหตุ</label><input id="tpNote" class="inp" maxlength="2000" value="${esc(po ? po.note : '')}"></div>
     </div>
-    <h4 class="tv-h">1) ยอดสั่งแต่ละรส (ลัง) <span class="muted" id="tpSum"></span></h4>
+    <h4 class="tv-h">1) ยอดสั่งแต่ละรส (ลัง) <span class="muted" id="tpSum"></span> <span class="muted" style="font-weight:400">— ถ้าใส่งวดส่งในข้อ 2 ไม่ต้องกรอกตรงนี้</span></h4>
     <div class="tbl-wrap"><table class="ttbl" id="tpTbl"><thead><tr><th class="l">รส</th><th style="width:80px">ซอง/ลัง</th><th style="width:130px">ยอดสั่ง (ลัง)</th><th style="width:150px">แบ่งงวดแล้ว / ส่งแล้ว</th></tr></thead><tbody>
       ${fl.map(f => `<tr><td class="l">${esc(f.name)}</td><td class="num muted">${f.spct}</td><td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-tpf="${f.id}" value="${q(f.id)}"></td><td class="num" data-tps="${f.id}"></td></tr>`).join('')}
     </tbody></table></div>
-    <h4 class="tv-h">2) งวดส่ง <span class="muted">— รสเดียวแบ่งส่งได้หลายงวด · ยอดที่ไม่ได้แบ่งงวด = ส่งวันครบกำหนด</span></h4>
-    ${D.hasDlv ? `<div class="tbl-wrap"><table class="ttbl"><thead><tr><th style="width:150px">วันส่ง</th><th class="l">รส</th><th style="width:120px">จำนวน (ลัง)</th><th style="width:170px">ส่งแล้ว</th><th class="l">หมายเหตุ</th><th style="width:40px"></th></tr></thead><tbody id="tpDlv"></tbody></table></div>
+    <h4 class="tv-h">2) งวดส่ง <span class="muted">— รส · Lot · จำนวน · ส่งวันที่ · รสที่ใส่งวดแล้ว ยอดสั่งข้อ 1 จะรวมให้อัตโนมัติ</span></h4>
+    ${D.hasDlv ? `<div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">รส</th><th style="width:90px">Lot</th><th style="width:120px">จำนวน (ลัง)</th><th style="width:150px">ส่งวันที่</th><th style="width:170px">ส่งแล้ว</th><th class="l">หมายเหตุ</th><th style="width:40px"></th></tr></thead><tbody id="tpDlv"></tbody></table></div>
       <button type="button" class="btn" id="tpAddDlv" style="margin-top:8px">${SVG.plus}เพิ่มงวดส่ง</button>` : '<div class="info">' + SVG.info + '<div>ยังไม่ได้รัน SQL 12_ta_po_deliveries.sql — ยังแบ่งงวดส่งไม่ได้ (ใช้วันครบกำหนดเป็นวันส่งทั้งหมด)</div></div>'}
     <p class="hint">ยอดผลิตนับจากบันทึกผลผลิต L9 M1 + M2 ตั้งแต่ “วันที่ PO” แล้วตัดให้งวดที่ส่งก่อนก่อน · งวดที่ติ๊ก “ส่งแล้ว” ถือว่าผลิตครบแล้ว · PO ที่ปิดแล้วไม่นำมาคิด</p>
     <div class="ferr" id="tpErr"></div>`,
     `${po ? `<button class="btn danger-o" id="tpDel">${SVG.trash}ลบ PO</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="tpSave">${SVG.save}บันทึก</button>`, true);
   const ordered = () => { const o = {}; $('mBody').querySelectorAll('[data-tpf]').forEach(i => { const v = Number(i.value) || 0; if (v > 0) o[i.dataset.tpf] = v; }); return o; };
   const readDl = () => { if (!$('tpDlv')) return; dl = [...$('tpDlv').querySelectorAll('tr[data-di]')].map(tr => { const g = k => tr.querySelector(`[data-dk="${k}"]`);
-    return { flavor: Number(g('flavor').value) || null, due: g('due').value, qty: g('qty').value === '' ? null : Number(g('qty').value), done: g('done').checked, doneDate: g('doneDate').value, note: g('note').value.trim() }; }); };
+    return { flavor: Number(g('flavor').value) || null, lot: g('lot').value.trim(), due: g('due').value, qty: g('qty').value === '' ? null : Number(g('qty').value), done: g('done').checked, doneDate: g('doneDate').value, note: g('note').value.trim() }; }); };
   const drawDl = () => {
     if (!$('tpDlv')) return;
-    const o = ordered(), opts = fl.filter(f => o[f.id] || dl.some(d => d.flavor === f.id));
+    const opts = fl;
     $('tpDlv').innerHTML = dl.length ? dl.map((d, i) => `<tr data-di="${i}">
-      <td><input class="inp" type="date" data-dk="due" value="${esc(d.due || '')}"></td>
       <td><select class="inp" data-dk="flavor"><option value="">— เลือกรส —</option>${opts.map(f => `<option value="${f.id}" ${d.flavor === f.id ? 'selected' : ''}>${esc(taShortName(f.name))}</option>`).join('')}</select></td>
+      <td><input class="inp" data-dk="lot" maxlength="50" value="${esc(d.lot || '')}" placeholder="เช่น 1"></td>
       <td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-dk="qty" value="${d.qty == null ? '' : d.qty}"></td>
+      <td><input class="inp" type="date" data-dk="due" value="${esc(d.due || '')}"></td>
       <td><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-dk="done" ${d.done ? 'checked' : ''} style="width:18px;height:18px"><input class="inp" type="date" data-dk="doneDate" value="${esc(d.doneDate || '')}" ${d.done ? '' : 'hidden'} title="วันที่ส่งจริง"></label></td>
       <td><input class="inp" data-dk="note" maxlength="300" value="${esc(d.note || '')}"></td>
       <td><button type="button" class="icon-btn" data-drm="${i}" title="ลบงวดนี้">${SVG.x}</button></td></tr>`).join('')
@@ -5653,6 +5668,10 @@ function taPoForm(po) {
   };
   const sum = () => {
     if (!$('tpSum')) return; readDl();
+    // รสที่มีงวดส่ง → ยอดสั่ง = ผลรวมงวด (กรอกให้อัตโนมัติ) · รสที่ไม่แบ่งงวด → กรอกยอดสั่งเอง
+    $('mBody').querySelectorAll('[data-tpf]').forEach(i => { const id = Number(i.dataset.tpf), S = dl.filter(d => d.flavor === id);
+      if (S.length) { const v = S.reduce((s, d) => s + (d.qty || 0), 0); i.value = v || ''; i.readOnly = true; i.classList.add('ro'); i.title = 'รวมจากงวดส่ง'; }
+      else if (i.readOnly) { i.readOnly = false; i.classList.remove('ro'); i.title = ''; } });
     const o = ordered(); let ct = 0;
     $('mBody').querySelectorAll('[data-tpf]').forEach(i => { const id = Number(i.dataset.tpf), v = o[id] || 0; ct += v;
       const S = dl.filter(d => d.flavor === id), sp = S.reduce((s, d) => s + (d.qty || 0), 0), sh = S.filter(d => d.done).reduce((s, d) => s + (d.qty || 0), 0);
@@ -5664,7 +5683,12 @@ function taPoForm(po) {
     $('tpDlv').addEventListener('input', sum);
     $('tpDlv').addEventListener('change', e => { if (e.target.dataset.dk === 'done') { const dd = e.target.closest('tr').querySelector('[data-dk="doneDate"]'); dd.hidden = !e.target.checked; if (e.target.checked && !dd.value) dd.value = APP.boot.today; } sum(); });
     $('tpDlv').addEventListener('click', e => { const b = e.target.closest('[data-drm]'); if (!b) return; readDl(); dl.splice(Number(b.dataset.drm), 1); drawDl(); sum(); });
-    $('tpAddDlv').onclick = () => { readDl(); const o = ordered(), ids = Object.keys(o).map(Number); dl.push({ flavor: ids.length === 1 ? ids[0] : null, due: '', qty: null, done: false, doneDate: '', note: '' }); drawDl(); sum(); const r = $('tpDlv').lastElementChild; if (r) r.querySelector('input').focus(); };
+    $('tpAddDlv').onclick = () => {   // งวดใหม่: รสเดียวกับงวดก่อน · Lot +1 (ถ้าเป็นตัวเลข)
+      readDl(); const last = dl[dl.length - 1], o = ordered(), ids = Object.keys(o).map(Number);
+      const nl = last && /^\d+$/.test(last.lot || '') ? String(Number(last.lot) + 1) : '';
+      dl.push({ flavor: last ? last.flavor : ids.length === 1 ? ids[0] : null, lot: nl, due: '', qty: null, done: false, doneDate: '', note: '' });
+      drawDl(); sum(); const r = $('tpDlv').lastElementChild; if (r) r.querySelector('[data-dk="qty"]').focus();
+    };
   }
   drawDl(); sum();
   $('tpSave').onclick = async () => {
@@ -5672,11 +5696,11 @@ function taPoForm(po) {
     const lines = [...$('mBody').querySelectorAll('[data-tpf]')].map(i => ({ flavor_id: Number(i.dataset.tpf), qty_ct: Number(i.value) || 0 })).filter(l => l.qty_ct > 0);
     const dlvRows = dl.filter(d => d.flavor || d.due || d.qty != null);
     const p = { id: po ? po.id : null, po_no: $('tpNo').value.trim(), po_date: $('tpDate').value, due_date: $('tpDue').value, status: $('tpStatus').value, note: $('tpNote').value.trim(), lines,
-      deliveries: dlvRows.map(d => ({ flavor_id: d.flavor, due_date: d.due, qty_ct: d.qty, delivered: d.done, delivered_date: d.done ? d.doneDate || d.due : null, note: d.note })) };
+      deliveries: dlvRows.map(d => ({ flavor_id: d.flavor, lot: d.lot, due_date: d.due, qty_ct: d.qty, delivered: d.done, delivered_date: d.done ? d.doneDate || d.due : null, note: d.note })) };
     const errs = [];
     if (!p.po_no) errs.push('กรุณาระบุเลขที่ PO'); if (!p.po_date || !p.due_date) errs.push('กรุณาระบุวันที่ PO และวันครบกำหนดส่ง'); else if (p.due_date < p.po_date) errs.push('วันครบกำหนดต้องไม่ก่อนวันที่ PO');
     if (!lines.length) errs.push('กรุณาใส่ยอดสั่งอย่างน้อย 1 รส');
-    dlvRows.forEach((d, i) => { if (!d.flavor || !d.due || !(d.qty > 0)) errs.push(`งวดที่ ${i + 1}: ใส่วันส่ง / รส / จำนวน ให้ครบ`); else if (!lines.some(l => l.flavor_id === d.flavor)) errs.push(`งวดที่ ${i + 1}: รสนี้ไม่มียอดสั่ง`); else if (p.po_date && d.due < p.po_date) errs.push(`งวดที่ ${i + 1}: วันส่งก่อนวันที่ PO`); });
+    dlvRows.forEach((d, i) => { if (!d.flavor || !d.due || !(d.qty > 0)) errs.push(`งวดที่ ${i + 1}: ใส่ รส / จำนวน / ส่งวันที่ ให้ครบ`); else if (!lines.some(l => l.flavor_id === d.flavor)) errs.push(`งวดที่ ${i + 1}: รสนี้ไม่มียอดสั่ง`); else if (p.po_date && d.due < p.po_date) errs.push(`งวดที่ ${i + 1}: วันส่งก่อนวันที่ PO`); });
     lines.forEach(l => { const sp = dlvRows.filter(d => d.flavor === l.flavor_id).reduce((s, d) => s + (d.qty || 0), 0); if (sp > l.qty_ct + 1e-9) errs.push(`${taShortName(taF(l.flavor_id).name)}: แบ่งงวดรวม ${fmtN(sp)} เกินยอดสั่ง ${fmtN(l.qty_ct)} ลัง`); });
     $('tpErr').textContent = errs.join(' · '); if (errs.length) return;
     if (!await ensureAuth()) return;
