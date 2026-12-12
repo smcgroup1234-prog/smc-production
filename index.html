@@ -5504,7 +5504,7 @@ function renderThai() {
         <td class="l">${stCell(x)}</td><td class="l">${timeCell(x)}</td><td class="l">${orderCell(x)}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">ยังไม่มี PO หรือฟิล์ม — เริ่มจาก “+ PO” และ “บันทึกฟิล์ม”</td></tr>'}
       </tbody></table></div></section>
     ${taShipHtml(C)}
-    <div class="card-h" style="padding:22px 2px 10px"><div><h2>PO ที่เปิดอยู่</h2><p>ผลิตแล้วนับจากบันทึกผลผลิต L9 M1 + M2 ตั้งแต่วันที่ PO · ตัดให้ PO ที่ส่งก่อนก่อน</p></div></div>
+    <div class="card-h" style="padding:22px 2px 10px"><div><h2>PO ที่เปิดอยู่</h2><p>ผลิตแล้ว = แถวผลผลิต L9 M1 + M2 ที่ ส่งวันที่ + รส + Lot ตรงงวด · แถวที่ไม่ใส่ Lot/ส่งวันที่ ตัดให้งวดที่ส่งก่อนก่อน</p></div></div>
     <section class="qgrid">${C.openPO.length ? C.openPO.map(po => taPoCard(po, C)).join('') : '<div class="card empty" style="padding:30px;grid-column:1/-1">ยังไม่มี PO ที่เปิดอยู่ — กด “+ PO”</div>'}</section>
     ${D.pos.some(x => x.status === 'closed') ? `<details class="card mt" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:600">PO ที่ปิดแล้ว (${D.pos.filter(x => x.status === 'closed').length})</summary><div style="margin-top:10px">${D.pos.filter(x => x.status === 'closed').map(po => `<div class="tarow"><b>${esc(po.no)}</b> <span class="muted">ส่ง ${esc(thDate(po.due))} · ${po.lines.map(l => esc(taShortName(taF(l.flavor).name)) + ' ' + fmtN(l.qty)).join(', ')}</span> <button class="btn" data-tapo="${po.id}">แก้ไข</button></div>`).join('')}</div></details>` : ''}
     <section class="grid g-1-1 mt">
