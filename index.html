@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v5.3 (Supabase)';
+window.__BUILD = 'SMC-APP Web v5.4 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -867,6 +867,7 @@ select.wklabel{min-width:230px;max-width:290px}
 
 
 /* v5.0 การบินไทย */
+.etbl .lotcol{min-width:90px;width:100px}
 #tfKind{flex-wrap:wrap}
 .tarange input.ctrl{width:150px}
 @media (max-width:560px){.tarange{flex-wrap:wrap}.tarange input.ctrl{width:calc(50% - 50px)}}
@@ -1346,14 +1347,17 @@ window.SMC_CONFIG = {
   }
   async function loadStruct(force) {
     if (STRUCT && !force) return STRUCT;
+    const LCOL = 'id, name, unit, unit_options, group_key, has_sachet, has_remark, has_mp_plan, has_mp_actual, sort_order';
     const [lines, losses] = await Promise.all([
-      selectAll('lines', 'id, name, unit, unit_options, group_key, has_sachet, has_remark, has_mp_plan, has_mp_actual, sort_order', q => q.eq('active', true).order('sort_order').order('id')),
+      // has_lot มาจาก SQL 11 — ถ้ายังไม่ได้รัน ให้ทำงานต่อได้แบบไม่มีช่อง Lot
+      selectAll('lines', LCOL + ', has_lot', q => q.eq('active', true).order('sort_order').order('id'))
+        .catch(e => { if (/has_lot/.test(String(e && e.message))) return selectAll('lines', LCOL, q => q.eq('active', true).order('sort_order').order('id')); throw e; }),
       selectAll('line_loss_types', 'id, line_id, name, unit, sort_order', q => q.eq('active', true).order('sort_order').order('id'))
     ]);
     STRUCT = lines.map(l => ({
       id: Number(l.id), name: l.name, unit: l.unit, group: l.group_key,
       unitOpts: Array.isArray(l.unit_options) && l.unit_options.length ? l.unit_options : null,
-      sachet: l.has_sachet ? 1 : -1, remark: l.has_remark ? 1 : -1, mpP: l.has_mp_plan ? 1 : -1, mpA: l.has_mp_actual ? 1 : -1,
+      sachet: l.has_sachet ? 1 : -1, lot: !!l.has_lot, remark: l.has_remark ? 1 : -1, mpP: l.has_mp_plan ? 1 : -1, mpA: l.has_mp_actual ? 1 : -1,
       loss: losses.filter(x => Number(x.line_id) === Number(l.id)).map(x => ({ id: Number(x.id), name: x.name, unit: x.unit })), warn: []
     }));
     return STRUCT;
@@ -1403,14 +1407,14 @@ window.SMC_CONFIG = {
     const s = findStruct_(String(sheetName || ''));
     const d = await rpc('get_entry', { p_line_id: s.id, p_date: iso });
     const lossArr = m => s.loss.map(l => { const v = (m || {})[String(l.id)]; return v == null ? null : Number(v); });
-    const rows = (d.rows || []).map(r => ({ product: r.product, unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan), act: numOrNull_(r.act), remark: r.remark || '', loss: lossArr(r.loss) }));
+    const rows = (d.rows || []).map(r => ({ product: r.product, lot: r.lot || '', unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan), act: numOrNull_(r.act), remark: r.remark || '', loss: lossArr(r.loss) }));
     return {
       sheet: s.name, unit: s.unit, iso,
-      has: { sachet: s.sachet >= 0, remark: s.remark >= 0, mp: s.mpP >= 0 || s.mpA >= 0, mpP: s.mpP >= 0, mpA: s.mpA >= 0, sumLoss: false },
+      has: { sachet: s.sachet >= 0, lot: !!s.lot, remark: s.remark >= 0, mp: s.mpP >= 0 || s.mpA >= 0, mpP: s.mpP >= 0, mpA: s.mpA >= 0, sumLoss: false },
       unitOpts: s.unitOpts,
       loss: s.loss.map(l => ({ name: l.name, unit: l.unit })),
       rows, mpP: numOrNull_(d.mp_plan), mpA: numOrNull_(d.mp_actual), slots: rows.length,
-      prev: { iso: d.prev && d.prev.date ? d.prev.date : '', rows: ((d.prev && d.prev.rows) || []).map(r => ({ product: r.product, unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan) })) },
+      prev: { iso: d.prev && d.prev.date ? d.prev.date : '', rows: ((d.prev && d.prev.rows) || []).map(r => ({ product: r.product, lot: r.lot || '', unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan) })) },
       recent: d.recent || [], warn: s.warn
     };
   }
@@ -1425,7 +1429,7 @@ window.SMC_CONFIG = {
     const rows = (Array.isArray(p.rows) ? p.rows : []).map(r => {
       const loss = {};
       s.loss.forEach((l, j) => { const v = (r.loss || [])[j]; if (v != null && v !== '') loss[String(l.id)] = v; });
-      return { product: r.product || '', unit: s.unitOpts ? (r.unit || s.unit) : null, sachet: r.sachet, plan: r.plan, act: r.act, remark: r.remark || '', loss };
+      return { product: r.product || '', lot: s.lot ? String(r.lot || '').trim() : '', unit: s.unitOpts ? (r.unit || s.unit) : null, sachet: r.sachet, plan: r.plan, act: r.act, remark: r.remark || '', loss };
     });
     const res = await rpc('save_entry', { p_line_id: s.id, p_date: iso, p_mp_plan: p.mpP == null ? null : p.mpP, p_mp_actual: p.mpA == null ? null : p.mpA, p_rows: rows });
     const fresh = await getEntry(s.name, iso);      // ค่าที่บันทึกจริง (รวม Sachet/CT จาก Master)
@@ -1801,7 +1805,7 @@ window.SMC_CONFIG = {
       const other = {};
       (data.entries || []).forEach(e => {
         const mm = mach.find(x => x.s.id === Number(e.line_id)); if (!mm) return;
-        const mf = matchF(e.product), f = mf.f, lot = mf.lot;
+        const mf = matchF(e.product), f = mf.f, lot = norm_(e.lot) || mf.lot;   // ช่อง Lot (SQL 11) ก่อน · ไม่งั้นแยกจากท้ายชื่อ
         const dt = String(e.date).slice(0, 10);
         if (dt >= from && dt <= to && (norm_(e.product) || e.act != null || e.plan != null)) {
           const ls = {}; Object.keys(e.loss || {}).forEach(id => { const q = Number(e.loss[id]); if (q) ls[id] = q; });
@@ -2232,7 +2236,7 @@ async function loadEntry(withStatus = true) {
     E.loading = false; $('eRefresh').classList.remove('spin');
   }
 }
-const blankRow = () => ({ product: '', unit: E.data ? E.data.unit : '', sachet: null, plan: null, act: null, remark: '', loss: (E.data ? E.data.loss : []).map(() => null) });
+const blankRow = () => ({ product: '', lot: '', unit: E.data ? E.data.unit : '', sachet: null, plan: null, act: null, remark: '', loss: (E.data ? E.data.loss : []).map(() => null) });
 
 function renderEntry() {
   const d = E.data, isCT = d.has.sachet, uo = d.unitOpts;
@@ -2256,7 +2260,7 @@ function renderEntry() {
           <div class="fld inl"><label>${SVG.people} Manpower Actual (คน)</label><input class="inp num" id="eMpA" type="number" min="0" step="1" inputmode="numeric" value="${E.mpA ?? ''}" ${d.has.mpA ? '' : 'disabled'}></div>
           <p class="hint">กรอกครั้งเดียวต่อวัน (บันทึกไว้ที่แถวลำดับ 1 ของวัน)</p></div>` : ''}
         <div class="tbl-wrap etbl-wrap"><table class="etbl">
-          <thead><tr><th class="c">#</th><th class="l pcol">Product</th>${uo ? '<th>หน่วย</th>' : ''}${isCT ? '<th>Sachet/CT</th>' : ''}<th>Plan<small>${u}</small></th><th>Actual<small>${u}</small></th><th>%</th>${d.has.remark ? '<th class="l">Remark</th>' : ''}${lossHead}<th></th></tr></thead>
+          <thead><tr><th class="c">#</th><th class="l pcol">Product</th>${d.has.lot ? '<th class="l">Lot</th>' : ''}${uo ? '<th>หน่วย</th>' : ''}${isCT ? '<th>Sachet/CT</th>' : ''}<th>Plan<small>${u}</small></th><th>Actual<small>${u}</small></th><th>%</th>${d.has.remark ? '<th class="l">Remark</th>' : ''}${lossHead}<th></th></tr></thead>
           <tbody id="eBody">${E.rows.map(rowHtml).join('')}</tbody>
         </table></div>
         <datalist id="dlProd">${list.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
@@ -2279,6 +2283,7 @@ function rowHtml(r, i) {
   return `<tr data-i="${i}">
     <td class="c rn">${i + 1}</td>
     <td class="pcol"><input class="inp" data-f="product" list="dlProd" value="${esc(r.product)}" placeholder="เลือก/พิมพ์ชื่อสินค้า" autocomplete="off"></td>
+    ${d.has.lot ? `<td><input class="inp lotcol" data-f="lot" value="${esc(r.lot || '')}" maxlength="50" placeholder="Lot" autocomplete="off"></td>` : ''}
     ${d.unitOpts ? `<td><select class="inp sm ucol" data-f="unit" title="หน่วยของรายการนี้">${d.unitOpts.map(o => `<option value="${esc(o)}" ${o === (r.unit || d.unit) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>` : ''}
     ${isCT ? `<td><input class="inp num sm ${m ? 'ro' : ''}" data-f="sachet" type="number" min="0" step="1" value="${m ? m.sachet : v(r.sachet)}" ${m ? 'readonly title="จาก Product Master"' : 'title="ไม่พบใน Product Master — ระบุเอง หรือเพิ่มที่เมนู Product Master"'}></td>` : ''}
     <td><input class="inp num" data-f="plan" type="number" min="0" step="any" inputmode="decimal" value="${v(r.plan)}"></td>
@@ -2306,6 +2311,7 @@ function onEntryInput(e) {
       }
     }
   } else if (f === 'remark') r.remark = t.value;
+  else if (f === 'lot') r.lot = t.value;
   else if (f === 'unit') r.unit = t.value;
   else if (f === 'loss') r.loss[Number(t.dataset.j)] = numVal(t.value);
   else r[f] = numVal(t.value);
@@ -2370,7 +2376,7 @@ async function onEntryClick(e) {
     const prev = E.data.prev.rows;
     const keep = E.rows.filter(r => r.product || r.plan != null || r.act != null);
     if (keep.length && !await askConfirm('คัดลอกรายการ', `เพิ่ม ${prev.length} รายการจากวันที่ ${esc(thDate(E.data.prev.iso))} ต่อท้ายรายการที่มีอยู่ ${keep.length} รายการ?`, 'คัดลอก')) return;
-    E.rows = keep.concat(prev.map(p => ({ ...blankRow(), product: p.product, unit: p.unit || E.data.unit, sachet: p.sachet, plan: p.plan })));
+    E.rows = keep.concat(prev.map(p => ({ ...blankRow(), product: p.product, lot: p.lot || '', unit: p.unit || E.data.unit, sachet: p.sachet, plan: p.plan })));
     $('eBody').innerHTML = E.rows.map(rowHtml).join('');
     markDirty(); updateEntryTotals();
     toast('คัดลอกรายการสินค้า + Plan แล้ว — ตรวจแผนแล้วกรอก Actual');
@@ -2381,7 +2387,8 @@ async function saveEntry(btn) {
   const d = E.data, errs = [], over = [];
   E.rows.forEach((r, i) => {
     const nums = [r.plan, r.act, r.sachet].concat(r.loss);
-    const any = r.plan != null || r.act != null || (r.remark || '').trim() || r.loss.some(v => v != null);
+    const any = r.plan != null || r.act != null || (r.remark || '').trim() || (d.has.lot && (r.lot || '').trim()) || r.loss.some(v => v != null);
+    if (d.has.lot && /(^|[\s\-(])(lot|ล็อต|ล๊อต|ล็อท|ลอต)\s*[:#.\-]?\s*\S/i.test(r.product || '')) errs.push(`แถว ${i + 1}: “${r.product}” มี Lot อยู่ในชื่อสินค้า — ใส่แค่ชื่อรส แล้วกรอก Lot ในช่อง Lot`);
     if (nums.some(v => v != null && (isNaN(v) || v < 0))) errs.push(`แถว ${i + 1}: ตัวเลขต้องเป็นค่าบวก`);
     if (any && !String(r.product || '').trim()) errs.push(`แถว ${i + 1}: กรุณาระบุ Product`);
     if (d.has.sachet && r.product && (r.plan || r.act) && !(r.sachet > 0) && !masterOf(r.product)) errs.push(`แถว ${i + 1}: “${r.product}” ไม่มี Sachet/CT — ระบุตัวเลข หรือเพิ่มใน Product Master`);
@@ -2396,7 +2403,7 @@ async function saveEntry(btn) {
   try {
     const res = await writeCall('saveEntry', {
       sheet: d.sheet, iso: d.iso, mpP: E.mpP, mpA: E.mpA,
-      rows: E.rows.map(r => ({ product: r.product, unit: r.unit, sachet: r.sachet, plan: r.plan, act: r.act, remark: r.remark, loss: r.loss }))
+      rows: E.rows.map(r => ({ product: r.product, lot: r.lot || '', unit: r.unit, sachet: r.sachet, plan: r.plan, act: r.act, remark: r.remark, loss: r.loss }))
     });
     APP.dirty = false; APP.dashCache.clear();
     toast(`บันทึก ${d.sheet} ${thDate(d.iso)} แล้ว (${res.rows} รายการ) · ${secs(t0)}${res.appended ? ' · เพิ่มแถวในชีต ' + res.appended + ' แถว' : ''}`);
