@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v5.8 (Supabase)';
+window.__BUILD = 'SMC-APP Web v5.9 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -867,6 +867,7 @@ select.wklabel{min-width:230px;max-width:290px}
 
 
 /* v5.0 การบินไทย */
+.tatrace{font-size:11px;color:var(--ink-2);margin-top:3px;line-height:1.5;text-align:right}
 .tadlvs{display:flex;flex-direction:column;gap:4px;margin-top:8px}
 .tadlv{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;padding:5px 8px;border-radius:8px;background:var(--bg-2,#f6f5f1)}
 .tadlv.done{opacity:.75}
@@ -1791,6 +1792,7 @@ window.SMC_CONFIG = {
   const tbl_ = async (q) => { const { data, error } = await q; if (error) throw thrown(error); return data; };
   /** ข้อมูลทั้งหมดของเมนู: รส · PO · ฟิล์ม · ตั้งค่า · ผลผลิต L9 M1/M2 ของรสเหล่านี้ (ตั้งแต่ from ถึง to) */
   // งวดส่ง: ลองอ่านพร้อม Lot (SQL 14) → ไม่มีคอลัมน์ ก็อ่านแบบเดิม → ไม่มีตาราง (ยังไม่รัน 12) = null
+  const addDaysIso_ = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   async function dlvRows_(cols) {
     const q = c => selectAll('ta_po_deliveries', c, x => x.order('due_date').order('id'));
     try { return await q(cols + ', lot'); } catch (e) { try { return await q(cols); } catch (e2) { return null; } }
@@ -1842,7 +1844,8 @@ window.SMC_CONFIG = {
     const openPO = POs.filter(x => x.status === 'open');
     let from = p.from || '', to = p.to || '';
     const earliest = openPO.map(x => x.date).sort()[0];
-    const qFrom = [from, earliest].filter(Boolean).sort()[0] || from, qTo = [to, todayIso()].filter(Boolean).sort().pop();   // PO/งวดส่ง ต้องเห็นยอดผลิตถึงวันนี้เสมอ ไม่ว่าเลือกช่วงไหน
+    const qFrom = [from, earliest ? addDaysIso_(earliest, -90) : ''].filter(Boolean).sort()[0] || from,   // ดึงย้อนก่อน PO 90 วัน เผื่อ Lot ที่ผลิตก่อนวันที่ PO
+      qTo = [to, todayIso()].filter(Boolean).sort().pop();   // PO/งวดส่ง ต้องเห็นยอดผลิตถึงวันนี้เสมอ ไม่ว่าเลือกช่วงไหน
     const mach = [m1 && { s: m1, m: 'M1' }, m2 && { s: m2, m: 'M2' }].filter(Boolean);
     let prod = [], raw = [];
     const lossTypes = [];
@@ -5412,16 +5415,25 @@ function taCompute(D) {
     // ผลิตให้งวดส่ง: นับยอดผลิตตั้งแต่วันที่ PO เก่าสุดของรสนี้ แล้วตัดให้งวดที่ส่งก่อนก่อน (FIFO) · งวดที่ "ส่งแล้ว" ถือว่าผลิตครบ
     const start = myPO.map(x => x.date).sort()[0];
     const Pp = start ? P.filter(p => p.date >= start) : [];
-    const produced = Pp.reduce((s, p) => s + p.ct, 0);
-    // 1) แถวที่ระบุ "ส่งวันที่" → เข้างวดนั้นก่อน (เกินยอดงวด → ส่วนเกินไปตัดอัตโนมัติ)  2) ที่เหลือ/ไม่ระบุ → งวดที่ส่งก่อนก่อน
-    let pool = 0;
-    slots.forEach(sl => { sl.tag = 0; });
-    // จับงวด: ส่งวันที่ + Lot ตรง → ส่งวันที่ตรง → (ไม่ได้ระบุวันส่ง) Lot ตรงกับงวดที่ยังไม่ส่ง
-    Pp.forEach(p => { const lt = keyOf(p.lot);
-      const sl = p.ship ? (slots.find(x => x.due === p.ship && keyOf(x.lot) === lt && !x.shipped) || slots.find(x => x.due === p.ship && !x.shipped) || slots.find(x => x.due === p.ship))
-        : lt ? slots.find(x => x.lot && keyOf(x.lot) === lt && !x.shipped) : null;
-      if (sl) sl.tag += p.ct; else pool += p.ct; });
-    slots.forEach(sl => { pool += Math.max(0, sl.tag - sl.qty); sl.tagUsed = Math.min(sl.tag, sl.qty); });
+    // จับคู่ยอดผลิต → งวดส่ง (ยึด ส่งวันที่ + รส + Lot เป็นหลัก)
+    //   1) ส่งวันที่ + Lot ตรงงวด  2) ส่งวันที่ตรง (แถวไม่ใส่ Lot)  3) ไม่ใส่ส่งวันที่ แต่ Lot ตรงงวดที่ยังไม่ส่ง
+    //   4) แถวที่ไม่ใส่ทั้ง Lot และส่งวันที่ → ตัดให้งวดที่ส่งก่อนก่อน (งวดที่ไม่ได้กำหนด Lot ก่อน แล้วค่อยงวดอื่น)
+    //   แถวที่ใส่ Lot/ส่งวันที่ แต่ไม่ตรงงวดไหน → ไม่นับเข้า PO (แสดงเป็น "ไม่ตรงงวด")
+    let pool = 0; const stray = [];
+    slots.forEach(sl => { sl.tag = 0; sl.rows = []; });
+    P.filter(p => (keyOf(p.lot) || p.ship)).forEach(p => {
+      const lt = keyOf(p.lot), open = x => !x.shipped;
+      const sl = p.ship
+        ? (slots.find(x => x.due === p.ship && keyOf(x.lot) === lt && open(x)) || slots.find(x => x.due === p.ship && keyOf(x.lot) === lt)
+           || (!lt ? slots.find(x => x.due === p.ship && open(x)) : null))
+        : slots.find(x => x.lot && keyOf(x.lot) === lt && open(x));
+      if (sl) { sl.tag += p.ct; sl.rows.push(p); } else if (start && p.date >= start) stray.push(p);
+    });
+    Pp.filter(p => !keyOf(p.lot) && !p.ship).forEach(p => { pool += p.ct; });
+    slots.forEach(sl => { sl.tagUsed = Math.min(sl.tag, sl.qty); sl.over = Math.max(0, sl.tag - sl.qty); });
+    slots.filter(sl => !sl.lot).concat(slots.filter(sl => sl.lot)).forEach(sl => { const m = sl.shipped ? 0 : Math.min(sl.qty - sl.tagUsed, pool); pool -= m; sl.auto = m; });
+    slots.forEach(sl => { sl.made = sl.shipped ? sl.qty : sl.tagUsed + sl.auto; sl.rem = sl.qty - sl.made; });
+    const produced = Pp.reduce((s, p) => s + p.ct, 0), strayCt = stray.reduce((s, p) => s + p.ct, 0);
     slots.forEach(sl => { const m = Math.min(sl.qty - sl.tagUsed, pool); pool -= m; sl.auto = m; sl.made = sl.shipped ? sl.qty : sl.tagUsed + m; sl.rem = sl.qty - sl.made; });
     const alloc = myPO.map(x => { const S = slots.filter(sl => sl.po === x), q = x.lines.find(l => l.flavor === f.id).qty, done = S.reduce((s, sl) => s + sl.made, 0);
       return { po: x, qty: q, done, rem: q - done, shipped: S.filter(sl => sl.shipped).reduce((s, sl) => s + sl.qty, 0), slots: S }; });
@@ -5434,7 +5446,7 @@ function taCompute(D) {
     const nextSlot = slots.find(sl => !sl.shipped) || null;
     const nextDue = (slots.find(sl => sl.rem > 0) || {}).due || null;
     const fg = Math.max(0, alloc.reduce((s, a) => s + a.done, 0) - shipped);   // ผลิตแล้ว รอส่ง
-    return { f, stock, wh: W.v, line: LN.v, lastCount, txN: L.length, lossPct, lossBasis: recent.length ? '60 วันล่าสุด' : P.length ? 'ทั้งหมด' : 'เฉลี่ยทุกรส', avg, produced, alloc, slots, nextSlot, shipped, fg, qty, rem, need,
+    return { f, stock, wh: W.v, line: LN.v, lastCount, stray, strayCt, txN: L.length, lossPct, lossBasis: recent.length ? '60 วันล่าสุด' : P.length ? 'ทั้งหมด' : 'เฉลี่ยทุกรส', avg, produced, alloc, slots, nextSlot, shipped, fg, qty, rem, need,
       bal: need != null ? stock - need : null, shortPO, orderBy: shortPO ? addDays(shortPO.due, -D.cfg.lead) : null, nextDue,
       daysNeed: avg ? Math.ceil(rem / avg) : null, daysLeft: nextDue ? daysBetween(t, nextDue) : null };
   });
@@ -5577,13 +5589,17 @@ function taShipHtml(C) {
   const all = C.fl.flatMap(x => x.slots.map(sl => ({ ...sl, f: x.f })))
     .filter(sl => !sl.shipped || (sl.due >= TA.from && sl.due <= TA.to)).sort((a, b) => a.due.localeCompare(b.due) || a.f.id - b.f.id);
   if (!all.length) return '';
-  return `<section class="card mt"><div class="card-h"><div><h2>เหลือส่งตามวันที่</h2><p>ยอดตั้งต้น = งวดส่งใน PO · ผลิตแล้ว = แถวในหน้าบันทึกผลผลิตที่ตรงงวด (เลือกส่งวันที่ หรือ Lot ตรงกัน) + ที่เหลือระบบตัดให้งวดที่ส่งก่อนก่อน</p></div></div>
+  const stray = C.fl.filter(x => x.strayCt > 0);
+  const strayHtml = stray.length ? `<div class="info" style="margin:0 18px 10px">${SVG.info}<div><b>ยอดผลิตที่ Lot / ส่งวันที่ ไม่ตรงงวดไหน (ยังไม่นับเข้า PO):</b> ${stray.map(x => `${esc(taShortName(x.f.name))} ${x.stray.map(p => `${dm(p.date)} ${p.m}${p.lot ? ' Lot ' + esc(p.lot) : ''}${p.ship ? ' ส่ง ' + dm(p.ship) : ''} = ${fmtN(p.ct)}`).join(', ')}`).join(' · ')} — แก้ Lot/ส่งวันที่ในหน้าบันทึกผลผลิต หรือเพิ่มงวดใน PO</div></div>` : '';
+  return `<section class="card mt"><div class="card-h"><div><h2>เหลือส่งตามวันที่</h2><p>ยอดตั้งต้น = งวดส่งใน PO · ผลิตแล้ว = แถวในหน้าบันทึกผลผลิตที่ <b>ส่งวันที่ + รส + Lot</b> ตรงงวด (แถวที่ไม่ได้ใส่ Lot/ส่งวันที่ ระบบตัดให้งวดที่ส่งก่อนก่อน)</p></div></div>${strayHtml}
     <div class="card-b tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">ส่งวันที่</th><th class="l">PO</th><th class="l">รส</th><th class="l">Lot</th><th>ยอดตั้งต้น (ลัง)</th><th>ผลิตแล้ว</th><th>เหลือ</th><th class="l">สถานะ</th></tr></thead><tbody>
     ${all.map(sl => { const dd = daysBetween(t, sl.due);
       const st = sl.shipped ? '<span class="badge s-good"><i>✓</i>ส่งแล้ว</span>' : sl.rem <= 0 ? '<span class="badge s-info"><i>✓</i>ผลิตครบ รอส่ง</span>'
         : dd < 0 ? `<span class="badge s-critical"><i>!</i>เลยวันส่ง ${-dd} วัน</span>` : `<span class="badge ${dd <= 7 ? 's-warning' : 's-na'}"><i>•</i>อีก ${dd} วัน</span>`;
       return `<tr class="${!sl.shipped && sl.rem > 0 && dd < 0 ? 'ng' : ''}"><td class="l"><b>${esc(thDate(sl.due))}</b>${sl.implicit ? ' <small class="muted">(ครบกำหนด)</small>' : ''}</td><td class="l">${esc(sl.po.no)}</td><td class="l">${esc(taShortName(sl.f.name))}</td><td class="l">${sl.lot ? '<b>' + esc(sl.lot) + '</b>' : '<span class="muted">–</span>'}</td>
-        <td class="num">${fmtN(sl.qty)}</td><td class="num">${fmtN(sl.made)}${!sl.shipped && (sl.tagUsed || sl.auto) ? `<br><small class="muted">${sl.tagUsed ? 'ตรงงวด ' + fmtN(sl.tagUsed) : ''}${sl.tagUsed && sl.auto ? ' · ' : ''}${sl.auto ? 'อัตโนมัติ ' + fmtN(sl.auto) : ''}</small>` : ''}</td>
+        <td class="num">${fmtN(sl.qty)}</td><td class="num">${fmtN(sl.made)}${!sl.shipped && (sl.tagUsed || sl.auto) ? `<br><small class="muted">${sl.tagUsed ? 'ตรงงวด ' + fmtN(sl.tagUsed) : ''}${sl.tagUsed && sl.auto ? ' · ' : ''}${sl.auto ? 'อัตโนมัติ ' + fmtN(sl.auto) : ''}</small>` : ''}
+          ${sl.over ? `<br><small class="neg">ผลิตเกินงวด ${fmtN(sl.over)}</small>` : ''}
+          ${sl.rows && sl.rows.length ? `<div class="tatrace">${sl.rows.slice().sort((a, b) => a.date.localeCompare(b.date) || a.m.localeCompare(b.m)).map(p => `${dm(p.date)} ${p.m}${p.lot ? ' · Lot ' + esc(p.lot) : ''} · <b>${fmtN(p.ct)}</b>`).join('<br>')}</div>` : ''}</td>
         <td class="num"><b class="${sl.rem > 0 ? '' : 'muted'}">${fmtN(Math.max(0, sl.rem))}</b></td><td class="l">${st}</td></tr>`; }).join('')}
     </tbody></table></div></section>`;
 }
@@ -5648,7 +5664,7 @@ function taPoForm(po) {
     <div class="fgrid">
       <div class="fld half"><label for="tpNo">เลขที่ PO *</label><input id="tpNo" class="inp" maxlength="100" value="${esc(po ? po.no : '')}"></div>
       <div class="fld half"><label for="tpStatus">สถานะ</label><select id="tpStatus" class="inp"><option value="open" ${!po || po.status === 'open' ? 'selected' : ''}>เปิดอยู่ (กำลังผลิต/รอส่ง)</option><option value="closed" ${po && po.status === 'closed' ? 'selected' : ''}>ปิดแล้ว (ส่งครบ)</option></select></div>
-      <div class="fld half"><label for="tpDate">วันที่ PO / เริ่มนับยอดผลิต *</label><input id="tpDate" class="inp" type="date" value="${esc(po ? po.date : APP.boot.today)}"></div>
+      <div class="fld half"><label for="tpDate">วันที่ PO / เริ่มนับยอดผลิต * <small class="muted">(แถวที่ Lot / ส่งวันที่ตรงงวด นับได้แม้ผลิตก่อนวันนี้)</small></label><input id="tpDate" class="inp" type="date" value="${esc(po ? po.date : APP.boot.today)}"></div>
       <div class="fld half"><label for="tpDue">วันครบกำหนดส่ง (งวดสุดท้าย) *</label><input id="tpDue" class="inp" type="date" value="${esc(po ? po.due : '')}"></div>
       <div class="fld"><label for="tpNote">หมายเหตุ</label><input id="tpNote" class="inp" maxlength="2000" value="${esc(po ? po.note : '')}"></div>
     </div>
