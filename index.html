@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v4.9 (Supabase)';
+window.__BUILD = 'SMC-APP Web v5.0 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -865,6 +865,14 @@ select.wklabel{min-width:230px;max-width:290px}
 .qpchk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .qpchk input{width:16px;height:16px;accent-color:var(--ink)}
 
+
+/* v5.0 การบินไทย */
+.tatbl td,.tatbl th{white-space:nowrap}
+.tatbl td.l{white-space:normal}
+.tatbl tr.ng td{background:var(--critical-bg)}
+.tarow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border-2);flex-wrap:wrap}
+.tarow .btn{height:28px;font-size:12px;margin-left:auto}
+
 /* =================== v4.1: ตั้งค่าหน้าตา (เฟือง) — สีแถบด้านข้าง + ธีมมืด/สว่าง =================== */
 :root{--grid2:#efeee9;--hover:#f4f4f0;--hover-2:#f1f0ec}
 /* แถบด้านข้าง: สีมาจากตัวแปร --sb-* (JS ตั้งให้เมื่อเลือกสี · ไม่ตั้ง = หน้าตาเดิม) */
@@ -976,6 +984,10 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 8 4 4 3-3 6 7"/><path d="M20 12v4h-4"/></svg>
       Loss
     </button>
+    <button class="nav-item" data-page="thai">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+      การบินไทย <span class="nav-badge" id="nav_ta"></span>
+    </button>
     <div class="sb-label">ติดตามงาน</div>
     <button class="nav-item" data-page="machine">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
@@ -1013,6 +1025,7 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
 <div class="content" id="content">
   <section class="page" id="page-entry" hidden></section>
   <section class="page" id="page-achieve" hidden></section>
+  <section class="page" id="page-thai" hidden></section>
   <section class="page" id="page-master" hidden></section>
   <footer id="appFooter"><span>SMC · Production Web App</span><span id="footR"></span></footer>
 </div>
@@ -1074,7 +1087,7 @@ window.SMC_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_SaDkGDvXN0nydHXe2drKLQ_GP8EdXMj',     // publishable key (เปิดเผยได้ · RLS คุมสิทธิ์)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyVlD1sEzHtB3b5UpPrVSpJ8zpcyvwns1uviCRekbm9pHAjWZYj808Ys5v4QWRtCNNPVA/exec',  // Drive Gateway
   EMAIL_DOMAIN: 'smc.com',                                             // username "production" → production@smc.com
-  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20 }           // จำนวนรูปสูงสุดต่อรายการ
+  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20 }           // จำนวนรูปสูงสุดต่อรายการ
 };
 </script>
 <script>
@@ -1106,7 +1119,7 @@ window.SMC_CONFIG = {
       { key: 'CT', label: 'Packing', units: ['CT', 'Sachet'] }
     ]
   };
-  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20 }, C.PHOTO_SLOTS || {});
+  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20 }, C.PHOTO_SLOTS || {});
 
   /** เมนูติดตามงาน — ชื่อฟิลด์ (k) เหมือน รหัส.gs เดิม · col = คอลัมน์ในตาราง track_items */
   const MODULES = {
@@ -1185,6 +1198,21 @@ window.SMC_CONFIG = {
       { k: 'reporter', col: 'reporter', label: 'ผู้บันทึก', type: 'text', list: true },
       { k: 'cause', col: 'cause', label: 'สาเหตุ', type: 'textarea' },
       { k: 'solution', col: 'solution', label: 'การแก้ไข / แผนดำเนินการ', type: 'textarea' },
+      { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
+    ]
+  };
+  MODULES.ta = {   // v5.0 การบินไทย — ปัญหา Breakdown / Loss ของ L9 M1 / M2
+    title: 'การบินไทย · ปัญหา', prefix: 'TA', titleKey: 'problem', subKey: 'machine', groupKey: 'machine', groupLabel: 'เครื่อง',
+    statuses: ['เปิด', 'กำลังแก้ไข', 'แก้ไขแล้ว'],
+    fields: [
+      { k: 'date', col: 'item_date', label: 'วันที่', type: 'date', req: true },
+      { k: 'machine', col: 'machine', label: 'เครื่อง', type: 'text', list: true },
+      { k: 'kind', col: 'line_area', label: 'ประเภท', type: 'text', list: true },
+      { k: 'flavor', col: 'reporter', label: 'รส', type: 'text', list: true },
+      { k: 'problem', col: 'title', label: 'อาการ / ปัญหา', type: 'textarea', req: true },
+      { k: 'cause', col: 'cause', label: 'สาเหตุ', type: 'textarea' },
+      { k: 'solution', col: 'solution', label: 'การแก้ไข', type: 'textarea' },
+      { k: 'owner', col: 'owner', label: 'ผู้รับผิดชอบ', type: 'text', list: true },
       { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
     ]
   };
@@ -1611,7 +1639,7 @@ window.SMC_CONFIG = {
     photos.forEach(p => { (ph[p.item_id] = ph[p.item_id] || []).push(p.drive_file_id); });
     // Machine Testing: details แยก query — ถ้ายังไม่ได้รัน SQL 06 เมนูเดิมยังใช้ได้ตามปกติ
     let det = null, detErr = '';
-    const dKeys = keys.filter(k => k === 'test' || k === 'quality');
+    const dKeys = keys.filter(k => k === 'test' || k === 'quality' || k === 'ta');
     if (dKeys.length) {
       try { det = {}; (await selectAll('track_items', 'id, details', q => q.in('module', dKeys).order('id'))).forEach(r => { det[r.id] = r.details || {}; }); }
       catch (e) { det = null; detErr = 'ยังไม่ได้รัน SQL 06_machine_testing.sql ใน Supabase (' + (e && e.message || e) + ')'; }
@@ -1636,6 +1664,7 @@ window.SMC_CONFIG = {
           TEST_DET_KEYS.forEach(k => { it.det[k] = norm_(dt[k]); });
           val.type = it.det.type; val.result = it.det.result; val.kind = it.det.kind; val.supplier = it.det.supplier;   // ใช้กับตัวกรอง/ค้นหา
         }
+        if (key === 'ta') { const dt = (det && det[r.id]) || {}; const mn = Number(dt.minutes); it.det = { minutes: isFinite(mn) && mn > 0 ? mn : 0 }; }
         if (key === 'quality') { try { it.det = cleanQDet_((det && det[r.id]) || {}); } catch (e) { it.det = cleanQDet_({}); } }
         return it;
       });
@@ -1648,6 +1677,7 @@ window.SMC_CONFIG = {
       };
       if (key === 'test' && detErr) out[key] = { error: detErr };
       if (key === 'quality' && detErr) out[key] = { error: detErr };
+      if (key === 'ta' && detErr) out[key] = { error: detErr };
     });
     return out;
   }
@@ -1692,6 +1722,7 @@ window.SMC_CONFIG = {
       body.details = dt;
     }
     if (key === 'quality') body.details = cleanQDet_(p.details);
+    if (key === 'ta') { const mn = Number((p.details || {}).minutes); body.details = { minutes: isFinite(mn) && mn > 0 ? Math.min(100000, Math.round(mn)) : 0 }; }
     if (id) { body.id = id; body.version = version; }
     await rpc('save_track_item', { p: body, p_photos: photos });
     return { ok: true, data: await getLogData(key) };
@@ -1711,6 +1742,80 @@ window.SMC_CONFIG = {
       .filter(r => r.name && isFinite(r.qty) && r.qty >= 0).slice(0, 100);
     const r = await rpc('save_quality_period', { p_from: p.from, p_to: p.to, p_line: norm_(p.line), p_unit: norm_(p.unit), p_rows: rows });
     return { ok: true, added: r.added, updated: r.updated, data: p.noData ? null : await getLogData('quality') };
+  }
+
+  /* ================= การบินไทย (v5.0) ================= */
+  const tbl_ = async (q) => { const { data, error } = await q; if (error) throw thrown(error); return data; };
+  /** ข้อมูลทั้งหมดของเมนู: รส · PO · ฟิล์ม · ตั้งค่า · ผลผลิต L9 M1/M2 ของรสเหล่านี้ (ตั้งแต่ from ถึง to) */
+  async function getThai(p) {
+    p = p || {};
+    const [struct, flavors, pos, lines, tx, cfgRows] = await Promise.all([
+      loadStruct(!!p.force),
+      selectAll('ta_flavors', 'id, name, product_name, sachet_per_ct, sachet_per_roll, sort_order, active', q => q.order('sort_order').order('id')),
+      selectAll('ta_pos', 'id, po_no, po_date, due_date, status, note', q => q.order('due_date').order('id')),
+      selectAll('ta_po_lines', 'id, po_id, flavor_id, qty_ct', q => q.order('id')),
+      selectAll('ta_film_tx', 'id, flavor_id, tx_date, kind, rolls, machine, note, created_at', q => q.order('tx_date').order('id')),
+      selectAll('ta_config', 'id, lead_days, m1_line, m2_line', q => q.eq('id', 1))
+    ]);
+    const cfg = cfgRows[0] || { lead_days: 30, m1_line: 'L9 M1', m2_line: 'L9 M2' };
+    const F = flavors.map(f => ({ id: Number(f.id), name: f.name, product: norm_(f.product_name) || f.name, spct: Number(f.sachet_per_ct) || 150, spr: f.sachet_per_roll == null ? null : Number(f.sachet_per_roll), active: f.active !== false }));
+    const byKey = {}; F.forEach(f => { byKey[keyOf_(f.product)] = f; byKey[keyOf_(f.name)] = byKey[keyOf_(f.name)] || f; });
+    const POs = pos.map(x => ({ id: Number(x.id), no: x.po_no, date: String(x.po_date).slice(0, 10), due: String(x.due_date).slice(0, 10), status: x.status, note: x.note || '',
+      lines: lines.filter(l => Number(l.po_id) === Number(x.id)).map(l => ({ id: Number(l.id), flavor: Number(l.flavor_id), qty: Number(l.qty_ct) })) }));
+    const TX = tx.map(t => ({ id: Number(t.id), flavor: Number(t.flavor_id), date: String(t.tx_date).slice(0, 10), kind: t.kind, rolls: Number(t.rolls), machine: t.machine || '', note: t.note || '' }));
+    // ไลน์ L9 M1 / M2
+    const find = nm => struct.find(s => keyOf_(s.name) === keyOf_(nm));
+    const m1 = find(cfg.m1_line), m2 = find(cfg.m2_line);
+    const warn = [];
+    if (!m1) warn.push('ไม่พบไลน์ "' + cfg.m1_line + '" ในระบบ'); if (!m2) warn.push('ไม่พบไลน์ "' + cfg.m2_line + '" ในระบบ');
+    const openPO = POs.filter(x => x.status === 'open');
+    let from = p.from || '', to = p.to || '';
+    const earliest = openPO.map(x => x.date).sort()[0];
+    const qFrom = [from, earliest].filter(Boolean).sort()[0] || from, qTo = to;
+    const mach = [m1 && { s: m1, m: 'M1' }, m2 && { s: m2, m: 'M2' }].filter(Boolean);
+    let prod = [];
+    if (mach.length && qFrom && qTo) {
+      const data = await rpc('get_entries', { p_from: qFrom, p_to: qTo, p_line_ids: mach.map(x => x.s.id) });
+      const unitOf = {}; mach.forEach(x => x.s.loss.forEach(l => { unitOf[l.id] = String(l.unit || '').toLowerCase(); }));
+      const other = {};
+      (data.entries || []).forEach(e => {
+        const mm = mach.find(x => x.s.id === Number(e.line_id)); if (!mm) return;
+        const f = byKey[keyOf_(norm_(e.product))];
+        if (!f) { if (norm_(e.product)) other[norm_(e.product)] = 1; return; }
+        let rej = 0, dust = 0, other2 = 0;
+        Object.keys(e.loss || {}).forEach(id => {
+          const q = Number(e.loss[id]) || 0, u = unitOf[id] || '';
+          if (u === 'ซอง') rej += q; else if (u === 'ลัง') rej += q * f.spct; else if (u === 'kg' || u === 'กก.') dust += q; else other2 += q;
+        });
+        prod.push({ date: String(e.date).slice(0, 10), m: mm.m, flavor: f.id, ct: e.act == null ? null : Number(e.act), plan: e.plan == null ? null : Number(e.plan), rej, dust });
+      });
+    }
+    return { cfg: { lead: Number(cfg.lead_days) || 0, m1: cfg.m1_line, m2: cfg.m2_line }, flavors: F, pos: POs, tx: TX, prod, from, to, queryFrom: qFrom, warnings: warn, today: todayIso() };
+  }
+  async function saveTaPo(p) { const r = await rpc('save_ta_po', { p }); return { ok: true, id: r.id }; }
+  async function deleteTaPo(p) { await tbl_(sb.from('ta_pos').delete().eq('id', Number(p.id))); return { ok: true }; }
+  async function saveTaFilm(p) {
+    p = p || {};
+    const rows = (Array.isArray(p.rows) ? p.rows : [p]).map(r => ({ flavor_id: Number(r.flavor), tx_date: String(r.date || ''), kind: r.kind, rolls: Number(r.rolls), machine: r.machine || '', note: String(r.note || '').slice(0, 500) }))
+      .filter(r => r.flavor_id && ISO_.test(r.tx_date) && ['in', 'use', 'count'].indexOf(r.kind) >= 0 && isFinite(r.rolls) && r.rolls >= 0);
+    if (!rows.length) throw new Error('ไม่มีรายการที่บันทึกได้');
+    for (const r of rows) await tbl_(sb.from('ta_film_tx').insert(r));
+    return { ok: true, n: rows.length };
+  }
+  async function deleteTaFilm(p) { await tbl_(sb.from('ta_film_tx').delete().eq('id', Number(p.id))); return { ok: true }; }
+  async function saveTaFlavor(p) {
+    p = p || {};
+    const row = { name: norm_(p.name).slice(0, 150), product_name: norm_(p.product).slice(0, 300), sachet_per_ct: Math.max(1, Math.round(Number(p.spct) || 150)), sachet_per_roll: p.spr === '' || p.spr == null || !(Number(p.spr) > 0) ? null : Number(p.spr), active: p.active !== false };
+    if (!row.name) throw new Error('กรุณาระบุชื่อรส');
+    const q = Number(p.id) ? sb.from('ta_flavors').update(row).eq('id', Number(p.id)) : sb.from('ta_flavors').insert({ ...row, sort_order: 100 });
+    const { error } = await q;
+    if (error) throw (error.code === '23505' ? new Error('มีรสชื่อ "' + row.name + '" อยู่แล้ว') : thrown(error));
+    return { ok: true };
+  }
+  async function saveTaConfig(p) {
+    const lead = Math.max(0, Math.min(365, Math.round(Number(p && p.lead) || 0)));
+    await tbl_(sb.from('ta_config').update({ lead_days: lead, m1_line: norm_(p.m1) || 'L9 M1', m2_line: norm_(p.m2) || 'L9 M2' }).eq('id', 1));
+    return { ok: true };
   }
   async function saveTestPlan(p) {
     p = p || {};
@@ -1772,7 +1877,7 @@ window.SMC_CONFIG = {
     p = p || {};
     if (!MODULES[p.module]) throw new Error('ไม่รู้จักเมนู ' + p.module);
     // Machine Testing อัปโหลดผ่านช่อง machine ของ Gateway (ไม่ต้อง Deploy Gateway ใหม่) — save_track_item ย้าย module ให้ตอนผูกรูป
-    const r = await gas({ action: 'upload', module: p.module === 'test' || p.module === 'quality' ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
+    const r = await gas({ action: 'upload', module: ['test', 'quality', 'ta'].indexOf(p.module) >= 0 ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
     return { id: r.id };
   }
   async function getDriveImage(id) {
@@ -1786,6 +1891,7 @@ window.SMC_CONFIG = {
     getMasterData, saveProduct,
     getAllLogs, getLogData, saveLog, savePatrolPlan, deleteLog,
     saveTestPlan, getTestTemplates, saveTestTemplate, deleteTestTemplate, saveQualityWeek,
+    getThai, saveTaPo, deleteTaPo, saveTaFilm, deleteTaFilm, saveTaFlavor, saveTaConfig,
     uploadPhoto, getDriveImage,
     verifyPin: () => true,
     _test: { summarize_, rowsOf_, isoRange_, splitUnits_ }
@@ -2007,7 +2113,7 @@ const btnPrint = `<button class="btn hide-sm" data-print title="พิมพ์ 
 const loaderHtml = msg => `<div class="empty"><div class="loader"><div class="ring"></div><div>${esc(msg)}</div></div></div>`;
 const errHtml = (title, e, retry) => `<div class="errbox"><h3>${esc(title)}</h3><div style="color:var(--ink-2);white-space:pre-wrap">${esc(errMsg(e))}</div>${retry ? `<button class="btn primary" style="margin-top:12px" onclick="${retry}">ลองใหม่</button>` : ''}</div>`;
 
-const PAGES = ['entry', 'achieve', 'loss', 'master', 'machine', 'test', 'quality', 'improve', 'patrol', 'brc'];
+const PAGES = ['entry', 'achieve', 'loss', 'thai', 'master', 'machine', 'test', 'quality', 'improve', 'patrol', 'brc'];
 async function go(page) {
   if (PAGES.indexOf(page) < 0) page = 'entry';
   if (APP.page === 'entry' && page !== 'entry' && APP.dirty) {
@@ -2029,6 +2135,7 @@ async function go(page) {
     else if (A.data) setTimeout(() => Object.values(A.charts).forEach(c => c && c.resize()), 30);
   }
   if (page === 'master' && !MS.data && !MS.loading) loadMaster(false);
+  if (page === 'thai') { if (!TA.data && !TA.loading) loadThai(false); else if (TA.data) { renderThai(); } }
   if (LOGS[page]) { const L = LOGS[page]; if (!L.data && !L.loading && !LOGS_ALL) loadAllLogs(); else if (L.data && (L.dirty || page === 'patrol')) rerender(page); }
 }
 function closeDrawer() { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); }
@@ -3503,6 +3610,7 @@ const LOGS = {
   patrol: { title: 'Safety Patrol', sub: 'ปฏิทินเดิน Patrol · สิ่งที่พบ · ผู้รายงาน', icon: 'target' },
   brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' },
   test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' },
+  ta: { title: 'การบินไทย · ปัญหา', sub: 'Breakdown / Loss ของ L9 M1 / M2', icon: 'machine' },
   quality: { title: 'Quality Problem', sub: 'ทบทวนปัญหาคุณภาพเป็นรอบ (ช่วงวันที่) · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
 };
 Object.keys(LOGS).forEach(k => Object.assign(LOGS[k], { data: null, loading: false, q: '', status: 'all', group: '', owner: '', month: '', layout: store.get('smc_layout_' + k) === 'list' ? 'list' : 'grid', chart: {}, view: [], dirty: false }));
@@ -3581,7 +3689,7 @@ function buildLogShell(key) {
     if (isQ) onQualityClick(e);
   });
 }
-const rerender = key => key === 'patrol' ? renderPatrol() : key === 'test' ? renderTest() : key === 'quality' ? renderQuality() : renderLog(key);
+const rerender = key => key === 'patrol' ? renderPatrol() : key === 'test' ? renderTest() : key === 'quality' ? renderQuality() : key === 'ta' ? (TA.data && renderThai()) : renderLog(key);
 const hasCal = key => key === 'patrol' || key === 'test';   // เมนูที่มีปฏิทิน (ต้องเลือกเดือนเสมอ)
 function setMonth(key, m) {
   const L = LOGS[key];
@@ -3642,6 +3750,9 @@ function onLog(key) {
     const pend = finds.filter(x => x.statusKey === 'open' || x.statusKey === 'progress').length;
     nb.textContent = pend + overdue || ''; nb.classList.toggle('alert', overdue > 0 || finds.some(x => x.statusKey === 'open'));
     if (!L.sel) L.sel = t;
+  } else if (key === 'ta') {
+    const open = d.items.filter(it => it.statusKey !== 'closed').length;
+    if (nb) { nb.textContent = open || ''; nb.classList.toggle('alert', d.items.some(it => it.statusKey === 'open')); }
   } else if (key === 'quality') {
     const ov = d.items.filter(qOverdue).length, open = d.items.filter(it => it.statusKey !== 'closed').length;
     nb.textContent = open || ''; nb.classList.toggle('alert', ov > 0);
@@ -3655,7 +3766,7 @@ function onLog(key) {
     nb.textContent = pending || ''; nb.classList.toggle('alert', d.items.some(x => x.statusKey === 'open') && key !== 'improve');
   }
   $(key + 'Sub').textContent = `ชีต "${d.sheetName}" · ${d.items.length} รายการ · อัปเดต ${d.generatedAt}${d.cached ? ' (cache)' : ''}`;
-  if (APP.page === key) rerender(key); else L.dirty = true;
+  if (APP.page === key || (key === 'ta' && APP.page === 'thai')) rerender(key); else L.dirty = true;
 }
 const groupOf = (d, it) => d.groupKey === 'month' ? (it.iso ? it.iso.slice(0, 7) : '') : (it.val[d.groupKey] || '');
 const groupName = (d, g) => !g ? '(ไม่ระบุ)' : d.groupKey === 'month' ? thMonth(g) : g;
@@ -5025,6 +5136,343 @@ function qView(it) {
   $('tvPrint').onclick = printModal;
 }
 
+/* =====================================================================
+   การบินไทย (v5.0) — ติดตาม PO · ฟิล์มแยกรส · ผลิต/Loss L9 M1–M2 · ปัญหา Breakdown/Loss
+   ผลผลิต / ซองเสีย / ป่น ดึงจากหน้าบันทึกผลผลิตของไลน์ L9 M1 และ L9 M2 (จับคู่ชื่อสินค้ากับรส)
+   ซองเสีย = Loss หน่วย "ซอง" + Loss หน่วย "ลัง" × ซอง/ลัง · ป่น = Loss หน่วย kg
+   % ซองเสีย = ซองเสีย ÷ (ลังที่ผลิต × ซอง/ลัง + ซองเสีย)
+   ===================================================================== */
+const TA = { month: '', data: null, loading: false, chart: {}, seq: 0 };
+const taF = id => ((TA.data || {}).flavors || []).find(f => f.id === id) || { name: '(ไม่พบรส)', spct: 150, spr: null };
+function buildThaiShell() {
+  const sec = $('page-thai');
+  sec.innerHTML = headerHtml('thai', 'การบินไทย', 'ติดตาม PO · ฟิล์มคงเหลือแยกรส · ผลิต & Loss L9 M1 / M2 · ปัญหา Breakdown / Loss',
+    `<button class="btn" id="taSet">${SVG.list}<span class="hide-sm">ตั้งค่ารส / ฟิล์ม</span></button><button class="btn" id="taFilmBtn">${SVG.plus}<span>ฟิล์ม</span></button><button class="btn" id="taPoBtn">${SVG.plus}<span>PO</span></button><button class="btn primary" id="taIssueBtn">${SVG.plus}<span>ปัญหา</span></button>${btnRefresh('taRefresh')}`,
+    `<div class="fgroup"><label>เดือน (ตารางรายวัน / กราฟ / Loss)</label><div class="datenav"><button class="btn sq" data-tam="-1">${SVG.left}</button><select class="ctrl" id="taMonth"></select><button class="btn sq" data-tam="1">${SVG.right}</button></div></div>`) +
+    `<div class="pwrap" id="thaiApp">${loaderHtml('กำลังโหลดข้อมูลการบินไทย…')}</div>`;
+  $('taRefresh').onclick = () => loadThai(true);
+  $('taPoBtn').onclick = () => taPoForm(null);
+  $('taFilmBtn').onclick = () => taFilmForm();
+  $('taSet').onclick = () => taSettings();
+  $('taIssueBtn').onclick = () => logForm('ta', null, { date: APP.boot.today });
+  sec.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { TA.month = addMonths(TA.month, Number(b.dataset.tam)); loadThai(false); });
+  $('taMonth').onchange = e => { TA.month = e.target.value; loadThai(false); };
+  sec.addEventListener('click', onThaiClick);
+}
+async function loadThai(force) {
+  if (!TA.month) TA.month = APP.boot.today.slice(0, 7);
+  const sel = $('taMonth'), t = APP.boot.today.slice(0, 7);
+  sel.innerHTML = [...Array(13)].map((_, i) => addMonths(t, -i)).concat(TA.month < addMonths(t, -12) ? [TA.month] : []).map(m => `<option value="${m}" ${m === TA.month ? 'selected' : ''}>${esc(thMonthFull(m))}</option>`).join('');
+  const seq = ++TA.seq; TA.loading = true;
+  if (!TA.data) $('thaiApp').innerHTML = loaderHtml('กำลังโหลดข้อมูลการบินไทย…');
+  try {
+    const to = monthEnd(TA.month) < APP.boot.today ? monthEnd(TA.month) : APP.boot.today;
+    const d = await call('getThai', { from: TA.month + '-01', to: to < TA.month + '-01' ? TA.month + '-01' : to, force: !!force });
+    if (seq !== TA.seq) return;
+    TA.data = d; TA.loading = false;
+    if (!LOGS.ta.data && !LOGS.ta.loading) loadAllLogs();
+    renderThai();
+  } catch (e) {
+    TA.loading = false;
+    $('thaiApp').innerHTML = errHtml('โหลดข้อมูลการบินไทยไม่สำเร็จ', /ta_flavors|ta_pos|ta_config|relation|does not exist/i.test(errMsg(e)) ? 'ยังไม่ได้รัน SQL 09_thai_airways.sql ใน Supabase\n(' + errMsg(e) + ')' : e, 'loadThai(true)');
+  }
+}
+/** คำนวณทุกอย่างจากข้อมูลดิบ */
+function taCompute(D) {
+  const t = D.today, M = TA.month;
+  const prodOf = fid => D.prod.filter(p => p.flavor === fid && p.ct != null);
+  const lossOf = list => { let made = 0, rej = 0; list.forEach(p => { made += p.ct * taF(p.flavor).spct; rej += p.rej; }); return { made, rej, pct: made + rej > 0 ? rej / (made + rej) * 100 : null }; };
+  const allLoss = lossOf(D.prod.filter(p => p.ct != null && p.date >= addDays(t, -60)));
+  const openPO = D.pos.filter(x => x.status === 'open').sort((a, b) => a.due.localeCompare(b.due) || a.id - b.id);
+  const fl = D.flavors.map(f => {
+    // ฟิล์มคงเหลือ: นับจริงล่าสุด + รับเข้า − เบิกใช้ หลังจากนั้น
+    const L = D.tx.filter(x => x.flavor === f.id).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
+    let ci = -1; L.forEach((x, i) => { if (x.kind === 'count') ci = i; });
+    let stock = ci >= 0 ? L[ci].rolls : 0;
+    L.slice(ci + 1).forEach(x => { stock += x.kind === 'in' ? x.rolls : x.kind === 'use' ? -x.rolls : 0; });
+    const P = prodOf(f.id);
+    const recent = P.filter(p => p.date >= addDays(t, -60));
+    const loss = lossOf(recent.length ? recent : P);
+    const lossPct = loss.pct != null ? loss.pct : allLoss.pct;
+    const days = {}; P.forEach(p => { days[p.date] = (days[p.date] || 0) + p.ct; });
+    const dl = Object.keys(days).sort().slice(-10), avg = dl.length ? dl.reduce((s, k) => s + days[k], 0) / dl.length : null;
+    // ผลิตให้ PO: นับตั้งแต่วันที่ PO ที่เปิดอยู่ที่เก่าที่สุดของรสนี้ แล้วตัดให้ PO ตามวันส่ง (FIFO)
+    const myPO = openPO.filter(x => x.lines.some(l => l.flavor === f.id));
+    const start = myPO.map(x => x.date).sort()[0];
+    let pool = start ? P.filter(p => p.date >= start).reduce((s, p) => s + p.ct, 0) : 0;
+    const produced = pool;
+    const alloc = myPO.map(x => { const q = x.lines.find(l => l.flavor === f.id).qty, done = Math.min(q, pool); pool -= done; return { po: x, qty: q, done, rem: q - done }; });
+    const qty = alloc.reduce((s, a) => s + a.qty, 0), rem = alloc.reduce((s, a) => s + a.rem, 0);
+    const factor = f.spr ? f.spct / (1 - Math.min(0.95, (lossPct || 0) / 100)) / f.spr : null;   // ม้วนต่อ 1 ลัง (รวมซองเสีย)
+    const need = factor != null ? rem * factor : null;
+    let cum = 0, shortPO = null;
+    if (factor != null) alloc.forEach(a => { cum += a.rem * factor; if (!shortPO && cum > stock + 1e-9 && a.rem > 0) shortPO = a.po; });
+    const nextDue = alloc.filter(a => a.rem > 0).map(a => a.po.due).sort()[0] || null;
+    return { f, stock, lastCount: ci >= 0 ? L[ci].date : null, txN: L.length, lossPct, lossBasis: recent.length ? '60 วันล่าสุด' : P.length ? 'ทั้งหมด' : 'เฉลี่ยทุกรส', avg, produced, alloc, qty, rem, need,
+      bal: need != null ? stock - need : null, shortPO, orderBy: shortPO ? addDays(shortPO.due, -D.cfg.lead) : null, nextDue,
+      daysNeed: avg ? Math.ceil(rem / avg) : null, daysLeft: nextDue ? daysBetween(t, nextDue) : null };
+  });
+  // เดือนที่เลือก: รายวัน / รายเครื่อง
+  const MP = D.prod.filter(p => p.date.slice(0, 7) === M && p.ct != null);
+  const byM = m => { const L = MP.filter(p => p.m === m); return { ct: L.reduce((s, p) => s + p.ct, 0), dust: L.reduce((s, p) => s + p.dust, 0), ...lossOf(L) }; };
+  const dates = [...new Set(MP.map(p => p.date))].sort();
+  const daily = dates.map(dt => {
+    const L = MP.filter(p => p.date === dt), m1 = L.filter(p => p.m === 'M1'), m2 = L.filter(p => p.m === 'M2');
+    return { date: dt, flavors: [...new Set(L.map(p => p.flavor))].map(id => taF(id).name), m1: { ct: m1.reduce((s, p) => s + p.ct, 0), ...lossOf(m1) }, m2: { ct: m2.reduce((s, p) => s + p.ct, 0), ...lossOf(m2) },
+      dust: L.reduce((s, p) => s + p.dust, 0), film: D.tx.filter(x => x.kind === 'use' && x.date === dt).reduce((s, x) => s + x.rolls, 0) };
+  });
+  return { fl, openPO, M1: byM('M1'), M2: byM('M2'), daily, dust: MP.reduce((s, p) => s + p.dust, 0) };
+}
+const taShortName = n => String(n).replace(/^ข้าวกรอบรส/, '');
+function renderThai() {
+  const D = TA.data; if (!D) return;
+  const C = taCompute(D), t = D.today, iss = (LOGS.ta.data ? LOGS.ta.data.items : []);
+  TA.C = C;
+  const monthIss = iss.filter(it => (it.iso || '').slice(0, 7) === TA.month).sort((a, b) => (b.iso || '').localeCompare(a.iso || '') || b.row - a.row);
+  LOGS.ta.view = monthIss;
+  const active = C.fl.filter(x => x.qty > 0 || x.stock > 0 || x.txN);
+  const short = active.filter(x => x.bal != null && x.bal < 0), noSpr = active.filter(x => x.rem > 0 && !x.f.spr);
+  const totQ = C.fl.reduce((s, x) => s + x.qty, 0), totDone = C.fl.reduce((s, x) => s + (x.qty - x.rem), 0);
+  const nextPO = C.openPO.filter(x => x.lines.length)[0];
+  const lp = (o, m) => `<div class="card kpi"><div class="lbl">${SVG.machine}% ซองเสีย ${m} · ${esc(thMonthFull(TA.month))}</div><div class="val num ${o.pct > 3 ? 'neg' : ''}">${o.pct == null ? '–' : fmtPct(o.pct, 2)}</div><div class="sub">เสีย ${fmtN(o.rej)} ซอง · ผลิต ${fmtN(o.ct)} ลัง</div></div>`;
+  const stCell = x => x.need == null ? (x.rem > 0 ? '<span class="badge s-na"><i>?</i>ยังไม่ได้ใส่ซอง/ม้วน</span>' : '<span class="muted">–</span>')
+    : x.bal >= 0 ? `<span class="badge s-good"><i>✓</i>พอ (+${fmtN(Math.round(x.bal * 10) / 10)})</span>` : `<span class="badge s-critical"><i>!</i>ขาด ${fmtN(Math.round(-x.bal * 10) / 10)} ม้วน</span>`;
+  const orderCell = x => !x.orderBy ? '<span class="muted">–</span>' : x.orderBy < t ? `<b class="neg">เลยกำหนดสั่งแล้ว (${esc(thDate(x.orderBy))})</b>` : `<b>${esc(thDate(x.orderBy))}</b> <small class="muted">อีก ${daysBetween(t, x.orderBy)} วัน</small>`;
+  const timeCell = x => x.rem <= 0 || x.daysNeed == null || x.daysLeft == null ? '<span class="muted">–</span>' : `${x.daysNeed} วันผลิต / เหลือ ${x.daysLeft} วัน ${x.daysNeed > x.daysLeft ? '<b class="neg">ไม่ทัน</b>' : ''}`;
+  $('thaiApp').innerHTML = `
+    ${D.warnings.map(w => `<div class="info mt warnbox">${SVG.info}<div>${esc(w)} — ตั้งชื่อไลน์ได้ที่ “ตั้งค่ารส / ฟิล์ม”</div></div>`).join('')}
+    ${short.length ? `<div class="info mt" style="background:var(--critical-bg);border-color:rgba(208,59,59,.4)">${SVG.info}<div><b>ฟิล์มไม่พอ ${short.length} รส:</b> ${short.map(x => `${esc(taShortName(x.f.name))} ขาด ${fmtN(Math.round(-x.bal * 10) / 10)} ม้วน${x.orderBy ? ` (สั่งภายใน ${esc(thDate(x.orderBy))})` : ''}`).join(' · ')}</div></div>` : ''}
+    ${noSpr.length ? `<div class="info mt">${SVG.info}<div>ยังคำนวณฟิล์มไม่ได้ ${noSpr.length} รส เพราะยังไม่ได้ใส่ “ซอง/ม้วน”: ${noSpr.map(x => esc(taShortName(x.f.name))).join(', ')} — กด “ตั้งค่ารส / ฟิล์ม”</div></div>` : ''}
+    <section class="grid kpis mt">
+      <div class="card kpi"><div class="lbl">${SVG.cal}PO ที่เปิดอยู่</div><div class="val num">${C.openPO.length}</div><div class="sub">${nextPO ? `ส่งใกล้สุด <b>${esc(nextPO.no)}</b> ${esc(thDate(nextPO.due))} (${daysBetween(t, nextPO.due) >= 0 ? 'อีก ' + daysBetween(t, nextPO.due) + ' วัน' : '<b class="neg">เลยแล้ว</b>'})` : 'ยังไม่มี PO — กด “+ PO”'}</div></div>
+      <div class="card kpi"><div class="lbl">ผลิตตาม PO</div><div class="val num">${fmtN(totDone)}<small>/ ${fmtN(totQ)} ลัง</small></div><div class="bar"><i style="width:${totQ ? Math.min(100, totDone / totQ * 100) : 0}%;background:var(--good)"></i></div><div class="sub">${totQ ? fmtPct(totDone / totQ * 100, 0) : '–'} · ค้าง ${fmtN(totQ - totDone)} ลัง</div></div>
+      <div class="card kpi"><div class="lbl">ฟิล์ม</div><div class="val num ${short.length ? 'neg' : ''}">${short.length ? 'ขาด ' + short.length + ' รส' : active.some(x => x.need != null && x.rem > 0) ? 'พอทุกรส' : '–'}</div><div class="sub">คงเหลือรวม ${fmtN(Math.round(active.reduce((s, x) => s + x.stock, 0) * 10) / 10)} ม้วน · Lead time สั่งฟิล์ม ${D.cfg.lead} วัน</div></div>
+      ${lp(C.M1, 'M1')}${lp(C.M2, 'M2')}
+      <div class="card kpi"><div class="lbl">ของเสียป่น · ${esc(thMonthFull(TA.month))}</div><div class="val num">${fmtN(Math.round(C.dust * 100) / 100)}<small>kg</small></div><div class="sub">M1 ${fmtN(Math.round(C.M1.dust * 100) / 100)} · M2 ${fmtN(Math.round(C.M2.dust * 100) / 100)} kg</div></div>
+    </section>
+    <section class="card mt"><div class="card-h"><div><h2>ฟิล์ม & PO แยกรส</h2><p>ฟิล์มที่ต้องใช้ = ลังที่ยังต้องผลิต × ซอง/ลัง ÷ (1 − %ซองเสียจริง) ÷ ซอง/ม้วน · “สั่งฟิล์มภายใน” = วันส่ง PO ที่ฟิล์มจะเริ่มไม่พอ − Lead time</p></div></div>
+      <div class="card-b tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">รส</th><th>PO ค้าง (ลัง)</th><th>ผลิตแล้ว</th><th>ต้องผลิตอีก</th><th>% ซองเสีย</th><th>ฟิล์มคงเหลือ</th><th>ฟิล์มต้องใช้</th><th class="l">พอ / ขาด</th><th class="l">เวลาผลิต vs วันส่ง</th><th class="l">สั่งฟิล์มภายใน</th></tr></thead><tbody>
+      ${active.length ? active.sort((a, b) => (a.bal != null && a.bal < 0 ? 0 : 1) - (b.bal != null && b.bal < 0 ? 0 : 1) || (a.nextDue || '9').localeCompare(b.nextDue || '9')).map(x => `<tr class="${x.bal != null && x.bal < 0 ? 'ng' : ''}">
+        <td class="l"><b>${esc(taShortName(x.f.name))}</b><br><small class="muted">${x.f.spct} ซอง/ลัง${x.f.spr ? ' · ' + fmtN(x.f.spr) + ' ซอง/ม้วน' : ''}</small></td>
+        <td class="num">${x.qty ? fmtN(x.qty) : '–'}${x.nextDue ? `<br><small class="muted">ส่ง ${esc(thDate(x.nextDue))}</small>` : ''}</td>
+        <td class="num">${x.qty ? fmtN(x.qty - x.rem) : '–'}</td>
+        <td class="num"><b>${x.qty ? fmtN(x.rem) : '–'}</b>${x.rem ? `<br><small class="muted">${fmtN(x.rem * x.f.spct)} ซอง</small>` : ''}</td>
+        <td class="num">${x.lossPct == null ? '–' : fmtPct(x.lossPct, 2)}<br><small class="muted">${esc(x.lossBasis)}</small></td>
+        <td class="num"><b>${fmtN(Math.round(x.stock * 10) / 10)}</b> ม้วน<br><small class="muted">${x.lastCount ? 'นับล่าสุด ' + esc(thDate(x.lastCount)) : 'ยังไม่เคยนับ'}</small></td>
+        <td class="num">${x.need == null ? '–' : fmtN(Math.round(x.need * 10) / 10) + ' ม้วน'}</td>
+        <td class="l">${stCell(x)}</td><td class="l">${timeCell(x)}</td><td class="l">${orderCell(x)}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">ยังไม่มี PO หรือฟิล์ม — เริ่มจาก “+ PO” และ “บันทึกฟิล์ม”</td></tr>'}
+      </tbody></table></div></section>
+    <div class="card-h" style="padding:22px 2px 10px"><div><h2>PO ที่เปิดอยู่</h2><p>ผลิตแล้วนับจากบันทึกผลผลิต L9 M1 + M2 ตั้งแต่วันที่ PO · ตัดให้ PO ที่ส่งก่อนก่อน</p></div></div>
+    <section class="qgrid">${C.openPO.length ? C.openPO.map(po => taPoCard(po, C)).join('') : '<div class="card empty" style="padding:30px;grid-column:1/-1">ยังไม่มี PO ที่เปิดอยู่ — กด “+ PO”</div>'}</section>
+    ${D.pos.some(x => x.status === 'closed') ? `<details class="card mt" style="padding:12px 16px"><summary style="cursor:pointer;font-weight:600">PO ที่ปิดแล้ว (${D.pos.filter(x => x.status === 'closed').length})</summary><div style="margin-top:10px">${D.pos.filter(x => x.status === 'closed').map(po => `<div class="tarow"><b>${esc(po.no)}</b> <span class="muted">ส่ง ${esc(thDate(po.due))} · ${po.lines.map(l => esc(taShortName(taF(l.flavor).name)) + ' ' + fmtN(l.qty)).join(', ')}</span> <button class="btn" data-tapo="${po.id}">แก้ไข</button></div>`).join('')}</div></details>` : ''}
+    <section class="grid g-1-1 mt">
+      <div class="card"><div class="card-h"><div><h2>ผลิตรายวัน (ลัง) · ${esc(thMonthFull(TA.month))}</h2><p>M1 + M2 · เฉพาะรสการบินไทย</p></div></div><div class="card-b"><div class="chartbox sm" id="bTaCt"><canvas id="cTaCt"></canvas></div></div></div>
+      <div class="card"><div class="card-h"><div><h2>% ซองเสียรายวัน</h2><p>แยกเครื่อง</p></div></div><div class="card-b"><div class="chartbox sm" id="bTaLoss"><canvas id="cTaLoss"></canvas></div></div></div>
+    </section>
+    <section class="card mt"><div class="card-h"><div><h2>รายวัน · ${esc(thMonthFull(TA.month))}</h2><p>ดึงจากบันทึกผลผลิต L9 M1 / M2 อัตโนมัติ · ฟิล์มเบิก = จากการบันทึกฟิล์ม</p></div></div>
+      <div class="card-b tbl-wrap">${C.daily.length ? `<table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th class="l">รส</th><th>M1 ลัง</th><th>M2 ลัง</th><th>M1 ซองเสีย</th><th>M2 ซองเสีย</th><th>ป่น (kg)</th><th>ฟิล์มเบิก</th><th>ปัญหา</th></tr></thead><tbody>
+        ${C.daily.slice().reverse().map(r => { const n = monthIss.filter(it => it.iso === r.date).length; return `<tr><td class="l">${esc(thDate(r.date))}</td><td class="l">${r.flavors.map(x => esc(taShortName(x))).join(', ')}</td>
+          <td class="num">${fmtN(r.m1.ct)}</td><td class="num">${fmtN(r.m2.ct)}</td>
+          <td class="num">${fmtN(r.m1.rej)} <small class="${r.m1.pct > 3 ? 'neg' : 'muted'}">(${r.m1.pct == null ? '–' : fmtPct(r.m1.pct, 1)})</small></td>
+          <td class="num">${fmtN(r.m2.rej)} <small class="${r.m2.pct > 3 ? 'neg' : 'muted'}">(${r.m2.pct == null ? '–' : fmtPct(r.m2.pct, 1)})</small></td>
+          <td class="num">${r.dust ? fmtN(Math.round(r.dust * 100) / 100) : '–'}</td><td class="num">${r.film ? fmtN(r.film) + ' ม้วน' : '–'}</td>
+          <td class="num">${n ? `<a class="plink" data-taday="${r.date}">${n} เรื่อง</a>` : '–'}</td></tr>`; }).join('')}
+        </tbody><tfoot><tr><td class="l" colspan="2">รวมเดือน</td><td class="num"><b>${fmtN(C.M1.ct)}</b></td><td class="num"><b>${fmtN(C.M2.ct)}</b></td><td class="num">${fmtN(C.M1.rej)} (${C.M1.pct == null ? '–' : fmtPct(C.M1.pct, 2)})</td><td class="num">${fmtN(C.M2.rej)} (${C.M2.pct == null ? '–' : fmtPct(C.M2.pct, 2)})</td><td class="num">${fmtN(Math.round(C.dust * 100) / 100)}</td><td class="num">${fmtN(C.daily.reduce((s, r) => s + r.film, 0))}</td><td class="num">${monthIss.length}</td></tr></tfoot></table>`
+          : `<div class="empty" style="padding:20px">ยังไม่มีการผลิตรสการบินไทยใน L9 M1 / M2 เดือนนี้<br><small>ระบบจับคู่จาก “ชื่อสินค้า” ในหน้าบันทึกผลผลิต กับชื่อสินค้าของแต่ละรสในหน้าตั้งค่า</small></div>`}</div></section>
+    <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>ปัญหา Breakdown / Loss · ${esc(thMonthFull(TA.month))}</h2><p>${monthIss.length} เรื่อง · เวลาหยุดรวม ${fmtN(monthIss.reduce((s, it) => s + (it.det.minutes || 0), 0))} นาที · คลิกเพื่อดูรายละเอียด</p></div><button class="btn primary" data-taissue>${SVG.plus}บันทึกปัญหา</button></div>
+    <section class="card">${LOGS.ta.data ? (monthIss.length ? `<div class="tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th>เครื่อง</th><th>ประเภท</th><th class="l">รส</th><th class="l">อาการ / ปัญหา</th><th>หยุด (นาที)</th><th>รูป</th><th class="l">สถานะ</th></tr></thead><tbody>
+      ${monthIss.map((it, i) => `<tr class="click" data-taview="${i}"><td class="l">${esc(thDate(it.iso))}</td><td class="num"><b>${esc(it.val.machine || '–')}</b></td><td>${it.val.kind ? `<span class="badge ${/break/i.test(it.val.kind) ? 's-critical' : 's-serious'}"><i>•</i>${esc(it.val.kind)}</span>` : '–'}</td>
+        <td class="l">${esc(taShortName(it.val.flavor || ''))}</td><td class="l" style="max-width:420px">${esc(it.val.problem)}</td><td class="num">${it.det.minutes ? fmtN(it.det.minutes) : '–'}</td><td class="num">${it.photos.length || '–'}</td><td class="l">${sBadge(it, 'ta')}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty" style="padding:24px">ยังไม่มีปัญหาที่บันทึกในเดือนนี้</div>') : loaderHtml('กำลังโหลดปัญหา…')}${pendingCards('ta')}</section>
+    <section class="card mt"><div class="card-h"><div><h2>ประวัติฟิล์ม (ล่าสุด 40 รายการ)</h2><p>รับเข้า · เบิกใช้ · นับคงเหลือ (การนับจริงจะตั้งยอดใหม่ ณ วันนั้น)</p></div></div>
+      <div class="card-b tbl-wrap">${D.tx.length ? `<table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th class="l">รส</th><th>ประเภท</th><th>ม้วน</th><th>เครื่อง</th><th class="l">หมายเหตุ</th><th></th></tr></thead><tbody>
+        ${D.tx.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 40).map(x => `<tr><td class="l">${esc(thDate(x.date))}</td><td class="l">${esc(taShortName(taF(x.flavor).name))}</td><td>${x.kind === 'in' ? '<span class="badge s-good"><i>+</i>รับเข้า</span>' : x.kind === 'use' ? '<span class="badge s-serious"><i>−</i>เบิกใช้</span>' : '<span class="badge s-info"><i>=</i>นับคงเหลือ</span>'}</td>
+          <td class="num"><b>${fmtN(x.rolls)}</b></td><td class="num">${esc(x.machine || '–')}</td><td class="l muted">${esc(x.note)}</td><td><button class="icon-btn" data-tadelfilm="${x.id}" title="ลบรายการนี้">${SVG.trash}</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:20px">ยังไม่มีการบันทึกฟิล์ม — กด “บันทึกฟิล์ม” แล้วเริ่มจาก “นับคงเหลือ” ของแต่ละรส</div>'}</div></section>`;
+  $('thaiSub').textContent = `ผลผลิตจาก ${D.cfg.m1} / ${D.cfg.m2} · ${D.flavors.filter(f => f.active).length} รส · Lead time ฟิล์ม ${D.cfg.lead} วัน`;
+  taCharts(C);
+}
+function taPoCard(po, C) {
+  const t = TA.data.today, dl = daysBetween(t, po.due);
+  const rows = po.lines.map(l => { const x = C.fl.find(y => y.f.id === l.flavor); const a = x ? x.alloc.find(z => z.po.id === po.id) : null; return { f: taF(l.flavor), qty: l.qty, done: a ? a.done : 0, short: x && x.shortPO && x.shortPO.due <= po.due && x.bal < 0 }; });
+  const q = rows.reduce((s, r) => s + r.qty, 0), d = rows.reduce((s, r) => s + r.done, 0);
+  return `<div class="card qline"><div class="qline-h"><b>PO ${esc(po.no)}</b><span>${dl < 0 ? '<span class="badge s-critical"><i>!</i>เลยวันส่ง ' + (-dl) + ' วัน</span>' : `<span class="badge ${dl <= 7 ? 's-warning' : 's-info'}"><i>•</i>ส่ง ${esc(thDate(po.due))} · อีก ${dl} วัน</span>`}</span></div>
+    <div style="padding:10px 16px 4px"><div class="qcardprog">${qBar(q ? d / q * 100 : 0, d >= q)}<b>${fmtN(d)} / ${fmtN(q)} ลัง</b></div></div>
+    ${rows.map(r => `<div class="qrow" style="cursor:default"><div class="qmain"><div class="qname">${esc(taShortName(r.f.name))}${r.short ? ' <span class="badge s-critical"><i>!</i>ฟิล์มไม่พอ</span>' : ''}</div><div class="qsub">${qBar(r.qty ? r.done / r.qty * 100 : 0, r.done >= r.qty)}<span>${fmtN(r.done)} / ${fmtN(r.qty)} ลัง</span></div></div><div class="qqty"><b class="num">${fmtN(r.qty - r.done)}</b><span class="qd">ค้าง</span></div></div>`).join('')}
+    <div class="qmore" style="display:flex;gap:8px;align-items:center"><span class="muted" style="flex:1">วันที่ PO ${esc(thDate(po.date))}${po.note ? ' · ' + esc(po.note) : ''}</span><button class="btn" data-tapo="${po.id}">${SVG.edit}แก้ไข</button></div></div>`;
+}
+function taCharts(C) {
+  const CH = TA.chart, rows = C.daily;
+  if (!rows.length) { ['bTaCt', 'bTaLoss'].forEach(id => { if ($(id)) $(id).innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลเดือนนี้</div>'; }); return; }
+  const lab = rows.map(r => dm(r.date));
+  mkChart(CH, 'cTaCt', { type: 'bar', data: { labels: lab, datasets: [
+      { label: 'M1', data: rows.map(r => r.m1.ct), backgroundColor: '#2a78d6', borderRadius: 3, stack: 's', maxBarThickness: 30 },
+      { label: 'M2', data: rows.map(r => r.m2.ct), backgroundColor: '#ec835a', borderRadius: 3, stack: 's', maxBarThickness: 30 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } }, tooltip: { ...tooltipBase, mode: 'index', intersect: false, callbacks: { title: it => thDate(rows[it[0].dataIndex].date) + ' · ' + rows[it[0].dataIndex].flavors.map(taShortName).join(', '), label: c => ` ${c.dataset.label}: ${fmtN(c.raw)} ลัง` } } },
+      scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: gridC }, border: { display: false } } } } });
+  mkChart(CH, 'cTaLoss', { type: 'line', data: { labels: lab, datasets: [
+      { label: 'M1', data: rows.map(r => r.m1.pct), borderColor: '#2a78d6', backgroundColor: '#2a78d6', borderWidth: 2.5, pointRadius: 3, spanGaps: true, tension: .25 },
+      { label: 'M2', data: rows.map(r => r.m2.pct), borderColor: '#ec835a', backgroundColor: '#ec835a', borderWidth: 2.5, pointRadius: 3, spanGaps: true, tension: .25 }] },
+    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } }, tooltip: { ...tooltipBase, callbacks: { title: it => thDate(rows[it[0].dataIndex].date), label: c => { const r = rows[c.dataIndex][c.dataset.label === 'M1' ? 'm1' : 'm2']; return ` ${c.dataset.label}: ${r.pct == null ? '–' : fmtPct(r.pct, 2)} (${fmtN(r.rej)} ซอง)`; } } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
+}
+function onThaiClick(e) {
+  const po = e.target.closest('[data-tapo]'); if (po) { taPoForm(TA.data.pos.find(x => x.id === Number(po.dataset.tapo))); return; }
+  const vw = e.target.closest('[data-taview]'); if (vw) { logView('ta', LOGS.ta.view[Number(vw.dataset.taview)]); return; }
+  if (e.target.closest('[data-taissue]')) { logForm('ta', null, { date: APP.boot.today }); return; }
+  const dd = e.target.closest('[data-taday]'); if (dd) { const it = LOGS.ta.view.find(x => x.iso === dd.dataset.taday); if (it) logView('ta', it); return; }
+  const df = e.target.closest('[data-tadelfilm]');
+  if (df) { (async () => { if (!await askConfirm('ลบรายการฟิล์ม', 'ลบรายการนี้? ยอดคงเหลือจะคำนวณใหม่', 'ลบ', true)) return; try { await writeCall('deleteTaFilm', { id: Number(df.dataset.tadelfilm) }); toast('ลบแล้ว'); loadThai(true); } catch (err) { toast('ลบไม่สำเร็จ: ' + errMsg(err), 'err'); } })(); }
+}
+
+/* ---------- PO ---------- */
+function taPoForm(po) {
+  const D = TA.data; if (!D) return;
+  const fl = D.flavors.filter(f => f.active || (po && po.lines.some(l => l.flavor === f.id)));
+  const q = id => { const l = po && po.lines.find(x => x.flavor === id); return l ? l.qty : ''; };
+  openModal(po ? 'แก้ไข PO ' + po.no : 'เพิ่ม PO การบินไทย', `
+    <div class="fgrid">
+      <div class="fld half"><label for="tpNo">เลขที่ PO *</label><input id="tpNo" class="inp" maxlength="100" value="${esc(po ? po.no : '')}"></div>
+      <div class="fld half"><label for="tpStatus">สถานะ</label><select id="tpStatus" class="inp"><option value="open" ${!po || po.status === 'open' ? 'selected' : ''}>เปิดอยู่ (กำลังผลิต/รอส่ง)</option><option value="closed" ${po && po.status === 'closed' ? 'selected' : ''}>ปิดแล้ว (ส่งครบ)</option></select></div>
+      <div class="fld half"><label for="tpDate">วันที่ PO / เริ่มนับยอดผลิต *</label><input id="tpDate" class="inp" type="date" value="${esc(po ? po.date : APP.boot.today)}"></div>
+      <div class="fld half"><label for="tpDue">วันส่ง *</label><input id="tpDue" class="inp" type="date" value="${esc(po ? po.due : '')}"></div>
+      <div class="fld"><label for="tpNote">หมายเหตุ</label><input id="tpNote" class="inp" maxlength="2000" value="${esc(po ? po.note : '')}"></div>
+    </div>
+    <h4 class="tv-h">ยอดสั่งแต่ละรส (ลัง) <span class="muted" id="tpSum"></span></h4>
+    <div class="tbl-wrap"><table class="ttbl" id="tpTbl"><thead><tr><th class="l">รส</th><th style="width:90px">ซอง/ลัง</th><th style="width:150px">จำนวน (ลัง)</th><th style="width:120px">= ซอง</th></tr></thead><tbody>
+      ${fl.map(f => `<tr><td class="l">${esc(f.name)}</td><td class="num muted">${f.spct}</td><td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-tpf="${f.id}" value="${q(f.id)}"></td><td class="num muted" data-tps="${f.id}"></td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="hint">ยอดผลิตของ PO นับจากบันทึกผลผลิต L9 M1 + M2 ตั้งแต่ “วันที่ PO” · ถ้ามีหลาย PO ของรสเดียวกัน ระบบตัดยอดให้ PO ที่วันส่งก่อนก่อน · PO ที่ปิดแล้วไม่นำมาคิด</p>
+    <div class="ferr" id="tpErr"></div>`,
+    `${po ? `<button class="btn danger-o" id="tpDel">${SVG.trash}ลบ PO</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="tpSave">${SVG.save}บันทึก</button>`, true);
+  const sum = () => { if (!$('tpSum')) return; let ct = 0; $('mBody').querySelectorAll('[data-tpf]').forEach(i => { const v = Number(i.value) || 0, f = taF(Number(i.dataset.tpf)); ct += v; $('mBody').querySelector(`[data-tps="${f.id}"]`).textContent = v ? fmtN(v * f.spct) : ''; }); $('tpSum').textContent = ct ? `(รวม ${fmtN(ct)} ลัง)` : ''; };
+  $('tpTbl').addEventListener('input', sum); sum();
+  $('tpSave').onclick = async () => {
+    const lines = [...$('mBody').querySelectorAll('[data-tpf]')].map(i => ({ flavor_id: Number(i.dataset.tpf), qty_ct: Number(i.value) || 0 })).filter(l => l.qty_ct > 0);
+    const p = { id: po ? po.id : null, po_no: $('tpNo').value.trim(), po_date: $('tpDate').value, due_date: $('tpDue').value, status: $('tpStatus').value, note: $('tpNote').value.trim(), lines };
+    const errs = [];
+    if (!p.po_no) errs.push('กรุณาระบุเลขที่ PO'); if (!p.po_date || !p.due_date) errs.push('กรุณาระบุวันที่ PO และวันส่ง'); else if (p.due_date < p.po_date) errs.push('วันส่งต้องไม่ก่อนวันที่ PO');
+    if (!lines.length) errs.push('กรุณาใส่ยอดอย่างน้อย 1 รส');
+    $('tpErr').textContent = errs.join(' · '); if (errs.length) return;
+    if (!await ensureAuth()) return;
+    $('tpSave').disabled = true;
+    try { await writeCall('saveTaPo', p); closeModal(); toast('บันทึก PO แล้ว'); loadThai(true); } catch (e) { $('tpErr').textContent = errMsg(e); $('tpSave').disabled = false; }
+  };
+  if (po) $('tpDel').onclick = async () => { if (!await askConfirm('ลบ PO', `ลบ PO ${esc(po.no)} ?<br><small class="muted">ถ้าส่งครบแล้ว แนะนำให้เปลี่ยนสถานะเป็น “ปิดแล้ว” แทนการลบ</small>`, 'ลบ PO', true)) return taPoForm(po);
+    try { await writeCall('deleteTaPo', { id: po.id }); toast('ลบ PO แล้ว'); loadThai(true); } catch (e) { toast('ลบไม่สำเร็จ: ' + errMsg(e), 'err'); } };
+}
+
+/* ---------- ฟิล์ม ---------- */
+function taFilmForm() {
+  const D = TA.data; if (!D) return;
+  const C = TA.C || taCompute(D);
+  const fl = D.flavors.filter(f => f.active);
+  openModal('บันทึกฟิล์ม', `
+    <div class="fgrid">
+      <div class="fld half"><label for="tfDate">วันที่ *</label><input id="tfDate" class="inp" type="date" value="${esc(APP.boot.today)}"></div>
+      <div class="fld half"><label>ประเภท *</label><div class="seg" id="tfKind"><button type="button" data-k="use" class="on">เบิกใช้</button><button type="button" data-k="in">รับเข้า</button><button type="button" data-k="count">นับคงเหลือ</button></div></div>
+      <div class="fld half" id="tfMW"><label for="tfMach">เครื่อง (เบิกใช้)</label><select id="tfMach" class="inp"><option value="">ไม่ระบุ</option><option>M1</option><option>M2</option></select></div>
+      <div class="fld half"><label for="tfNote">หมายเหตุ</label><input id="tfNote" class="inp" maxlength="500"></div>
+    </div>
+    <p class="hint" id="tfHint"></p>
+    <div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">รส</th><th style="width:130px">คงเหลือตอนนี้</th><th style="width:150px">จำนวน (ม้วน)</th></tr></thead><tbody>
+      ${fl.map(f => { const x = C.fl.find(y => y.f.id === f.id); return `<tr><td class="l">${esc(f.name)}</td><td class="num muted">${x ? fmtN(Math.round(x.stock * 10) / 10) : 0} ม้วน</td><td><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-tff="${f.id}"></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div class="ferr" id="tfErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="tfSave">${SVG.save}บันทึก</button>`, true);
+  let kind = 'use';
+  const hint = () => { $('tfHint').textContent = kind === 'use' ? 'เบิกใช้: กรอกเฉพาะรสที่เบิกไปเดินเครื่องวันนี้ (เศษม้วนใส่ทศนิยมได้ เช่น 0.5)' : kind === 'in' ? 'รับเข้า: ฟิล์มที่ได้รับจาก Supplier' : 'นับคงเหลือ: นับจริงแล้วกรอกยอดที่เหลือ — ระบบจะตั้งยอดใหม่ ณ วันนี้ (รสที่ไม่กรอก ไม่เปลี่ยน)'; $('tfMW').style.visibility = kind === 'use' ? '' : 'hidden'; };
+  $('tfKind').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kind = b.dataset.k; $('tfKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); hint(); };
+  hint();
+  $('tfSave').onclick = async () => {
+    const date = $('tfDate').value;
+    const rows = [...$('mBody').querySelectorAll('[data-tff]')].filter(i => i.value !== '').map(i => ({ flavor: Number(i.dataset.tff), date, kind, rolls: Number(i.value), machine: kind === 'use' ? $('tfMach').value : '', note: $('tfNote').value.trim() }));
+    const errs = [];
+    if (!date) errs.push('กรุณาเลือกวันที่'); if (!rows.length) errs.push('กรอกจำนวนอย่างน้อย 1 รส'); if (rows.some(r => !(r.rolls >= 0))) errs.push('จำนวนต้องไม่ติดลบ');
+    $('tfErr').textContent = errs.join(' · '); if (errs.length) return;
+    if (!await ensureAuth()) return;
+    $('tfSave').disabled = true;
+    try { await writeCall('saveTaFilm', { rows }); closeModal(); toast(`บันทึกฟิล์ม ${rows.length} รายการ`); loadThai(true); } catch (e) { $('tfErr').textContent = errMsg(e); $('tfSave').disabled = false; }
+  };
+}
+
+/* ---------- ตั้งค่า ---------- */
+function taSettings() {
+  const D = TA.data; if (!D) return;
+  const lines = APP.boot.sheets.map(s => s.name);
+  openModal('ตั้งค่า · การบินไทย', `
+    <div class="fgrid">
+      <div class="fld half"><label for="tsLead">Lead time สั่งฟิล์ม (วัน)</label><input id="tsLead" class="inp" type="number" min="0" max="365" value="${D.cfg.lead}"></div>
+      <div class="fld half"><label>ไลน์ที่ดึงผลผลิต</label><div class="qprange"><select id="tsM1" class="inp">${lines.map(n => `<option ${n === D.cfg.m1 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><select id="tsM2" class="inp">${lines.map(n => `<option ${n === D.cfg.m2 ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>
+    </div>
+    <h4 class="tv-h">รส / สินค้า</h4>
+    <div class="tbl-wrap"><table class="ttbl"><thead><tr><th class="l">ชื่อรส</th><th class="l">ชื่อสินค้าในหน้าบันทึกผลผลิต</th><th style="width:90px">ซอง/ลัง</th><th style="width:120px">ซอง/ม้วน</th><th style="width:60px">ใช้</th></tr></thead><tbody id="tsRows">
+      ${D.flavors.map(f => `<tr data-tsid="${f.id}"><td><input class="inp" data-k="name" maxlength="150" value="${esc(f.name)}"></td><td><input class="inp" data-k="product" list="dl_tsp" maxlength="300" value="${esc(f.product)}"></td>
+        <td><input class="inp" data-k="spct" type="number" min="1" value="${f.spct}"></td><td><input class="inp" data-k="spr" type="number" min="0" step="any" value="${f.spr == null ? '' : f.spr}" placeholder="เช่น 6000"></td><td style="text-align:center"><input type="checkbox" data-k="active" ${f.active ? 'checked' : ''} style="width:18px;height:18px"></td></tr>`).join('')}
+      <tr data-tsid="0"><td><input class="inp" data-k="name" maxlength="150" placeholder="+ เพิ่มรสใหม่"></td><td><input class="inp" data-k="product" list="dl_tsp" maxlength="300"></td><td><input class="inp" data-k="spct" type="number" min="1" value="150"></td><td><input class="inp" data-k="spr" type="number" min="0" step="any"></td><td style="text-align:center"><input type="checkbox" data-k="active" checked style="width:18px;height:18px"></td></tr>
+    </tbody></table></div>${dlist('dl_tsp', uniq(APP.boot.products.map(p => p.name)))}
+    <p class="hint"><b>ชื่อสินค้า</b> ต้องตรงกับที่กรอกในหน้าบันทึกผลผลิตของ L9 (ระบบไม่สนตัวพิมพ์/ช่องว่างหัวท้าย) · <b>ซอง/ม้วน</b> = จำนวนซองที่ผลิตได้จากฟิล์ม 1 ม้วน (ถ้าไม่รู้ ประมาณจาก ความยาวม้วน ÷ ความยาวซอง) — ไม่ใส่ = คำนวณฟิล์มพอไหมไม่ได้</p>
+    <div class="ferr" id="tsErr"></div>`,
+    `<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="tsSave">${SVG.save}บันทึก</button>`, true);
+  $('tsSave').onclick = async () => {
+    if (!await ensureAuth()) return;
+    $('tsSave').disabled = true; $('tsErr').textContent = '';
+    try {
+      await writeCall('saveTaConfig', { lead: $('tsLead').value, m1: $('tsM1').value, m2: $('tsM2').value });
+      for (const tr of $('tsRows').querySelectorAll('tr')) {
+        const g = k => tr.querySelector(`[data-k="${k}"]`), id = Number(tr.dataset.tsid);
+        const row = { id, name: g('name').value.trim(), product: g('product').value.trim(), spct: g('spct').value, spr: g('spr').value, active: g('active').checked };
+        const f = D.flavors.find(x => x.id === id);
+        if (!id && !row.name) continue;
+        if (f && f.name === row.name && f.product === (row.product || row.name) && String(f.spct) === String(row.spct) && String(f.spr == null ? '' : f.spr) === String(row.spr) && f.active === row.active) continue;   // ไม่เปลี่ยน
+        await writeCall('saveTaFlavor', row);
+      }
+      closeModal(); toast('บันทึกการตั้งค่าแล้ว'); loadThai(true);
+    } catch (e) { $('tsErr').textContent = errMsg(e); $('tsSave').disabled = false; }
+  };
+}
+
+/* ---------- ฟอร์มปัญหา Breakdown / Loss (ใช้ระบบรายการ + รูปเดียวกับเมนูอื่น) ---------- */
+function taIssueForm(it, preset, draft) {
+  const L = LOGS.ta, d = L.data;
+  if (!d) { toast('กำลังโหลดข้อมูลปัญหา ลองอีกครั้งใน 2–3 วินาที', 'err'); loadAllLogs(); return; }
+  F.key = 'ta'; F.item = it;
+  F.photos = draft ? draft.photos : it ? it.photos.map(id => ({ id })) : [];
+  const v = draft ? draft.values : it ? it.val : (preset || {});
+  const det = draft ? draft.details : it ? it.det : { minutes: 0 };
+  const fl = TA.data ? TA.data.flavors.filter(f => f.active || f.name === v.flavor) : [];
+  const sel = (id, opts, val, ph) => `<select id="${id}" class="inp">${ph ? `<option value="">${ph}</option>` : ''}${opts.concat(val && opts.indexOf(val) < 0 ? [val] : []).map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const ta2 = (k, label, val) => `<div class="fld"><label for="lf_${k}">${label}</label><textarea id="lf_${k}" class="inp" rows="3" maxlength="3000">${esc(val || '')}</textarea></div>`;
+  const people = uniq(d.items.map(x => x.val.owner));
+  openModal(it ? `แก้ไขปัญหา · ${itemId(d, it)}` : 'บันทึกปัญหา Breakdown / Loss · การบินไทย', `
+    <div class="fgrid">
+      <div class="fld half"><label for="lf_date">วันที่ *</label><input id="lf_date" class="inp" type="date" value="${esc(v.date || APP.boot.today)}"></div>
+      <div class="fld half"><label for="lf_machine">เครื่อง</label>${sel('lf_machine', ['M1', 'M2', 'M1 + M2'], v.machine, '— เลือก —')}</div>
+      <div class="fld half"><label for="lf_kind">ประเภท</label>${sel('lf_kind', ['Breakdown', 'Loss'], v.kind, '— เลือก —')}</div>
+      <div class="fld half"><label for="lf_flavor">รส</label>${sel('lf_flavor', fl.map(f => f.name), v.flavor, '— ไม่ระบุ —')}</div>
+      <div class="fld half"><label for="ti_min">เวลาหยุดเครื่อง (นาที)</label><input id="ti_min" class="inp" type="number" min="0" step="1" value="${det.minutes || ''}"></div>
+      <div class="fld half"><label for="lf_owner">ผู้รับผิดชอบ</label><input id="lf_owner" class="inp" list="dl_tio" maxlength="300" value="${esc(v.owner || '')}">${dlist('dl_tio', people)}</div>
+      ${ta2('problem', 'อาการ / ปัญหา *', v.problem)}${ta2('cause', 'สาเหตุ', v.cause)}${ta2('solution', 'การแก้ไข', v.solution)}
+      <div class="fld half"><label for="lf_status">สถานะ</label>${sel('lf_status', d.statuses, v.status || 'เปิด')}</div>
+    </div>
+    <div class="tsec" style="margin-top:10px"><h4>รูปภาพ <span class="muted" id="lfPicN"></span></h4><div class="pgrid" id="lfPics"></div>
+      <div class="picbtns"><label class="btn">${SVG.camera}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-pick></label><label class="btn">${SVG.image}เลือกรูป<input type="file" accept="image/*" multiple hidden data-pick></label></div></div>
+    <div class="ferr" id="lfErr"></div>`,
+    `${it ? `<button class="btn danger-o" id="lfDel">${SVG.trash}ลบ</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeModal()">ยกเลิก</button><button class="btn primary" id="lfSave">${SVG.save}บันทึก</button>`, true);
+  renderPics();
+  document.querySelectorAll('#mBody [data-pick]').forEach(inp => inp.onchange = e => {
+    const files = [...e.target.files]; e.target.value = '';
+    const room = d.pictureSlots - F.photos.length;
+    if (files.length > room) toast(`เพิ่มรูปได้อีก ${room} รูป (สูงสุด ${d.pictureSlots} รูปต่อรายการ)`, 'err');
+    files.slice(0, Math.max(0, room)).forEach(f => F.photos.push({ file: f, url: URL.createObjectURL(f) }));
+    renderPics();
+  });
+  $('lfPics').onclick = e => { const x = e.target.closest('[data-rm]'); if (x) { const p = F.photos.splice(Number(x.dataset.rm), 1)[0]; if (p && p.url) URL.revokeObjectURL(p.url); renderPics(); } };
+  $('lfSave').onclick = () => saveLogForm();
+  if (it) $('lfDel').onclick = () => deleteLogItem();
+  MODAL_ON_CLOSE = () => F.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
+}
+const taCollect = () => ({ minutes: Number($('ti_min').value) || 0 });
+
 /* ---------------- ฟอร์มเพิ่ม/แก้ไขรายการ + รูป ---------------- */
 const F = { key: '', item: null, photos: [] };
 function logForm(key, it, preset, draft) {
@@ -5033,6 +5481,7 @@ function logForm(key, it, preset, draft) {
   if (it && !draft && (L.pending || []).some(x => x.row === it.row)) { toast('รายการนี้กำลังบันทึกอยู่ รอสักครู่แล้วค่อยแก้ไข', 'err'); return; }
   if (key === 'test') return testForm(it, preset, draft);
   if (key === 'quality') return qForm(it, preset, draft);
+  if (key === 'ta') return taIssueForm(it, preset, draft);
   F.key = key; F.item = it; F.photos = draft ? draft.photos : it ? it.photos.map(id => ({ id })) : [];
   const lists = {};
   d.fields.filter(f => f.list).forEach(f => {
@@ -5103,7 +5552,7 @@ async function saveLogForm() {
     if (f.req && !values[f.k]) errs.push('กรุณาระบุ ' + f.label);
   });
   if (key === 'patrol' && !values.evidence && !F.photos.length) errs.push('กรอกสิ่งที่พบ หรือแนบรูป อย่างน้อย 1 อย่าง');
-  const details = key === 'test' ? testCollect() : key === 'quality' ? qCollect() : null;
+  const details = key === 'test' ? testCollect() : key === 'quality' ? qCollect() : key === 'ta' ? taCollect() : null;
   if (key === 'quality' && $('qf_to')) {
     if (!$('qf_to').value) errs.push('กรุณาระบุวันที่สิ้นสุดของช่วงที่พบ');
     else if ($('lf_date').value && $('qf_to').value < $('lf_date').value) errs.push('วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม');
@@ -5349,6 +5798,7 @@ async function boot() {
   renderUser();
   buildEntryShell(); buildAchShell(); buildMasterShell();
   Object.keys(LOGS).forEach(buildLogShell);
+  buildThaiShell();
   if (APP.boot.warnings.length) $('sbWarn').innerHTML = `<details><summary>${badge('warning', 'ข้อควรตรวจสอบ ' + APP.boot.warnings.length)}</summary><ul>${APP.boot.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>`;
   let first = 'entry';
   try {
