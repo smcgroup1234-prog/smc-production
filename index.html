@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v5.4 (Supabase)';
+window.__BUILD = 'SMC-APP Web v5.5 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -868,6 +868,7 @@ select.wklabel{min-width:230px;max-width:290px}
 
 /* v5.0 การบินไทย */
 .etbl .lotcol{min-width:90px;width:100px}
+.etbl select[data-f=product]{min-width:220px}
 #tfKind{flex-wrap:wrap}
 .tarange input.ctrl{width:150px}
 @media (max-width:560px){.tarange{flex-wrap:wrap}.tarange input.ctrl{width:calc(50% - 50px)}}
@@ -1405,7 +1406,11 @@ window.SMC_CONFIG = {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) throw new Error('วันที่ไม่ถูกต้อง');
     await loadStruct();
     const s = findStruct_(String(sheetName || ''));
-    const d = await rpc('get_entry', { p_line_id: s.id, p_date: iso });
+    const [d, flv] = await Promise.all([
+      rpc('get_entry', { p_line_id: s.id, p_date: iso }),
+      // ไลน์ที่มีช่อง Lot (L9 M1/M2) → Product เลือกจากรสตามม้วนฟิล์ม (ตาราง ta_flavors) + Sachet/CT อัตโนมัติ
+      s.lot ? selectAll('ta_flavors', 'name, product_name, sachet_per_ct, sort_order, active', q => q.eq('active', true).order('sort_order').order('id')).catch(() => null) : null
+    ]);
     const lossArr = m => s.loss.map(l => { const v = (m || {})[String(l.id)]; return v == null ? null : Number(v); });
     const rows = (d.rows || []).map(r => ({ product: r.product, lot: r.lot || '', unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan), act: numOrNull_(r.act), remark: r.remark || '', loss: lossArr(r.loss) }));
     return {
@@ -1413,6 +1418,7 @@ window.SMC_CONFIG = {
       has: { sachet: s.sachet >= 0, lot: !!s.lot, remark: s.remark >= 0, mp: s.mpP >= 0 || s.mpA >= 0, mpP: s.mpP >= 0, mpA: s.mpA >= 0, sumLoss: false },
       unitOpts: s.unitOpts,
       loss: s.loss.map(l => ({ name: l.name, unit: l.unit })),
+      flavors: flv && flv.length ? flv.map(f => ({ name: norm_(f.product_name) || norm_(f.name), label: norm_(f.name), spct: Number(f.sachet_per_ct) || null })) : null,
       rows, mpP: numOrNull_(d.mp_plan), mpA: numOrNull_(d.mp_actual), slots: rows.length,
       prev: { iso: d.prev && d.prev.date ? d.prev.date : '', rows: ((d.prev && d.prev.rows) || []).map(r => ({ product: r.product, lot: r.lot || '', unit: r.unit || s.unit, sachet: numOrNull_(r.sachet), plan: numOrNull_(r.plan) })) },
       recent: d.recent || [], warn: s.warn
@@ -2281,18 +2287,28 @@ function renderEntry() {
   updateEntryTotals();
 }
 
+const flavorOf = name => { const k = keyOf(name); return (E.data && E.data.flavors || []).find(f => keyOf(f.name) === k || keyOf(f.label) === k); };
+function productCell(r) {
+  const d = E.data;
+  if (!d.flavors) return `<input class="inp" data-f="product" list="dlProd" value="${esc(r.product)}" placeholder="เลือก/พิมพ์ชื่อสินค้า" autocomplete="off">`;
+  const fv = r.product ? flavorOf(r.product) : null;
+  return `<select class="inp" data-f="product" title="รสตามม้วนฟิล์ม"><option value="">— เลือกรส —</option>
+    ${d.flavors.map(f => `<option value="${esc(f.name)}" ${fv && fv.name === f.name ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}
+    ${r.product && !fv ? `<option value="${esc(r.product)}" selected>(ชื่อเดิม) ${esc(r.product)}</option>` : ''}</select>`;
+}
 function rowHtml(r, i) {
   const d = E.data, isCT = d.has.sachet;
-  const m = isCT && r.product ? masterOf(r.product) : null;
+  const fv = d.flavors && r.product ? flavorOf(r.product) : null;
+  const m = isCT && r.product ? (fv && fv.spct ? { sachet: fv.spct, ta: 1 } : masterOf(r.product)) : null;
   const v = x => x == null ? '' : x;
   const p = pct(r.act || 0, r.plan || 0);
   const st = r.plan > 0 && r.act != null ? statusOf(r.act, r.plan) : '';
   return `<tr data-i="${i}">
     <td class="c rn">${i + 1}</td>
-    <td class="pcol"><input class="inp" data-f="product" list="dlProd" value="${esc(r.product)}" placeholder="เลือก/พิมพ์ชื่อสินค้า" autocomplete="off"></td>
+    <td class="pcol">${productCell(r)}</td>
     ${d.has.lot ? `<td><input class="inp lotcol" data-f="lot" value="${esc(r.lot || '')}" maxlength="50" placeholder="Lot" autocomplete="off"></td>` : ''}
     ${d.unitOpts ? `<td><select class="inp sm ucol" data-f="unit" title="หน่วยของรายการนี้">${d.unitOpts.map(o => `<option value="${esc(o)}" ${o === (r.unit || d.unit) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>` : ''}
-    ${isCT ? `<td><input class="inp num sm ${m ? 'ro' : ''}" data-f="sachet" type="number" min="0" step="1" value="${m ? m.sachet : v(r.sachet)}" ${m ? 'readonly title="จาก Product Master"' : 'title="ไม่พบใน Product Master — ระบุเอง หรือเพิ่มที่เมนู Product Master"'}></td>` : ''}
+    ${isCT ? `<td><input class="inp num sm ${m ? 'ro' : ''}" data-f="sachet" type="number" min="0" step="1" value="${m ? m.sachet : v(r.sachet)}" ${m ? `readonly title="${m.ta ? 'จากรสการบินไทย (ซอง/ลัง)' : 'จาก Product Master'}"` : 'title="ไม่พบใน Product Master — ระบุเอง หรือเพิ่มที่เมนู Product Master"'}></td>` : ''}
     <td><input class="inp num" data-f="plan" type="number" min="0" step="any" inputmode="decimal" value="${v(r.plan)}"></td>
     <td><input class="inp num" data-f="act" type="number" min="0" step="any" inputmode="decimal" value="${v(r.act)}"></td>
     <td class="num rpct">${st ? badge(st, fmtPct(p, 0)) : '<span class="muted">–</span>'}</td>
@@ -2311,7 +2327,8 @@ function onEntryInput(e) {
   if (f === 'product') {
     r.product = t.value;
     if (E.data.has.sachet) {
-      const m = masterOf(t.value), s = tr.querySelector('[data-f="sachet"]');
+      const fv = E.data.flavors ? flavorOf(t.value) : null;
+      const m = fv && fv.spct ? { sachet: fv.spct } : masterOf(t.value), s = tr.querySelector('[data-f="sachet"]');
       if (s) {
         s.readOnly = !!m; s.classList.toggle('ro', !!m);
         if (m) { s.value = m.sachet; r.sachet = m.sachet; }
@@ -2398,7 +2415,7 @@ async function saveEntry(btn) {
     if (d.has.lot && /(^|[\s\-(])(lot|ล็อต|ล๊อต|ล็อท|ลอต)\s*[:#.\-]?\s*\S/i.test(r.product || '')) errs.push(`แถว ${i + 1}: “${r.product}” มี Lot อยู่ในชื่อสินค้า — ใส่แค่ชื่อรส แล้วกรอก Lot ในช่อง Lot`);
     if (nums.some(v => v != null && (isNaN(v) || v < 0))) errs.push(`แถว ${i + 1}: ตัวเลขต้องเป็นค่าบวก`);
     if (any && !String(r.product || '').trim()) errs.push(`แถว ${i + 1}: กรุณาระบุ Product`);
-    if (d.has.sachet && r.product && (r.plan || r.act) && !(r.sachet > 0) && !masterOf(r.product)) errs.push(`แถว ${i + 1}: “${r.product}” ไม่มี Sachet/CT — ระบุตัวเลข หรือเพิ่มใน Product Master`);
+    if (d.has.sachet && r.product && (r.plan || r.act) && !(r.sachet > 0) && !masterOf(r.product) && !(d.flavors && flavorOf(r.product))) errs.push(`แถว ${i + 1}: “${r.product}” ไม่มี Sachet/CT — ระบุตัวเลข หรือเพิ่มใน Product Master`);
     if (r.plan > 0 && r.act != null && r.act / r.plan * 100 > cfg().over) over.push(`แถว ${i + 1} ${r.product}: Actual ${fmtN(r.act)} ${r.unit || ''} = ${fmtPct(r.act / r.plan * 100, 0)} ของ Plan`);
   });
   [E.mpP, E.mpA].forEach(v => { if (v != null && (isNaN(v) || v < 0)) errs.push('Manpower ต้องเป็นจำนวนบวก'); });
