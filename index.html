@@ -867,6 +867,9 @@ select.wklabel{min-width:230px;max-width:290px}
 
 
 /* v5.0 การบินไทย */
+.tasort{cursor:pointer;user-select:none}
+.tasort:hover{color:var(--ink)}
+.tasort-i{font-size:10.5px;font-weight:500;color:var(--accent,#2a78d6);margin-left:4px}
 .tatbl td,.tatbl th{white-space:nowrap}
 .tatbl td.l{white-space:normal}
 .tatbl tr.ng td{background:var(--critical-bg)}
@@ -5142,7 +5145,10 @@ function qView(it) {
    ซองเสีย = Loss หน่วย "ซอง" + Loss หน่วย "ลัง" × ซอง/ลัง · ป่น = Loss หน่วย kg
    % ซองเสีย = ซองเสีย ÷ (ลังที่ผลิต × ซอง/ลัง + ซองเสีย)
    ===================================================================== */
-const TA = { month: '', data: null, loading: false, chart: {}, seq: 0 };
+const TA = { month: '', data: null, loading: false, chart: {}, seq: 0, sort: (() => { try { return JSON.parse(store.get('smc_ta_sort') || '{}'); } catch (e) { return {}; } })() };
+const taDir = k => TA.sort[k] === 'asc' ? 'asc' : 'desc';
+const taSortTh = (k, label) => `<th class="l tasort" data-tasort="${k}" title="กดเพื่อสลับการเรียง">${label} <span class="tasort-i">${taDir(k) === 'asc' ? '▲ เก่า→ใหม่' : '▼ ใหม่→เก่า'}</span></th>`;
+const taOrd = (k, list, key) => { const L = list.slice().sort((a, b) => key(a).localeCompare(key(b))); return taDir(k) === 'asc' ? L : L.reverse(); };
 const taF = id => ((TA.data || {}).flavors || []).find(f => f.id === id) || { name: '(ไม่พบรส)', spct: 150, spr: null };
 function buildThaiShell() {
   const sec = $('page-thai');
@@ -5229,6 +5235,7 @@ function renderThai() {
   const C = taCompute(D), t = D.today, iss = (LOGS.ta.data ? LOGS.ta.data.items : []);
   TA.C = C;
   const monthIss = iss.filter(it => (it.iso || '').slice(0, 7) === TA.month).sort((a, b) => (b.iso || '').localeCompare(a.iso || '') || b.row - a.row);
+  if (taDir('iss') === 'asc') monthIss.reverse();
   LOGS.ta.view = monthIss;
   const active = C.fl.filter(x => x.qty > 0 || x.stock > 0 || x.txN);
   const short = active.filter(x => x.bal != null && x.bal < 0), noSpr = active.filter(x => x.rem > 0 && !x.f.spr);
@@ -5270,8 +5277,8 @@ function renderThai() {
       <div class="card"><div class="card-h"><div><h2>% ซองเสียรายวัน</h2><p>แยกเครื่อง</p></div></div><div class="card-b"><div class="chartbox sm" id="bTaLoss"><canvas id="cTaLoss"></canvas></div></div></div>
     </section>
     <section class="card mt"><div class="card-h"><div><h2>รายวัน · ${esc(thMonthFull(TA.month))}</h2><p>ดึงจากบันทึกผลผลิต L9 M1 / M2 อัตโนมัติ · ฟิล์มเบิก = จากการบันทึกฟิล์ม</p></div></div>
-      <div class="card-b tbl-wrap">${C.daily.length ? `<table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th class="l">รส</th><th>M1 ลัง</th><th>M2 ลัง</th><th>M1 ซองเสีย</th><th>M2 ซองเสีย</th><th>ป่น (kg)</th><th>ฟิล์มเบิก</th><th>ปัญหา</th></tr></thead><tbody>
-        ${C.daily.slice().reverse().map(r => { const n = monthIss.filter(it => it.iso === r.date).length; return `<tr><td class="l">${esc(thDate(r.date))}</td><td class="l">${r.flavors.map(x => esc(taShortName(x))).join(', ')}</td>
+      <div class="card-b tbl-wrap">${C.daily.length ? `<table class="owntbl tatbl"><thead><tr>${taSortTh('daily', 'วันที่')}<th class="l">รส</th><th>M1 ลัง</th><th>M2 ลัง</th><th>M1 ซองเสีย</th><th>M2 ซองเสีย</th><th>ป่น (kg)</th><th>ฟิล์มเบิก</th><th>ปัญหา</th></tr></thead><tbody>
+        ${taOrd('daily', C.daily, r => r.date).map(r => { const n = monthIss.filter(it => it.iso === r.date).length; return `<tr><td class="l">${esc(thDate(r.date))}</td><td class="l">${r.flavors.map(x => esc(taShortName(x))).join(', ')}</td>
           <td class="num">${fmtN(r.m1.ct)}</td><td class="num">${fmtN(r.m2.ct)}</td>
           <td class="num">${fmtN(r.m1.rej)} <small class="${r.m1.pct > 3 ? 'neg' : 'muted'}">(${r.m1.pct == null ? '–' : fmtPct(r.m1.pct, 1)})</small></td>
           <td class="num">${fmtN(r.m2.rej)} <small class="${r.m2.pct > 3 ? 'neg' : 'muted'}">(${r.m2.pct == null ? '–' : fmtPct(r.m2.pct, 1)})</small></td>
@@ -5280,13 +5287,13 @@ function renderThai() {
         </tbody><tfoot><tr><td class="l" colspan="2">รวมเดือน</td><td class="num"><b>${fmtN(C.M1.ct)}</b></td><td class="num"><b>${fmtN(C.M2.ct)}</b></td><td class="num">${fmtN(C.M1.rej)} (${C.M1.pct == null ? '–' : fmtPct(C.M1.pct, 2)})</td><td class="num">${fmtN(C.M2.rej)} (${C.M2.pct == null ? '–' : fmtPct(C.M2.pct, 2)})</td><td class="num">${fmtN(Math.round(C.dust * 100) / 100)}</td><td class="num">${fmtN(C.daily.reduce((s, r) => s + r.film, 0))}</td><td class="num">${monthIss.length}</td></tr></tfoot></table>`
           : `<div class="empty" style="padding:20px">ยังไม่มีการผลิตรสการบินไทยใน L9 M1 / M2 เดือนนี้<br><small>ระบบจับคู่จาก “ชื่อสินค้า” ในหน้าบันทึกผลผลิต กับชื่อสินค้าของแต่ละรสในหน้าตั้งค่า</small></div>`}</div></section>
     <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>ปัญหา Breakdown / Loss · ${esc(thMonthFull(TA.month))}</h2><p>${monthIss.length} เรื่อง · เวลาหยุดรวม ${fmtN(monthIss.reduce((s, it) => s + (it.det.minutes || 0), 0))} นาที · คลิกเพื่อดูรายละเอียด</p></div><button class="btn primary" data-taissue>${SVG.plus}บันทึกปัญหา</button></div>
-    <section class="card">${LOGS.ta.data ? (monthIss.length ? `<div class="tbl-wrap"><table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th>เครื่อง</th><th>ประเภท</th><th class="l">รส</th><th class="l">อาการ / ปัญหา</th><th>หยุด (นาที)</th><th>รูป</th><th class="l">สถานะ</th></tr></thead><tbody>
+    <section class="card">${LOGS.ta.data ? (monthIss.length ? `<div class="tbl-wrap"><table class="owntbl tatbl"><thead><tr>${taSortTh('iss', 'วันที่')}<th>เครื่อง</th><th>ประเภท</th><th class="l">รส</th><th class="l">อาการ / ปัญหา</th><th>หยุด (นาที)</th><th>รูป</th><th class="l">สถานะ</th></tr></thead><tbody>
       ${monthIss.map((it, i) => `<tr class="click" data-taview="${i}"><td class="l">${esc(thDate(it.iso))}</td><td class="num"><b>${esc(it.val.machine || '–')}</b></td><td>${it.val.kind ? `<span class="badge ${/break/i.test(it.val.kind) ? 's-critical' : 's-serious'}"><i>•</i>${esc(it.val.kind)}</span>` : '–'}</td>
         <td class="l">${esc(taShortName(it.val.flavor || ''))}</td><td class="l" style="max-width:420px">${esc(it.val.problem)}</td><td class="num">${it.det.minutes ? fmtN(it.det.minutes) : '–'}</td><td class="num">${it.photos.length || '–'}</td><td class="l">${sBadge(it, 'ta')}</td></tr>`).join('')}</tbody></table></div>`
       : '<div class="empty" style="padding:24px">ยังไม่มีปัญหาที่บันทึกในเดือนนี้</div>') : loaderHtml('กำลังโหลดปัญหา…')}${pendingCards('ta')}</section>
     <section class="card mt"><div class="card-h"><div><h2>ประวัติฟิล์ม (ล่าสุด 40 รายการ)</h2><p>รับเข้า · เบิกใช้ · นับคงเหลือ (การนับจริงจะตั้งยอดใหม่ ณ วันนั้น)</p></div></div>
-      <div class="card-b tbl-wrap">${D.tx.length ? `<table class="owntbl tatbl"><thead><tr><th class="l">วันที่</th><th class="l">รส</th><th>ประเภท</th><th>ม้วน</th><th>เครื่อง</th><th class="l">หมายเหตุ</th><th></th></tr></thead><tbody>
-        ${D.tx.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 40).map(x => `<tr><td class="l">${esc(thDate(x.date))}</td><td class="l">${esc(taShortName(taF(x.flavor).name))}</td><td>${x.kind === 'in' ? '<span class="badge s-good"><i>+</i>รับเข้า</span>' : x.kind === 'use' ? '<span class="badge s-serious"><i>−</i>เบิกใช้</span>' : '<span class="badge s-info"><i>=</i>นับคงเหลือ</span>'}</td>
+      <div class="card-b tbl-wrap">${D.tx.length ? `<table class="owntbl tatbl"><thead><tr>${taSortTh('film', 'วันที่')}<th class="l">รส</th><th>ประเภท</th><th>ม้วน</th><th>เครื่อง</th><th class="l">หมายเหตุ</th><th></th></tr></thead><tbody>
+        ${(l => taDir('film') === 'asc' ? l.reverse() : l)(D.tx.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 40)).map(x => `<tr><td class="l">${esc(thDate(x.date))}</td><td class="l">${esc(taShortName(taF(x.flavor).name))}</td><td>${x.kind === 'in' ? '<span class="badge s-good"><i>+</i>รับเข้า</span>' : x.kind === 'use' ? '<span class="badge s-serious"><i>−</i>เบิกใช้</span>' : '<span class="badge s-info"><i>=</i>นับคงเหลือ</span>'}</td>
           <td class="num"><b>${fmtN(x.rolls)}</b></td><td class="num">${esc(x.machine || '–')}</td><td class="l muted">${esc(x.note)}</td><td><button class="icon-btn" data-tadelfilm="${x.id}" title="ลบรายการนี้">${SVG.trash}</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty" style="padding:20px">ยังไม่มีการบันทึกฟิล์ม — กด “บันทึกฟิล์ม” แล้วเริ่มจาก “นับคงเหลือ” ของแต่ละรส</div>'}</div></section>`;
   $('thaiSub').textContent = `ผลผลิตจาก ${D.cfg.m1} / ${D.cfg.m2} · ${D.flavors.filter(f => f.active).length} รส · Lead time ฟิล์ม ${D.cfg.lead} วัน`;
   taCharts(C);
@@ -5316,6 +5323,8 @@ function taCharts(C) {
       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
 }
 function onThaiClick(e) {
+  const so = e.target.closest('[data-tasort]');
+  if (so) { const k = so.dataset.tasort; TA.sort[k] = taDir(k) === 'asc' ? 'desc' : 'asc'; store.set('smc_ta_sort', JSON.stringify(TA.sort)); renderThai(); return; }
   const po = e.target.closest('[data-tapo]'); if (po) { taPoForm(TA.data.pos.find(x => x.id === Number(po.dataset.tapo))); return; }
   const vw = e.target.closest('[data-taview]'); if (vw) { logView('ta', LOGS.ta.view[Number(vw.dataset.taview)]); return; }
   if (e.target.closest('[data-taissue]')) { logForm('ta', null, { date: APP.boot.today }); return; }
