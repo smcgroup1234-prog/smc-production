@@ -1770,18 +1770,25 @@ window.SMC_CONFIG = {
     const cfg = cfgRows[0] || { lead_days: 30, m1_line: 'L9 M1', m2_line: 'L9 M2' };
     const F = flavors.map(f => ({ id: Number(f.id), name: f.name, product: norm_(f.product_name) || f.name, spct: Number(f.sachet_per_ct) || 150, spr: f.sachet_per_roll == null ? null : Number(f.sachet_per_roll), active: f.active !== false }));
     const byKey = {}; F.forEach(f => { byKey[keyOf_(f.product)] = f; byKey[keyOf_(f.name)] = byKey[keyOf_(f.name)] || f; });
-    // จับคู่ชื่อสินค้า → รส: ตรงทั้งชื่อก่อน ไม่งั้นใช้ชื่อรสที่ยาวที่สุดที่ "ขึ้นต้น" ชื่อสินค้า แล้วส่วนที่เหลือ = Lot
-    //   เช่น "ข้าวกรอบรสหอมดอง Lot 12" → รสหอมดอง · Lot "12"
-    const prefixes = Object.keys(byKey).filter(Boolean).sort((a, b) => b.length - a.length);
-    const LOT_RE = /^(lot|ล็อต|ล๊อต|ล็อท|ล๊อท|ลอต)\s*[:#.\-]?\s*/i;
+    // จับคู่ชื่อสินค้า → รส (รส = รสตามม้วนฟิล์ม)
+    //   1) ตรงทั้งชื่อกับ "ชื่อรส" หรือ "ชื่อสินค้าในหน้าบันทึกผลผลิต"
+    //   2) ไม่งั้นเทียบ "แก่นชื่อรส" — ตัดคำว่า ข้าวกรอบ / รส / การบินไทย / ช่องว่าง / ส่วน Lot ออก แล้วดูว่าชื่อสินค้ามีแก่นรสไหน (ยาวสุดชนะ)
+    //      เช่น "ข้าวกรอบหอมดอง การบินไทย Lot 2" → แก่น "หอมดอง" → รสหอมดอง · Lot "2"
+    //      "…พาเมซานชีส การบินไทย" (ไม่บอกกรัม) → ไม่จับคู่ เพราะมี 12 g / 24 g
+    const LOT_RX = /[\s\-_(\[]*(?:lot|ล็อต|ล๊อต|ล็อท|ล๊อท|ลอต)\s*[:#.\-]?\s*([^\s)\]]+)[)\]]?\s*$/i;
+    const core_ = x => String(x || '').toLowerCase().replace(LOT_RX, '').replace(/(\d+)\s*(กรัม|กรม|gm|gr|g)(?![a-z])/g, '$1g').replace(/ข้าวกรอบ|การบินไทย|thai\s*airways?|\(tg\)|รส/g, '').replace(/[\s\-_.,()\[\]/]+/g, '');
+    const cores = [];
+    F.forEach(f => [f.name, f.product].forEach(n => { const c = core_(n); if (c && !cores.some(x => x.c === c && x.f === f)) cores.push({ c, f }); }));
+    cores.sort((a, b) => b.c.length - a.c.length);
     const matchF = prod => {
       const n = norm_(prod), k = n.toLowerCase();
       if (!k) return { f: null, lot: '' };
+      const lm = n.match(LOT_RX), lot = lm ? lm[1] : '';
       if (byKey[k]) return { f: byKey[k], lot: '' };
-      const pk = prefixes.find(x => k.startsWith(x) && k.length > x.length);
-      if (!pk) return { f: null, lot: '' };
-      const lot = n.slice(pk.length).replace(/^[\s\-_:/,()#|]+/, '').replace(LOT_RE, '').replace(/[\s)]+$/, '').trim();
-      return { f: byKey[pk], lot };
+      const base = norm_(n.replace(LOT_RX, '')).toLowerCase();
+      if (byKey[base]) return { f: byKey[base], lot };
+      const pc = core_(n), hit = pc && cores.find(x => pc.indexOf(x.c) >= 0);
+      return hit ? { f: hit.f, lot } : { f: null, lot: '' };
     };
     const POs = pos.map(x => ({ id: Number(x.id), no: x.po_no, date: String(x.po_date).slice(0, 10), due: String(x.due_date).slice(0, 10), status: x.status, note: x.note || '',
       lines: lines.filter(l => Number(l.po_id) === Number(x.id)).map(l => ({ id: Number(l.id), flavor: Number(l.flavor_id), qty: Number(l.qty_ct) })) }));
