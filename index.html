@@ -4980,7 +4980,7 @@ function renderQuality() {
     <div class="card-h" style="padding:22px 2px 10px;align-items:center"><div><h2>TOP ${L.topN} Defect รายไลน์ · ${esc(wkLabel(wk))}</h2><p>เรียงตามจำนวนที่พบในรอบนี้ · ▲▼ เทียบรอบก่อน · แถบ = Progress การแก้ไข · คลิกปัญหาเพื่อดูรายละเอียด</p></div></div>
     <section class="qgrid">${lineList.map(lineCard).join('') || `<div class="card empty" style="padding:40px 20px;grid-column:1/-1"><div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:6px">ยังไม่มีข้อมูล</div>กด <b>วางข้อมูลจาก QC Report</b> แล้ววางตาราง “ประเภท Defect | จำนวน” ของแต่ละไลน์</div>`}</section>
     <section class="grid g-1-1 mt">
-      <div class="card"><div class="card-h"><div><h2>Pareto Defect · ${esc(wkLabel(wk))}</h2><p>รวม${L.group ? 'ไลน์ ' + esc(L.group) : 'ทุกไลน์'} · แท่ง = จำนวน · เส้น = % สะสม</p></div></div>
+      <div class="card"><div class="card-h"><div><h2>Pareto Defect · ${esc(wkLabel(wk))}</h2><p>รวม${L.group ? 'ไลน์ ' + esc(L.group) : 'ทุกไลน์'} · แท่ง = จำนวน (สัดส่วนของทั้งหมด)</p></div></div>
         <div class="card-b"><div class="chartbox sm" id="bQPareto"><canvas id="cQPareto"></canvas></div></div></div>
       <div class="card"><div class="card-h"><div><h2>แนวโน้ม 8 รอบล่าสุด</h2><p>จำนวน Defect ต่อรอบ แยก TOP 5 ปัญหา — ใช้ดูว่าแก้แล้วลดลงจริงไหม</p></div></div>
         <div class="card-b"><div class="chartbox sm" id="bQTrend"><canvas id="cQTrend"></canvas></div></div></div>
@@ -4999,11 +4999,12 @@ function qCharts(view, wk, mainU) {
   const P = Object.values(acc).sort((a, b) => b.q - a.q).slice(0, 15), tot = P.reduce((s, x) => s + x.q, 0);
   let cum = 0; P.forEach(x => { cum += x.q; x.cum = tot ? cum / tot * 100 : 0; });
   if (P.length) mkChart(CHS, 'cQPareto', { type: 'bar', data: { labels: P.map(x => x.name), datasets: [
-      { type: 'bar', data: P.map(x => x.q), backgroundColor: '#d03b3b', borderRadius: 4, maxBarThickness: 34, yAxisID: 'y', order: 2 },
-      { type: 'line', data: P.map(x => x.cum), borderColor: cssv('--ink') || '#0b0b0b', backgroundColor: cssv('--ink') || '#0b0b0b', borderWidth: 2, pointRadius: 3, yAxisID: 'y1', order: 1 }] },
-    options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { label: c => c.dataset.yAxisID === 'y1' ? ` % สะสม: ${fmtPct(P[c.dataIndex].cum, 0)}` : [` ${fmtN(P[c.dataIndex].q)} ${mainU}`, ...P[c.dataIndex].lines.map(s => '  ' + s)] } } },
-      scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } }, y: { beginAtZero: true, grid: { color: gridC }, border: { display: false } },
-        y1: { position: 'right', min: 0, max: 100, grid: { display: false }, border: { display: false }, ticks: { callback: v => v + '%' } } } } });
+      { type: 'bar', data: P.map(x => x.q), backgroundColor: '#d03b3b', borderRadius: 4, maxBarThickness: 34 }] },
+    plugins: [{ id: 'qParetoLbl', afterDatasetsDraw(ch) {   // ตัวเลขบนหัวแท่ง: จำนวน (สัดส่วน %)
+      const { ctx } = ch; ctx.save(); ctx.font = '700 12px ' + Chart.defaults.font.family; ctx.fillStyle = cssv('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ch.getDatasetMeta(0).data.forEach((el, i) => ctx.fillText(fmtN(P[i].q) + (tot ? ` (${fmtPct(P[i].q / tot * 100, 0)})` : ''), el.x, el.y - 4)); ctx.restore(); } }],
+    options: { maintainAspectRatio: false, layout: { padding: { top: 18 } }, plugins: { legend: { display: false }, tooltip: { ...tooltipBase, callbacks: { label: c => [` ${fmtN(P[c.dataIndex].q)} ${mainU} · ${fmtPct(tot ? P[c.dataIndex].q / tot * 100 : 0, 0)} ของทั้งหมด`, ...P[c.dataIndex].lines.map(s => '  ' + s)] } } },
+      scales: { x: { grid: { display: false }, ticks: { autoSkip: false, maxRotation: 50, font: { size: 11 } } }, y: { beginAtZero: true, grace: '10%', grid: { color: gridC }, border: { display: false } } } } });
   else if ($('bQPareto')) $('bQPareto').innerHTML = '<div class="empty" style="height:100%;display:flex;align-items:center;justify-content:center">ยังไม่มีข้อมูลรอบนี้</div>';
   // แนวโน้ม 8 รอบล่าสุด (stacked TOP 5)
   const ws = wk ? perLast(wk, 8) : [];
