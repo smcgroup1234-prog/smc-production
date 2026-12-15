@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v6.0 (Supabase)';
+window.__BUILD = 'SMC-APP Web v6.1 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -1019,7 +1019,11 @@ html[data-theme=dark] .modal{background:rgba(0,0,0,.6)}
     </button>
     <button class="nav-item" data-page="quality">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-      Quality Problem <span class="nav-badge" id="nav_quality"></span>
+      TOP Problem <span class="nav-badge" id="nav_quality"></span>
+    </button>
+    <button class="nav-item" data-page="qr">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+      Quality Report <span class="nav-badge" id="nav_qr"></span>
     </button>
     <button class="nav-item" data-page="improve">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.74V16h8v-1.26A7 7 0 0 0 12 2z"/></svg>
@@ -1107,7 +1111,7 @@ window.SMC_CONFIG = {
   SUPABASE_KEY: 'sb_publishable_SaDkGDvXN0nydHXe2drKLQ_GP8EdXMj',     // publishable key (เปิดเผยได้ · RLS คุมสิทธิ์)
   GAS_URL: 'https://script.google.com/macros/s/AKfycbyVlD1sEzHtB3b5UpPrVSpJ8zpcyvwns1uviCRekbm9pHAjWZYj808Ys5v4QWRtCNNPVA/exec',  // Drive Gateway
   EMAIL_DOMAIN: 'smc.com',                                             // username "production" → production@smc.com
-  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20 }           // จำนวนรูปสูงสุดต่อรายการ
+  PHOTO_SLOTS: { machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20, qr: 20 }           // จำนวนรูปสูงสุดต่อรายการ
 };
 </script>
 <script>
@@ -1139,7 +1143,7 @@ window.SMC_CONFIG = {
       { key: 'CT', label: 'Packing', units: ['CT', 'Sachet'] }
     ]
   };
-  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20 }, C.PHOTO_SLOTS || {});
+  const SLOTS = Object.assign({ machine: 20, improve: 20, patrol: 20, brc: 20, test: 20, quality: 20, ta: 20, qr: 20 }, C.PHOTO_SLOTS || {});
 
   /** เมนูติดตามงาน — ชื่อฟิลด์ (k) เหมือน รหัส.gs เดิม · col = คอลัมน์ในตาราง track_items */
   const MODULES = {
@@ -1190,6 +1194,26 @@ window.SMC_CONFIG = {
         { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
       ]
     },
+    qr: {   // v6.1 Quality Report — ปัญหาคุณภาพจาก Supplier / คุณภาพทั่วไป · det: true = เก็บใน details
+      title: 'Quality Report', prefix: 'QR', titleKey: 'problem', subKey: 'item', groupKey: 'kind', groupLabel: 'ประเภท', monthly: true,
+      statuses: ['เปิด', 'กำลังดำเนินการ', 'ปิดแล้ว'],
+      fields: [
+        { k: 'date', col: 'item_date', label: 'วันที่พบ', type: 'date', req: true },
+        { k: 'kind', det: true, label: 'ประเภทปัญหา', type: 'select', req: true, opts: ['Supplier', 'คุณภาพทั่วไป'] },
+        { k: 'supplier', col: 'machine', label: 'Supplier / ผู้ผลิต', type: 'text', list: true },
+        { k: 'item', col: 'line_area', label: 'วัตถุดิบ / สินค้า / บรรจุภัณฑ์', type: 'text', list: true },
+        { k: 'lot', det: true, label: 'Lot / Batch', type: 'text' },
+        { k: 'qty', det: true, label: 'จำนวนที่มีปัญหา (พร้อมหน่วย)', type: 'text' },
+        { k: 'found', det: true, label: 'พบที่', type: 'text', list: true, opts: ['ตรวจรับวัตถุดิบ', 'ไลน์ผลิต', 'คลังสินค้า', 'ลูกค้า / ตลาด'] },
+        { k: 'reporter', col: 'reporter', label: 'ผู้รายงาน', type: 'text', list: true },
+        { k: 'problem', col: 'title', label: 'ปัญหาที่พบ', type: 'textarea', req: true },
+        { k: 'action', det: true, label: 'การจัดการสินค้า / วัตถุดิบ', type: 'select', opts: ['', 'Hold / กักกัน', 'Reject / ส่งคืน Supplier', 'คัดแยก (Sorting)', 'ใช้ได้ตามเงื่อนไข (Concession)', 'ทำลาย', 'อื่น ๆ'] },
+        { k: 'cause', col: 'cause', label: 'สาเหตุ', type: 'textarea' },
+        { k: 'solution', col: 'solution', label: 'การแก้ไข / ป้องกัน (CAPA)', type: 'textarea' },
+        { k: 'owner', col: 'owner', label: 'ผู้รับผิดชอบ', type: 'text', list: true },
+        { k: 'status', col: 'status', label: 'สถานะ', type: 'status' }
+      ]
+    },
     test: {   // v4.3 Machine Testing — ข้อมูลละเอียดอยู่ใน details (jsonb)
       title: 'Machine Testing', prefix: 'MT', titleKey: 'machine', subKey: 'line', groupKey: 'type', groupLabel: 'ประเภทเครื่อง', monthly: true,
       statuses: ['วางแผน', 'กำลังทดสอบ', 'เสร็จสิ้น'],
@@ -1207,7 +1231,7 @@ window.SMC_CONFIG = {
     }
   };
   MODULES.quality = {   // v4.8 Quality Problem — ทบทวนรายสัปดาห์ · 1 รายการ = 1 ปัญหา (Defect) ของ 1 ไลน์ · จำนวนรายสัปดาห์อยู่ใน details.weeks
-    title: 'Quality Problem', prefix: 'QP', titleKey: 'defect', subKey: 'line', groupKey: 'line', groupLabel: 'ไลน์',
+    title: 'TOP Problem', prefix: 'QP', titleKey: 'defect', subKey: 'line', groupKey: 'line', groupLabel: 'ไลน์',
     statuses: ['เปิด', 'กำลังแก้ไข', 'ปิดงาน'],
     fields: [
       { k: 'date', col: 'item_date', label: 'ช่วงที่พบ (เริ่ม)', type: 'date', req: true },
@@ -1686,7 +1710,7 @@ window.SMC_CONFIG = {
     photos.forEach(p => { (ph[p.item_id] = ph[p.item_id] || []).push(p.drive_file_id); });
     // Machine Testing: details แยก query — ถ้ายังไม่ได้รัน SQL 06 เมนูเดิมยังใช้ได้ตามปกติ
     let det = null, detErr = '';
-    const dKeys = keys.filter(k => k === 'test' || k === 'quality' || k === 'ta');
+    const dKeys = keys.filter(k => k === 'test' || k === 'quality' || k === 'ta' || k === 'qr');
     if (dKeys.length) {
       try { det = {}; (await selectAll('track_items', 'id, details', q => q.in('module', dKeys).order('id'))).forEach(r => { det[r.id] = r.details || {}; }); }
       catch (e) { det = null; detErr = 'ยังไม่ได้รัน SQL 06_machine_testing.sql ใน Supabase (' + (e && e.message || e) + ')'; }
@@ -1697,6 +1721,7 @@ window.SMC_CONFIG = {
       const list = items.filter(x => x.module === key).map(r => {
         const val = {};
         m.fields.forEach(f => {
+          if (f.det) { const dv = ((det && det[r.id]) || {})[f.k]; val[f.k] = norm_(dv); return; }
           const v = r[f.col];
           val[f.k] = f.type === 'date' ? (v ? String(v).slice(0, 10) : '') : f.type === 'no' ? (v == null ? '' : String(v)) : f.type === 'textarea' ? String(v || '').trim() : norm_(v);
         });
@@ -1719,7 +1744,7 @@ window.SMC_CONFIG = {
         module: key, title: m.title, prefix: m.prefix, sheetName: m.title,
         titleKey: m.titleKey, subKey: m.subKey, groupKey: m.groupKey, groupLabel: m.groupLabel, monthly: m.monthly,
         statuses: m.statuses,
-        fields: m.fields.map(f => ({ k: f.k, label: f.label, type: f.type, req: !!f.req, list: !!f.list })),
+        fields: m.fields.map(f => ({ k: f.k, label: f.label, type: f.type, req: !!f.req, list: !!f.list, opts: f.opts ? f.opts.slice() : undefined })),
         missing: [], pictureSlots: SLOTS[key] || 0, items: list, warnings: [], generatedAt: now
       };
       if (key === 'test' && detErr) out[key] = { error: detErr };
@@ -1744,6 +1769,8 @@ window.SMC_CONFIG = {
       v = f.type === 'textarea' ? v.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 3000) : norm_(v).slice(0, f.type === 'status' ? 60 : 300);
       if (f.type === 'date' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) errs.push(f.label + ' ไม่ถูกต้อง');
       if (f.req && !v) errs.push('กรุณาระบุ ' + f.label);
+      if (f.type === 'select' && v && f.opts && f.opts.indexOf(v) < 0) errs.push(f.label + ' ไม่ถูกต้อง');
+      if (f.det) { (body.details || (body.details = {}))[f.k] = v; return; }
       body[f.col] = v;
     });
     const photos = (Array.isArray(p.photos) ? p.photos : []).map(String).filter(id => /^[\w-]{20,120}$/.test(id));
@@ -1970,7 +1997,7 @@ window.SMC_CONFIG = {
     p = p || {};
     if (!MODULES[p.module]) throw new Error('ไม่รู้จักเมนู ' + p.module);
     // Machine Testing อัปโหลดผ่านช่อง machine ของ Gateway (ไม่ต้อง Deploy Gateway ใหม่) — save_track_item ย้าย module ให้ตอนผูกรูป
-    const r = await gas({ action: 'upload', module: ['test', 'quality', 'ta'].indexOf(p.module) >= 0 ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
+    const r = await gas({ action: 'upload', module: ['test', 'quality', 'ta', 'qr'].indexOf(p.module) >= 0 ? 'machine' : p.module, name: p.name || '', mime: p.mime, data: p.data });
     return { id: r.id };
   }
   async function getDriveImage(id) {
@@ -2206,7 +2233,7 @@ const btnPrint = `<button class="btn hide-sm" data-print title="พิมพ์ 
 const loaderHtml = msg => `<div class="empty"><div class="loader"><div class="ring"></div><div>${esc(msg)}</div></div></div>`;
 const errHtml = (title, e, retry) => `<div class="errbox"><h3>${esc(title)}</h3><div style="color:var(--ink-2);white-space:pre-wrap">${esc(errMsg(e))}</div>${retry ? `<button class="btn primary" style="margin-top:12px" onclick="${retry}">ลองใหม่</button>` : ''}</div>`;
 
-const PAGES = ['entry', 'achieve', 'loss', 'thai', 'master', 'machine', 'test', 'quality', 'improve', 'patrol', 'brc'];
+const PAGES = ['entry', 'achieve', 'loss', 'thai', 'master', 'machine', 'test', 'quality', 'qr', 'improve', 'patrol', 'brc'];
 async function go(page) {
   if (PAGES.indexOf(page) < 0) page = 'entry';
   if (APP.page === 'entry' && page !== 'entry' && APP.dirty) {
@@ -3787,7 +3814,8 @@ const LOGS = {
   brc: { title: 'BRC Issue', sub: 'ประเด็นตามมาตรฐาน BRCGS · ผู้รับผิดชอบ · การแก้ไข · สถานะ', icon: 'sheet' },
   test: { title: 'Machine Testing', sub: 'ปฏิทินแผนทดสอบ · ผลทดสอบตามแม่แบบ · รูปภาพ', icon: 'machine' },
   ta: { title: 'การบินไทย · ปัญหา', sub: 'Breakdown / Loss ของ L9 M1 / M2', icon: 'machine' },
-  quality: { title: 'Quality Problem', sub: 'ทบทวนปัญหาคุณภาพเป็นรอบ (ช่วงวันที่) · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
+  qr: { title: 'Quality Report', sub: 'รายงานปัญหาคุณภาพจาก Supplier / คุณภาพทั่วไป · Lot · การจัดการ · CAPA · รูปภาพ', icon: 'sheet' },
+  quality: { title: 'TOP Problem', sub: 'ทบทวนปัญหาคุณภาพเป็นรอบ (ช่วงวันที่) · TOP Defect รายไลน์ · การแก้ไข · Progress · รูปก่อน/หลัง', icon: 'target' }
 };
 Object.keys(LOGS).forEach(k => Object.assign(LOGS[k], { data: null, loading: false, q: '', status: 'all', group: '', owner: '', month: '', layout: store.get('smc_layout_' + k) === 'list' ? 'list' : 'grid', chart: {}, view: [], dirty: false }));
 let LOGS_ALL = null;   // Promise ของการโหลดทั้ง 4 เมนูพร้อมกัน
@@ -4068,7 +4096,7 @@ function logCard(key, it, idx) {
   const age = ageOf(it);
   const meta = [
     it.iso && `<span title="วันที่">${SVG.cal}${esc(thDate(it.iso))}</span>`,
-    ...d.fields.filter(f => f.type === 'text' && f.k !== d.titleKey && f.k !== d.subKey && v[f.k]).map(f => `<span title="${esc(f.label)}">${f.k === 'line' ? SVG.line : SVG.user}${esc(v[f.k])}</span>`),
+    ...d.fields.filter(f => (f.type === 'text' || f.type === 'select') && f.k !== d.titleKey && f.k !== d.subKey && v[f.k]).map(f => `<span title="${esc(f.label)}">${f.k === 'line' ? SVG.line : SVG.user}${esc(v[f.k])}</span>`),
     age != null && `<span class="${age > 30 ? 'due-late' : ''}" title="จำนวนวันที่ยังไม่ปิด">${SVG.clock}เปิดมา ${age} วัน</span>`
   ].filter(Boolean);
   const steps = { open: 0, progress: 1, closed: 2 }[it.statusKey];
@@ -5305,8 +5333,8 @@ function qView(it) {
     <div class="ic-block fix"><h4>การแก้ไข / แผนดำเนินการ</h4><p style="margin:0;white-space:pre-wrap;line-height:1.6">${v.solution ? esc(v.solution) : '<span class="muted">–</span>'}</p></div>
     <div class="qviewpics"><div><h4 class="tv-h">รูปก่อนแก้ / ปัญหาที่พบ <span class="muted">(${nb})</span></h4>${pics(it.photos.slice(0, nb), 0)}</div>
       <div><h4 class="tv-h">รูปหลังแก้ไข <span class="muted">(${it.photos.length - nb})</span></h4>${pics(it.photos.slice(nb), nb)}</div></div>
-    <p class="tv-foot muted">Quality Problem · ${esc(itemId(d, it))} · พิมพ์จาก SMC Production Web App</p></div>`;
-  openModal(`Quality Problem · ${itemId(d, it)}`, body,
+    <p class="tv-foot muted">TOP Problem · ${esc(itemId(d, it))} · พิมพ์จาก SMC Production Web App</p></div>`;
+  openModal(`TOP Problem · ${itemId(d, it)}`, body,
     `<button class="btn" id="tvPrint">${SVG.print}พิมพ์</button><span style="flex:1"></span><button class="btn" onclick="closeModal()">ปิด</button><button class="btn primary" id="tvEdit">${SVG.edit}อัปเดต</button>`, true);
   loadImgsIn('mBody');
   $('tvEdit').onclick = () => { closeModal(); logForm('quality', it); };
@@ -5946,6 +5974,7 @@ function logForm(key, it, preset, draft) {
   d.fields.filter(f => f.list).forEach(f => {
     const set = new Set(d.items.map(x => x.val[f.k]).filter(Boolean));
     if (f.k === 'machine' || f.k === 'line') APP.boot.sheets.forEach(s => set.add(s.name));
+    (f.opts || []).forEach(o => o && set.add(o));
     lists[f.k] = [...set].sort((a, b) => a.localeCompare(b, 'th', { numeric: true }));
   });
   const v = draft ? draft.values : it ? it.val : (preset || {});
@@ -5958,6 +5987,11 @@ function logForm(key, it, preset, draft) {
       return `<div class="fld half">${lab}<select id="${id}" class="inp">${opts.map(o => `<option ${o === (v[f.k] || d.statuses[0]) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
     }
     if (f.type === 'textarea') return `<div class="fld">${lab}<textarea id="${id}" class="inp" rows="3" maxlength="3000">${esc(v[f.k] || '')}</textarea></div>`;
+    if (f.type === 'select') {
+      const opts = (f.opts || []).slice(); if (v[f.k] && opts.indexOf(v[f.k]) < 0) opts.push(v[f.k]);
+      const cur = v[f.k] != null && v[f.k] !== '' ? v[f.k] : (f.req ? '' : opts[0] || '');
+      return `<div class="fld half">${lab}<select id="${id}" class="inp">${f.req && !v[f.k] ? '<option value="">— เลือก —</option>' : ''}${opts.map(o => `<option value="${esc(o)}" ${o === cur ? 'selected' : ''}>${esc(o || '— ไม่ระบุ —')}</option>`).join('')}</select></div>`;
+    }
     return `<div class="fld half">${lab}<input id="${id}" class="inp" maxlength="300" value="${esc(v[f.k] || '')}" ${f.list ? `list="dl_${f.k}"` : ''} autocomplete="off">${f.list ? `<datalist id="dl_${f.k}">${lists[f.k].map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}</div>`;
   }).join('');
   const pics = d.pictureSlots ? `<div class="fld"><label>รูปภาพ <span class="muted" id="lfPicN"></span></label><div class="pgrid" id="lfPics"></div>
