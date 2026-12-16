@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <script>
 /* ดัก error ทุกชนิด: แสดงสาเหตุบนหน้าจอแทนการหมุนค้าง */
-window.__BUILD = 'SMC-APP Web v6.1 (Supabase)';
+window.__BUILD = 'SMC-APP Web v6.2 (Supabase)';
 window.__errs = [];
 window.__showFatal = function () {
   var o = document.getElementById('bootMsg');
@@ -2791,12 +2791,20 @@ const lineUnit = i => A.data.lines[i].unit || A.data.group.key;
 const lineColor = i => LINE_COLORS[i % LINE_COLORS.length];
 const lnTag = i => `<span class="lname" style="--c:${lineColor(i)}"><i class="dot"></i>${esc(A.data.lines[i].name)}</span>`;
 
-/** % Achievement แบบ "เฉลี่ยรายรายการ" (ใช้เมื่อมีหลายหน่วย เช่น Kg + Batch — % ไม่มีหน่วยจึงเฉลี่ยรวมกันได้)
- *  แต่ละสินค้า-วัน-ไลน์ = 1 รายการ: Actual ÷ Plan (เฉพาะรายการที่มี Plan และบันทึก Actual แล้ว) แล้วเฉลี่ยทุกรายการเท่ากัน */
+/** % Achievement รวมเมื่อมีหลายหน่วย (Sachet + CT, Kg + Batch) — v6.2
+ *  แต่ละไลน์: ΣActual ÷ ΣPlan (เฉพาะรายการที่บันทึก Actual แล้ว) → ได้ % ของไลน์ (ตรงกับกราฟ % แยกไลน์)
+ *  ไลน์เดียวกันที่มีหลายหน่วย (เช่น อบ6 Kg + Batch) → เฉลี่ย % ของหน่วยในไลน์นั้น
+ *  % รวม = เฉลี่ย % ของทุกไลน์ (ไลน์ละ 1 เสียงเท่ากัน)
+ *  เดิมเฉลี่ย % ของ "ทุกรายการสินค้า" — สินค้าที่แผนน้อยแต่ผลิตเกิน (เช่น Plan 10 ได้ 50 = 500%) ดึงค่าเฉลี่ยจนเกิน 100% ทั้งที่ทุกไลน์ ≤ 100% */
 function itemAch(idx, k0, k1) {
-  const d = A.data; let sum = 0, n = 0;
-  idx.forEach(i => { const S = d.series[i]; for (let k = k0; k <= k1; k++) (S.prod[k] || []).forEach(e => { if (e[2] > 0) { sum += e[3] / e[2]; n++; } }); });
-  return { pct: n ? sum / n * 100 : null, n };
+  const d = A.data, by = {};
+  idx.forEach(i => {
+    const S = d.series[i]; let P = 0, Ac = 0;
+    for (let k = k0; k <= k1; k++) (S.prod[k] || []).forEach(e => { if (e[2] > 0) { P += e[2]; Ac += e[3]; } });
+    if (P > 0) { const b = d.lines[i].base || d.lines[i].name; (by[b] = by[b] || []).push(Ac / P); }
+  });
+  const L = Object.values(by).map(a => a.reduce((t, v) => t + v, 0) / a.length);
+  return { pct: L.length ? L.reduce((t, v) => t + v, 0) / L.length * 100 : null, n: L.length };
 }
 /** รวมไลน์ย่อยตามหน่วย (เช่น อบ6 + อบ6 · Batch) กลับเป็นไลน์เดียวสำหรับตาราง/กราฟ % แยกไลน์ */
 function mergeLines(lines) {
@@ -2853,7 +2861,7 @@ function achCompute() {
   const lines = idx.map(i => lineStats(i, 0, d.days.length - 1));
   const lossUnits = [...new Set(lines.filter(x => x.unit === 'Kg' || x.unit === 'CT' || x.unit === 'Sachet').map(x => x.unit))];
   const multi = units.length > 1;
-  if (multi) rows.forEach(r => { r.c = itemAch(idx, r.k, r.k); });          // % รวมทุกหน่วยของวันนั้น (เฉลี่ยรายรายการ)
+  if (multi) rows.forEach(r => { r.c = itemAch(idx, r.k, r.k); });          // % รวมทุกหน่วยของวันนั้น (เฉลี่ยรายไลน์)
   const comb = multi ? itemAch(idx, 0, d.days.length - 1) : null;
   return { idx, rows, vis, T, TU, units, multi, comb, linesM: multi ? mergeLines(lines) : lines, planDays: T0.planDays, metDays: T0.metDays, lines, pend, isCT, lossUnits, workDays: rows.filter(r => r.work).length };
 }
@@ -2935,7 +2943,7 @@ function renderAchBody(R) {
   const pendNote = R.pend.length ? `<div class="info mt">${SVG.info}<div><b>มี Plan แต่ยังไม่บันทึก Actual ${R.pend.length} วัน-ไลน์</b> — แสดง Plan ตามปกติ แต่ยังไม่นำมาคิด % Achievement / Gap จนกว่าจะบันทึก Actual:
       ${R.pend.slice(-12).map(p => `<a class="plink" data-dc="${p.i},${p.k}">${esc(d.lines[p.i].name)} ${dm(p.iso)}</a>`).join(', ')}${R.pend.length > 12 ? ' …' : ''}</div></div>` : '';
   const warn = d.warnings.length ? `<div class="integrity mt">${badge('warning', 'ข้อควรตรวจสอบ ' + d.warnings.length + ' รายการ')}<details><summary>ดูรายละเอียด</summary><ul>${d.warnings.slice(0, 60).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details></div>` : '';
-  const multiNote = R.multi ? `<div class="info mt">${SVG.info}<div>ไลน์ที่เลือกมีหลายหน่วย (<b>${R.units.map(esc).join(', ')}</b>) — ยอด Plan / Actual แสดง<b>แยกตามหน่วย</b> ไม่บวกข้ามหน่วย · <b>% Achievement รวม = เฉลี่ย % ของทุกรายการสินค้า</b> (ไลน์ที่มี Kg + Batch รวมเป็นไลน์เดียวด้วยวิธีเดียวกัน) · กราฟยอดใช้แกนซ้าย = ${esc(R.units[0])}, แกนขวา = ${esc(R.units.slice(1).join(', '))}</div></div>` : '';
+  const multiNote = R.multi ? `<div class="info mt">${SVG.info}<div>ไลน์ที่เลือกมีหลายหน่วย (<b>${R.units.map(esc).join(', ')}</b>) — ยอด Plan / Actual แสดง<b>แยกตามหน่วย</b> ไม่บวกข้ามหน่วย · <b>% Achievement รวม = เฉลี่ย % ของทุกไลน์</b> (แต่ละไลน์ = Actual ÷ Plan ของไลน์นั้น · ไลน์ที่มี Kg + Batch เฉลี่ยทุกหน่วยในไลน์) · กราฟยอดใช้แกนซ้าย = ${esc(R.units[0])}, แกนขวา = ${esc(R.units.slice(1).join(', '))}</div></div>` : '';
   const lossPct = R.lossUnits.length && (T.base + T.lossEq) > 0 ? T.lossEq / (T.base + T.lossEq) * 100 : null;
   const lossLabel = R.isCT || (R.lossUnits.length && R.lossUnits.indexOf('Kg') < 0) ? '(ซอง)' : R.lossUnits.indexOf('Kg') >= 0 ? '(kg)' : '';
 
@@ -2956,7 +2964,7 @@ function renderAchBody(R) {
   </section>
 
   <section class="grid g-1-1 mt">
-    <div class="card"><div class="card-h"><div><h2>% Achievement รายวัน</h2><p>${R.multi ? 'รวม ' + esc(R.units.join(' + ')) + ' · เฉลี่ย % ของทุกรายการ' : 'ไลน์ที่เลือกรวมกัน'} · คลิกจุดเพื่อดูวันนั้น</p></div></div>
+    <div class="card"><div class="card-h"><div><h2>% Achievement รายวัน</h2><p>${R.multi ? 'รวม ' + esc(R.units.join(' + ')) + ' · เฉลี่ย % ของทุกไลน์' : 'ไลน์ที่เลือกรวมกัน'} · คลิกจุดเพื่อดูวันนั้น</p></div></div>
       <div class="card-b"><div class="chartbox sm" id="bPct"><canvas id="cPct"></canvas></div></div></div>
     <div class="card"><div class="card-h"><div><h2>ยอดสะสม Plan vs Actual</h2><p id="cumSub"></p></div></div>
       <div class="clegend">${R.units.map((x, j) => `<span><i class="ln" style="--c:${j ? unitCol(j).a : '#86857f'}"></i>Plan สะสม${R.multi ? ' ' + esc(x) : ''}</span><span><i class="ln solid" style="--c:${unitCol(j).a}"></i>Actual สะสม${R.multi ? ' ' + esc(x) : ''}</span>`).join('')}</div>
@@ -2995,7 +3003,7 @@ function achKpis(units, TU, o) {
   const kPlan = multi ? `<div class="ulist">${units.map(x => one(TU[x].P, x)).join('')}</div>` : one(TU[units[0]].P, units[0], 1);
   const kAct = multi ? `<div class="ulist">${units.map(x => one(TU[x].A, x)).join('')}</div>` : one(TU[units[0]].A, units[0], 1);
   const achOf = x => pct(TU[x].A, TU[x].Pd);
-  const kAch = multi && o.comb ? `<div class="val num">${fmtPct(o.comb.pct)}</div>${kpiBar(o.comb.pct)}<div class="sub">${o.comb.n ? badge(statusOf(o.comb.pct, 100)) : badge('off')} เป้า ≥ ${C.target}% · <small class="muted">รวม ${units.join(' + ')} (เฉลี่ย ${o.comb.n} รายการ)</small></div>`
+  const kAch = multi && o.comb ? `<div class="val num">${fmtPct(o.comb.pct)}</div>${kpiBar(o.comb.pct)}<div class="sub">${o.comb.n ? badge(statusOf(o.comb.pct, 100)) : badge('off')} เป้า ≥ ${C.target}% · <small class="muted">รวม ${units.join(' + ')} (เฉลี่ย ${o.comb.n} ไลน์)</small></div>`
     : multi ? `<div class="ulist">${units.map(x => `<div class="val num v2">${fmtPct(achOf(x))}<small>${esc(x)}</small> ${TU[x].Pd > 0 ? badge(statusOf(TU[x].A, TU[x].Pd), '') : ''}</div>`).join('')}</div><div class="sub">เป้า ≥ ${C.target}% (แยกตามหน่วย)</div>`
     : (() => { const t = TU[units[0]], a = achOf(units[0]); return `<div class="val num">${fmtPct(a)}</div>${kpiBar(a)}<div class="sub">${t.Pd > 0 ? badge(statusOf(t.A, t.Pd)) : t.P > 0 ? badge('pend') : badge('off')} เป้า ≥ ${C.target}%</div>`; })();
   const kGap = `<div class="ulist">${units.map(x => { const t = TU[x]; return `<div class="val num${multi ? ' v2' : ''} ${t.A - t.Pd >= 0 ? 'pos' : 'neg'}">${fmtSigned(t.A - t.Pd)}<small>${esc(x)}</small></div>`; }).join('')}</div>`;
@@ -3013,13 +3021,13 @@ function achKpis(units, TU, o) {
 function lineTable(R) {
   if (!R.lines.length) return '<div class="empty">เลือกอย่างน้อย 1 ไลน์</div>';
   const body = (R.linesM || R.lines).map(x => {
-    if (x.merged) {       // ไลน์ที่มีหลายหน่วย: ยอดแยกตามหน่วย · % = เฉลี่ยรายรายการ
+    if (x.merged) {       // ไลน์ที่มีหลายหน่วย: ยอดแยกตามหน่วย · % = เฉลี่ยทุกหน่วยของไลน์
       const g = x.merged, st = x.ach != null ? statusOf(x.ach, 100) : (x.pendD ? 'pend' : 'off');
       const per = f => g.map(y => `${f(y)} <small class="muted">${esc(y.unit)}</small>`).join('<br>');
       return `<tr class="click" data-dl="${x.i}"><td>${lnTag(x.i).replace(esc(A.data.lines[x.i].name), esc(x.name))}</td>
       ${R.multi ? `<td class="l"><span class="ltag">${esc(x.unit)}</span></td>` : ''}
       <td class="num">${per(y => fmtN(y.P))}</td><td class="num">${per(y => fmtN(y.A))}</td><td class="num">${per(y => `<span class="${y.gap >= 0 ? 'pos' : 'neg'}">${fmtSigned(y.gap)}</span>`)}</td>
-      <td class="num"><b>${fmtPct(x.ach)}</b><br><small class="muted">เฉลี่ยรายรายการ</small></td><td class="num">${x.met} / ${x.pd}</td>
+      <td class="num"><b>${fmtPct(x.ach)}</b><br><small class="muted">เฉลี่ยทุกหน่วยของไลน์</small></td><td class="num">${x.met} / ${x.pd}</td>
       <td class="num">${x.zero ? `<span class="neg">${x.zero}</span>` : '0'}</td>
       <td class="num">${x.pendD ? `<span class="badge s-pend"><i>…</i>${x.pendD}</span>` : '–'}</td>
       <td class="num">${fmtPct(x.lossPct, 2)}</td><td class="num">${x.kg ? fmtN(x.kg) : '–'}</td>
@@ -3049,7 +3057,7 @@ function lineTable(R) {
       <td class="num">${fmtPct(pct(t.A, t.Pd))}</td><td class="num">${t.metDays} / ${t.planDays}</td><td class="num">${sum('zero')}</td><td class="num">${sum('pendD') || '–'}</td>
       <td class="num">${(un === 'Kg' || un === 'CT' || un === 'Sachet') && (b + le) > 0 ? fmtPct(le / (b + le) * 100, 2) : '–'}</td><td class="num">${fmtN(sum('kg')) || '–'}</td><td></td><td></td><td></td><td></td></tr>`;
   }).join('') + (R.multi && R.comb ? `<tr><td>รวมทุกหน่วย</td><td class="l"><span class="ltag">${esc(R.units.join(' + '))}</span></td><td class="num">–</td><td class="num">–</td><td class="num">–</td>
-      <td class="num"><b>${fmtPct(R.comb.pct)}</b><br><small class="muted">เฉลี่ย ${R.comb.n} รายการ</small></td><td class="num">${R.rows.filter(r => r.c && r.c.n && pctRound(r.c.pct) >= cfg().target).length} / ${R.rows.filter(r => r.c && r.c.n).length}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` : '');
+      <td class="num"><b>${fmtPct(R.comb.pct)}</b><br><small class="muted">เฉลี่ย ${R.comb.n} ไลน์</small></td><td class="num">${R.rows.filter(r => r.c && r.c.n && pctRound(r.c.pct) >= cfg().target).length} / ${R.rows.filter(r => r.c && r.c.n).length}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>` : '');
   return `<table><thead><tr><th>ไลน์</th>${R.multi ? '<th class="l">หน่วย</th>' : ''}<th>Plan</th><th>Actual</th><th>Gap</th><th>Achievement</th><th>วันผ่านเป้า</th><th>วันแผน&gt;0 ผลิต 0</th><th>รอ Actual</th><th>% Loss</th><th>Loss kg</th><th>คน/วัน (จริง/แผน)</th><th>ผลิต/คน/วัน</th><th>วันที่แย่สุด</th><th class="l">สถานะ</th></tr></thead>
     <tbody>${body}</tbody><tfoot>${foot}</tfoot></table>
     <p class="hint" style="margin:10px 0 0">Gap / Achievement เทียบกับ Plan ของวันที่บันทึก Actual แล้ว · ผลิต/คน/วัน = Actual ÷ คน-วัน (เฉพาะวันที่มีทั้ง Actual และ Manpower Actual)</p>`;
@@ -3694,7 +3702,7 @@ function renderAchCharts(R) {
   mkChart(CH, 'cLine', { type: 'bar', data: { labels: L.map(x => x.name), datasets: [{ data: L.map(x => x.ach ?? 0), backgroundColor: L.map(x => achColor(x.ach)), borderRadius: 4, maxBarThickness: 22 }] },
     options: clickable({ indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false }, targetLine: { value: C.target, axis: 'x', label: `เป้า ${C.target}%` },
       barValue: { enabled: true, values: L.map(x => x.ach), format: v => fmtPct(v) },
-      tooltip: { ...tooltipBase, callbacks: { label: c => { const x = L[c.dataIndex]; return x.merged ? [` Achievement: ${fmtPct(x.ach)} (เฉลี่ยรายรายการ)`].concat(x.merged.map(y => ` ${y.unit}: Plan ${fmtN(y.P)} · Actual ${fmtN(y.A)}`)).concat([' คลิกเพื่อดูรายละเอียดไลน์']) : [` Achievement: ${fmtPct(x.ach)}`, ` Plan ${fmtN(x.P)} · Actual ${fmtN(x.A)} ${x.unit}`].concat(x.pendP ? [` รอ Actual ${fmtN(x.pendP)}`] : []).concat([' คลิกเพื่อดูรายละเอียดไลน์']); } } } },
+      tooltip: { ...tooltipBase, callbacks: { label: c => { const x = L[c.dataIndex]; return x.merged ? [` Achievement: ${fmtPct(x.ach)} (เฉลี่ยทุกหน่วยของไลน์)`].concat(x.merged.map(y => ` ${y.unit}: Plan ${fmtN(y.P)} · Actual ${fmtN(y.A)}`)).concat([' คลิกเพื่อดูรายละเอียดไลน์']) : [` Achievement: ${fmtPct(x.ach)}`, ` Plan ${fmtN(x.P)} · Actual ${fmtN(x.A)} ${x.unit}`].concat(x.pendP ? [` รอ Actual ${fmtN(x.pendP)}`] : []).concat([' คลิกเพื่อดูรายละเอียดไลน์']); } } } },
       scales: { x: { min: 0, max: Math.min(400, Math.ceil(maxL / 10) * 10 + 15), grid: { color: gridC }, border: { display: false }, ticks: { callback: v => v + '%' } }, y: { grid: { display: false }, ticks: { font: { weight: '600' } } } } }, n => drillTo({ t: 'line', i: L[n].i })) });
 
   // 3) % Achievement รายวัน (แยกเส้นตามหน่วย)
@@ -3704,14 +3712,14 @@ function renderAchCharts(R) {
   const realMax = Math.max(0, ...allPct);
   const cap = realMax > 200 ? 200 : Math.max(120, Math.ceil(realMax / 10) * 10 + 10);
   const ptCol = x => rows.map(r => ACH_COLOR[statusOf(r.u[x].A, r.u[x].Pd)] || '#c3c2b7');
-  if (multi) {       // หลายหน่วย → เส้นเดียว: เฉลี่ย % ของทุกรายการในวันนั้น
+  if (multi) {       // หลายหน่วย → เส้นเดียว: เฉลี่ย % ของทุกไลน์ในวันนั้น
     const cv = rows.map(r => r.c && r.c.pct != null ? r.c.pct : null);
     mkChart(CH, 'cPct', { type: 'line', data: { labels, datasets: [{ label: 'รวม', data: cv.map(v => v == null ? null : Math.min(v, cap)),
         borderColor: unitCol(0).a, borderWidth: 2, tension: .25, spanGaps: true, pointRadius: 4.5, pointHoverRadius: 6,
         pointBackgroundColor: cv.map(v => v == null ? '#c3c2b7' : ACH_COLOR[statusOf(v, 100)] || '#c3c2b7'), pointBorderColor: '#fff', pointBorderWidth: 2 }] },
       options: clickable({ maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
         plugins: { legend: { display: false }, targetLine: { value: C.target, axis: 'y', label: `เป้า ${C.target}%` },
-          tooltip: { ...tooltipBase, callbacks: { title: titleCb, label: c => { const r = rows[c.dataIndex]; return [` Achievement รวม: ${fmtPct(r.c.pct)} (เฉลี่ย ${r.c.n} รายการ)`].concat(U.map(x => ` ${x}: ${fmtPct(r.u[x].pct)}`)); } } } },
+          tooltip: { ...tooltipBase, callbacks: { title: titleCb, label: c => { const r = rows[c.dataIndex]; return [` Achievement รวม: ${fmtPct(r.c.pct)} (เฉลี่ย ${r.c.n} ไลน์)`].concat(U.map(x => ` ${x}: ${fmtPct(r.u[x].pct)}`)); } } } },
         scales: { x: { grid: { display: false } }, y: { min: 0, max: cap, border: { display: false }, ticks: { callback: v => v + '%' } } } }, toDay) });
   } else
   mkChart(CH, 'cPct', { type: 'line', data: { labels, datasets: U.map((x, j) => ({ label: x, unit: x, data: rows.map(r => r.u[x].pct == null ? null : Math.min(r.u[x].pct, cap)),
